@@ -5,3 +5,5 @@ const EstadoTurno = {
   CANCELADO: "CANCELADO",
   REALIZADO: "REALIZADO"
 };
+
+export default EstadoTurno;
