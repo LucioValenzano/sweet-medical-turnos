@@ -16,6 +16,10 @@ app.get("/hello", (req, res) => {
   res.json({ message: "hello world" });
 });
 
+app.get("/v1/healthcheck", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
