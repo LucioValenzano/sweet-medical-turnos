@@ -1,3 +1,5 @@
+import FactoryNotification from "../services/FactoryNotification.js";
+
 class Turno {
 
     constructor(medico, paciente, fechaHora, sede, practica, costo) {
@@ -15,6 +17,10 @@ class Turno {
     actualizarEstado(nuevoEstado, quien, motivo) {
         this.estado = nuevoEstado;
         this.historialEstados.push(new CambioEstadoTurno(new Date(), nuevoEstado, this, quien, motivo));
+        const notification = FactoryNotification.crearSegunEstadoTurno(this);
+        if (notification) {
+            console.log(`Notificación creada: ${notification.mensaje}`);
+        }
     }
 
 }
