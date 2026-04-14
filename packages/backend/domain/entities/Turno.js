@@ -1,14 +1,15 @@
 import FactoryNotification from "../services/FactoryNotification.js";
 
-class Turno {
+export class Turno {
 
-    constructor(medico, paciente, fechaHora, sede, practica, costo) {
+    constructor(medico, paciente, fechaHora, sede, practica, especialidad, costo) {
         this.id = ""; // Generar valor unico
         this.medico = medico;
         this.paciente = paciente;
         this.fechaHora = fechaHora;
         this.sede = sede;
         this.practica = practica;
+        this.especialidad = especialidad;
         this.estado = EstadoTurno.DISPONIBLE;
         this.historialEstados = [];
         this.costo = costo;
