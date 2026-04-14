@@ -1,5 +1,6 @@
 import EstadoTurno from "../enums/EstadoTurno.js";
 import FactoryNotification from "../services/FactoryNotification.js";
+import Errores from "../enums/Messages.js";
 
 export class Turno {
 
@@ -18,13 +19,13 @@ export class Turno {
 
     validarEstado(nuevoEstado) {
         if(nuevoEstado === this.estado) {
-            throw new Error("El turno ya se encuentra en el estado " + nuevoEstado);
+            throw new Error(Errores.TURNO.MISMO_ESTADO);
         }
         if (nuevoEstado === EstadoTurno.RESERVADO && this.estado !== EstadoTurno.DISPONIBLE) {
-            throw new Error("Solo se puede reservar un turno que esté disponible");
+            throw new Error(Errores.TURNO.NO_DISPONIBLE);
         }
-        if (nuevoEstado === EstadoTurno.CANCELADO && ![EstadoTurno.RESERVADO, EstadoTurno.ACEPTADO].includes(this.estado)) {
-            throw new Error("Solo se puede cancelar un turno que esté reservado o aceptado");
+        if (nuevoEstado === EstadoTurno.CANCELADO && ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(this.estado)) {
+            throw new Error(Errores.TURNO.NO_CANCELABLE);
         }
     }
 
