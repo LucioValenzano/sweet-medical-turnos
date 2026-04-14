@@ -1,0 +1,23 @@
+export const Messages = Object.freeze({
+  TURNO: {
+    RERSERVADO: "El turno fue reservado", 
+    CANCELADO: "El turno fue cancelado",
+    CONFIRMADO: "El turno fue confirmado",
+  }
+  
+});
+
+export const Errores = Object.freeze({
+  TURNO: {
+    NO_DISPONIBLE: "El turno no está disponible", 
+    NO_CANCELABLE: "No se puede cancelar un turno no reservado o no confirmado",
+    MISMO_ESTADO: "El turno ya se encuentra en el estado solicitado",
+  },
+  MEDICO: {
+    NO_DISPONIBLE: "El médico no está disponible en ese horario"
+  }, 
+  AGENDA: {
+    MEDICO_SIN_ESPECIALIDAD: "El médico no tiene la especialidad requerida",
+    MEDICO_SIN_PRACTICA: "El médico no tiene la práctica requerida"
+  }
+}); 

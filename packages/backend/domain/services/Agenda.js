@@ -1,12 +1,15 @@
 import Turno from "../entities/Turno.js";
+import { Errores } from "../enums/Messages.js";
 
 class Agenda{
     
     historialTurnos =[];
 
     generarTurnosPara(especialidad, medico){
-        if(medico.especialidades.includes(especialidad)){ 
-            const turnos = [];
+        if(!medico.especialidades.includes(especialidad)){ 
+            throw new Error(Errores.AGENDA.MEDICO_SIN_ESPECIALIDAD);
+        }
+        const turnos = [];
             medico.disponibilidades.forEach(d => 
                 {   
                     const modulos = d.generarModulos(30);
@@ -20,11 +23,12 @@ class Agenda{
                 }
             );
             return turnos;
-        }
     }
     generarTurnosPara(practica, medico){
-        if(medico.practicas.includes(practica)){ 
-            const turnos = [];
+        if(!medico.practicas.includes(practica)){ 
+            throw new Error(Errores.AGENDA.MEDICO_SIN_PRACTICA);
+        }
+        const turnos = [];
             medico.disponibilidades.forEach(d => 
                 {   
                     const modulos = d.generarModulos(30);
@@ -36,16 +40,15 @@ class Agenda{
                     );
                 }
             );
-            return turnos;
-        }
+        return turnos;
     }
     refrescarTurnosSegunDisponibilidad(medico){
         this.historialTurnos.filter(t => t.medico === medico).forEach(t => {
             if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && t.estado === EstadoTurno.DISPONIBLE){
-                t.actualizarEstado(EstadoTurno.NO_DISPONIBLE, t.medico, "El medico ya no esta disponible en ese horario");
+                t.actualizarEstado(EstadoTurno.NO_DISPONIBLE, t.medico, Errores.MEDICO.NO_DISPONIBLE);
             }
             if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && (t.estado === EstadoTurno.Reservado || t.estado === EstadoTurno.CONFIRMADO)){
-                t.actualizarEstado(EstadoTurno.CANCELADO, t.medico, "El medico ya no esta disponible en ese horario, se cancela el turno");
+                t.actualizarEstado(EstadoTurno.CANCELADO, t.medico, Errores.MEDICO.NO_DISPONIBLE);
             }
         });
     }
