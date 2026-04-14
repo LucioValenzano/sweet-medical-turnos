@@ -1,3 +1,4 @@
+import EstadoTurno from "../enums/EstadoTurno.js";
 import FactoryNotification from "../services/FactoryNotification.js";
 
 export class Turno {
@@ -15,12 +16,25 @@ export class Turno {
         this.costo = costo;
     }
 
+    validarEstado(nuevoEstado) {
+        if(nuevoEstado === this.estado) {
+            throw new Error("El turno ya se encuentra en el estado " + nuevoEstado);
+        }
+        if (nuevoEstado === EstadoTurno.RESERVADO && this.estado !== EstadoTurno.DISPONIBLE) {
+            throw new Error("Solo se puede reservar un turno que esté disponible");
+        }
+        if (nuevoEstado === EstadoTurno.CANCELADO && ![EstadoTurno.RESERVADO, EstadoTurno.ACEPTADO].includes(this.estado)) {
+            throw new Error("Solo se puede cancelar un turno que esté reservado o aceptado");
+        }
+    }
+
     actualizarEstado(nuevoEstado, quien, motivo) {
+        this.validarEstado(nuevoEstado);
         this.estado = nuevoEstado;
-        this.historialEstados.push(new CambioEstadoTurno(new Date(), nuevoEstado, this, quien, motivo));
+        this.historialEstados.push(new CambioEstadoTurno(nuevoEstado, this, quien, motivo));
         const notification = FactoryNotification.crearSegunEstadoTurno(this);
         if (notification) {
-            console.log(`Notificación creada: ${notification.mensaje}`);
+            console.log(`Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`);
         }
     }
 
