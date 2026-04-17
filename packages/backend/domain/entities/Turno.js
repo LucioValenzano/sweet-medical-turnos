@@ -32,7 +32,7 @@ export class Turno {
     actualizarEstado(nuevoEstado, quien, motivo) {
         this.validarEstado(nuevoEstado);
         this.estado = nuevoEstado;
-        this.historialEstados.push(new CambioEstadoTurno(nuevoEstado, this, quien, motivo));
+        this.historialEstados.push(new CambioEstadoTurno(nuevoEstado, this, quien, motivo)); // Esto deberia ser un servicio aparte, pero por ahora lo dejo aca para no complicar tanto la estructura
         const notification = FactoryNotification.crearSegunEstadoTurno(this);
         if (notification) {
             console.log(`Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`);
