@@ -4,7 +4,6 @@ export const Messages = Object.freeze({
     CANCELADO: "El turno fue cancelado",
     CONFIRMADO: "El turno fue confirmado",
   }
-  
 });
 
 export const Errores = Object.freeze({
@@ -19,5 +18,12 @@ export const Errores = Object.freeze({
   AGENDA: {
     MEDICO_SIN_ESPECIALIDAD: "El médico no tiene la especialidad requerida",
     MEDICO_SIN_PRACTICA: "El médico no tiene la práctica requerida"
+  },
+  TIPO: {
+    OBJETO_INVALIDO: "El objeto dado no es una instancia válida.",
+  },
+  ELEMENTO: {
+    NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
+    ENCONTRADO: "El elemento ya existe."
   }
-}); 
+});

@@ -5,6 +5,17 @@ class Agenda{
     
     historialTurnos =[];
 
+    agregarHistorialTurnos(turno) {
+        if (!(turno instanceof Turno)) {
+            throw new Error(Errores.TIPO.OBJETO_INVALIDO);
+        }
+        if(this.historialTurnos.includes(turno)){
+            throw new Error(Errores.ELEMENTO.ENCONTRADO);
+        }
+        
+        this.historialTurnos.push(turno);
+    }
+
     generarTurnosPara(especialidad, medico){
         if(!medico.especialidades.includes(especialidad)){ 
             throw new Error(Errores.AGENDA.MEDICO_SIN_ESPECIALIDAD);
@@ -15,7 +26,7 @@ class Agenda{
                     const modulos = d.generarModulos(30);
                     modulos.forEach( m=> { 
                         turnos.push(
-                            new Turno(medico, null, m, medico.sede, especialidad.practica, especialidad.costoConsulta)
+                            this.agregarHistorialTurnos(new Turno(medico, null, m, medico.sede, especialidad.practica, especialidad.costoConsulta))
                             //le paso null en 'paciente', y especialidad.practica ya que todavia no sabemos la relacion entre ellas
                         );
                         }
@@ -34,7 +45,7 @@ class Agenda{
                     const modulos = d.generarModulos(30);
                     modulos.forEach( m=> { 
                         turnos.push(
-                            new Turno(medico, null, m, medico.sede, practica, practica.costoConsulta)
+                            this.agregarHistorialTurnos(new Turno(medico, null, m, medico.sede, practica, practica.costoConsulta))
                         );
                         }
                     );
@@ -47,7 +58,7 @@ class Agenda{
             if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && t.estado === EstadoTurno.DISPONIBLE){
                 t.actualizarEstado(EstadoTurno.NO_DISPONIBLE, t.medico, Errores.MEDICO.NO_DISPONIBLE);
             }
-            if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && (t.estado === EstadoTurno.Reservado || t.estado === EstadoTurno.CONFIRMADO)){
+            if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && (t.estado === EstadoTurno.RESERVADO || t.estado === EstadoTurno.CONFIRMADO)){
                 t.actualizarEstado(EstadoTurno.CANCELADO, t.medico, Errores.MEDICO.NO_DISPONIBLE);
             }
         });

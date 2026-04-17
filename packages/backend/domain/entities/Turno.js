@@ -17,6 +17,17 @@ export class Turno {
         this.costo = costo;
     }
 
+    agregarCambioEstadoTurno(cambioEstadoTurno) {
+        if (!(cambioEstadoTurno instanceof CambioEstadoTurno)) {
+            throw new Error(Errores.TIPO.OBJETO_INVALIDO);
+        }
+        if(this.historialEstados.includes(cambioEstadoTurno)){
+            throw new Error(Errores.ELEMENTO.ENCONTRADO);
+        }
+        
+        this.historialEstados.push(cambioEstadoTurno);
+    }
+
     validarEstado(nuevoEstado) {
         if(nuevoEstado === this.estado) {
             throw new Error(Errores.TURNO.MISMO_ESTADO);
@@ -32,7 +43,7 @@ export class Turno {
     actualizarEstado(nuevoEstado, quien, motivo) {
         this.validarEstado(nuevoEstado);
         this.estado = nuevoEstado;
-        this.historialEstados.push(new CambioEstadoTurno(nuevoEstado, this, quien, motivo)); // Esto deberia ser un servicio aparte, pero por ahora lo dejo aca para no complicar tanto la estructura
+        this.agregarCambioEstadoTurno(new CambioEstadoTurno(nuevoEstado, this, quien, motivo)); // Esto deberia ser un servicio aparte, pero por ahora lo dejo aca para no complicar tanto la estructura
         const notification = FactoryNotification.crearSegunEstadoTurno(this);
         if (notification) {
             console.log(`Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`);
