@@ -1,3 +1,5 @@
+import { Plan } from "./Plan.js";
+
 class ObraSocial {
     constructor(nombre){
         this.id = ""; // supongo que se genera un valor unico
