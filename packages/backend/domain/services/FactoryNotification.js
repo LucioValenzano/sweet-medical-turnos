@@ -3,7 +3,30 @@ import EstadoTurno from "../enums/EstadoTurno.js";
 import { Messages } from "../enums/Messages.js";
 
 class FactoryNotification {
-    // No me gustaba hacerlo con un switch asi que hice un objeto con los handlers(me lo sugirio la IA), es mas facil de mantener y agregar nuevos estados
+    static obtenerUltimoCambioEstado(turno) {
+        if (!turno || typeof turno !== "object" || !("estado" in turno)) {
+            throw new Error("turno inválido");
+        }
+        return turno?.historialEstados?.at(-1) ?? null;
+    }
+
+    static obtenerDestinatarioCancelacion(turno) {
+        const ultimoCambioCancelacion = this.obtenerUltimoCambioEstado(turno);
+
+        const usuarioQueCancelo = ultimoCambioCancelacion?.usuario;
+
+        if (usuarioQueCancelo === turno.medico?.usuario) {
+            return turno.paciente?.usuario ?? null;
+        }
+
+        if (usuarioQueCancelo === turno.paciente?.usuario) {
+            return turno.medico?.usuario ?? null;
+        }
+
+        return null;
+    }
+
+
     static handlers = {
         [EstadoTurno.RESERVADO]: (turno) =>
             new Notification(
@@ -18,16 +41,22 @@ class FactoryNotification {
             ),
 
         [EstadoTurno.CANCELADO]: (turno) =>
-            new Notification(
-                turno.paciente,
-                Messages.TURNO.CANCELADO
-            )
+        {
+            const destinatario = this.obtenerDestinatarioCancelacion(turno);
+
+            return destinatario
+                ? new Notification(destinatario, Messages.TURNO.CANCELADO)
+                : null;
+        }
     };
 
     static crearSegunEstadoTurno(turno) {
+        if (!turno || typeof turno !== "object" || !("estado" in turno)) {
+            throw new Error("turno inválido");
+        }
+
         return this.handlers[turno.estado]?.(turno) ?? null;
     }
-
 }
 
 export default FactoryNotification;
