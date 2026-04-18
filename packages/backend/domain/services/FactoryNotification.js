@@ -5,7 +5,7 @@ import { Messages } from "../enums/Messages.js";
 class FactoryNotification {
     static obtenerUltimoCambioEstado(turno) {
         if (!turno || typeof turno !== "object" || !("estado" in turno)) {
-            throw new Error("turno inválido");
+            throw new Error(Messages.TURNO.NO_DISPONIBLE);
         }
         return turno?.historialEstados?.at(-1) ?? null;
     }
@@ -52,7 +52,7 @@ class FactoryNotification {
 
     static crearSegunEstadoTurno(turno) {
         if (!turno || typeof turno !== "object" || !("estado" in turno)) {
-            throw new Error("turno inválido");
+            throw new Error(Messages.TURNO.NO_DISPONIBLE);
         }
 
         return this.handlers[turno.estado]?.(turno) ?? null;
