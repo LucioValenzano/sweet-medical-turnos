@@ -1,4 +1,4 @@
-class Practica {
+export default class Practica {
     constructor(codigo, nombre, duracionTurnoEnMins, costo){
         this.id = ""; // supongo que se genera un valor unico
         this.codigo = codigo;

@@ -2,7 +2,7 @@ import Especialidad from './Especialidad.js';
 import Practica from './Practica.js';
 import Sede from './Sede.js';
 import DisponibilidadHoraria from './DisponibilidadHoraria.js';
-import Errores from "../enums/Messages.js";
+import {Errores} from "../enums/Messages.js";
 
 export default class Medico {
     constructor(usuario, matricula, nombre) {
