@@ -18,6 +18,7 @@ app.get("/hello", (req, res) => {
 
 app.get("/v1/healthcheck", (req, res) => {
   res.json({ status: "ok" });
+  console.log(`Healthcheck contestado correctamente`);
 });
 
 app.listen(process.env.SERVER_PORT, () => {

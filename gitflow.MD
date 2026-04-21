@@ -26,3 +26,8 @@ Cada rama debe corresponder a una única entrega (Entrega_Nx).
 Las entregas deben estar completas y funcionales antes de abrir el PR.
 Los Pull Requests deben ser revisados antes de ser mergeados.
 Se recomienda mantener la rama de trabajo actualizada con main para evitar conflictos.
+
+## Recomendaciones primer entrega 
+Eventualmente separar en ramas por feature/nombre_del_feature o fix/nombre_del_fix
+Main -- Develop -- feature o fix
+Revisar parámetros constructores (necesito todos al momento de instanciar?)
