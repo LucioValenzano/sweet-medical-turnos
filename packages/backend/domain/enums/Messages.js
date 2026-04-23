@@ -1,4 +1,4 @@
-export const Messages = Object.freeze({
+export const Messages = ({
   TURNO: {
     RERSERVADO: "El turno fue reservado", 
     CANCELADO: "El turno fue cancelado",
@@ -6,7 +6,7 @@ export const Messages = Object.freeze({
   }
 });
 
-export const Errores = Object.freeze({
+export const Errores = ({
   TURNO: {
     NO_DISPONIBLE: "El turno no está disponible", 
     NO_CANCELABLE: "No se puede cancelar un turno no reservado o no confirmado",
