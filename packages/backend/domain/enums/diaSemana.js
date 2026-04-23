@@ -1,4 +1,4 @@
-const DiaSemana = {
+export const DiaSemana = {
   LUNES: 'LUNES',
   MARTES: 'MARTES',
   MIERCOLES: 'MIERCOLES',
@@ -7,5 +7,3 @@ const DiaSemana = {
   SABADO: 'SABADO',
   DOMINGO: 'DOMINGO'
 };
-
-export default DiaSemana;
