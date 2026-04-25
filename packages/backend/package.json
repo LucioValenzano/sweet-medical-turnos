@@ -15,5 +15,8 @@
     "dotenv": "^17.2.0",
     "express": "^5.1.0"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "jest": "^27.5.1"
+  }
 }
