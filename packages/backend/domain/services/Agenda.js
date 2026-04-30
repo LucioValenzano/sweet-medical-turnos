@@ -16,43 +16,48 @@ class Agenda{
         this.historialTurnos.push(turno);
     }
 
-    generarTurnosPara(especialidad, medico){
-        if(!medico.especialidades.includes(especialidad)){ 
-            throw new Error(Errores.AGENDA.MEDICO_SIN_ESPECIALIDAD);
+    generarTurnosPara(esp_o_prac, medico) {
+        const esEspecialidad = medico.especialidades.includes(esp_o_prac);
+        const esPractica = medico.practicas.includes(esp_o_prac);
+
+        if (!esEspecialidad && !esPractica) {
+            throw new Error(Errores.AGENDA.MEDICO_NO_HABILITADO);
         }
+
+        const practica = esPractica ? esp_o_prac : null;
+        const especialidad = esEspecialidad ? esp_o_prac : null;
+
+        const costo = esEspecialidad 
+            ? esp_o_prac.costoConsulta 
+            : esp_o_prac.costo;
+
+        const duracion = esp_o_prac.duracionTurnoEnMins;
+
         const turnos = [];
-            medico.disponibilidades.forEach(d => 
-                {   
-                    const modulos = d.generarModulos(30);
-                    modulos.forEach( m=> { 
-                        turnos.push(
-                            this.agregarHistorialTurnos(new Turno(medico, null, m, medico.sede, especialidad.practica, especialidad.costoConsulta))
-                            //le paso null en 'paciente', y especialidad.practica ya que todavia no sabemos la relacion entre ellas
-                        );
-                        }
-                    );
-                }
-            );
-            return turnos;
-    }
-    generarTurnosPara(practica, medico){
-        if(!medico.practicas.includes(practica)){ 
-            throw new Error(Errores.AGENDA.MEDICO_SIN_PRACTICA);
-        }
-        const turnos = [];
-            medico.disponibilidades.forEach(d => 
-                {   
-                    const modulos = d.generarModulos(30);
-                    modulos.forEach( m=> { 
-                        turnos.push(
-                            this.agregarHistorialTurnos(new Turno(medico, null, m, medico.sede, practica, practica.costoConsulta))
-                        );
-                        }
-                    );
-                }
-            );
+
+        medico.disponibilidades.forEach(disponibilidad => {
+            const modulos = disponibilidad.generarModulos(duracion);
+
+            modulos.forEach(modulo => {
+                turnos.push(
+                    this.agregarHistorialTurnos(
+                        new Turno(
+                            medico,
+                            null,
+                            modulo,
+                            medico.sede,
+                            practica,
+                            especialidad,
+                            costo
+                        )
+                    )
+                );
+            });
+        });
+
         return turnos;
     }
+
     refrescarTurnosSegunDisponibilidad(medico){
         this.historialTurnos.filter(t => t.medico === medico).forEach(t => {
             if(!medico.disponibilidades.generarModulos(30).includes(t.fechaHora) && t.estado === EstadoTurno.DISPONIBLE){

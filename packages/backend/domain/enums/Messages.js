@@ -16,8 +16,7 @@ export const Errores = ({
     NO_DISPONIBLE: "El médico no está disponible en ese horario"
   }, 
   AGENDA: {
-    MEDICO_SIN_ESPECIALIDAD: "El médico no tiene la especialidad requerida",
-    MEDICO_SIN_PRACTICA: "El médico no tiene la práctica requerida"
+    MEDICO_NO_HABILITADO: "El médico no está habilitado para ese servicio",
   },
   TIPO: {
     OBJETO_INVALIDO: "El objeto dado no es una instancia válida.",
