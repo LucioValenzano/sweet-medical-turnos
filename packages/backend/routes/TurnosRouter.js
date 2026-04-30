@@ -1,7 +1,7 @@
 import express from "express"
 import { TurnoController } from "../controllers/TurnoController.js"
 import { TurnoService } from "../services/TurnoService.js"
-import { TurnoRepository } from "../repositories/TurnoRepository.js"
+import { TurnoRepository } from "../repository/TurnoRepository.js"
 
 const router = express.Router()
 

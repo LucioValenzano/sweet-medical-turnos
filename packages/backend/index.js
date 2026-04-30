@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import router from "./routes/router.js"
 
 const app = express();
 app.use(express.json());
@@ -21,6 +22,9 @@ app.get("/v1/healthcheck", (req, res) => {
   console.log(`Healthcheck contestado correctamente`);
 });
 
+app.use(router);
+
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
+
