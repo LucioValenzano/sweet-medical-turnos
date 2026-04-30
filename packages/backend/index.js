@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import medicoRouter from "./routes/medico.routes.js";
+import turnoRouter from "./routes/turno.routes.js";
 
 const app = express();
 app.use(express.json());
@@ -23,6 +24,7 @@ app.get("/v1/healthcheck", (req, res) => {
 });
 
 app.use("/v1/medicos", medicoRouter);
+app.use("/v1/turnos", turnoRouter);
 
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);

@@ -1,7 +1,9 @@
-export const EstadoTurno = {
+const EstadoTurno = {
   DISPONIBLE: "DISPONIBLE",
   RESERVADO: "RESERVADO",
   CONFIRMADO: "CONFIRMADO",
   CANCELADO: "CANCELADO",
-  REALIZADO: "REALIZADO"
+  REALIZADO: "REALIZADO",
 };
+
+export default EstadoTurno;

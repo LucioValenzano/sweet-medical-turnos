@@ -21,6 +21,8 @@ export const Errores = ({
   },
   TIPO: {
     OBJETO_INVALIDO: "El objeto dado no es una instancia válida.",
+    FORMATO_INVALIDO: "El formato del dato es inválido.",
+    HORARIO_INVALIDO: "El horario dado no es válido."
   },
   ELEMENTO: {
     NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
