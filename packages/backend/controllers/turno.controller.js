@@ -1,7 +1,7 @@
-    import turnoService from "../services/turno.service.js";
-    import { Errores } from "../domain/enums/Messages.js";
+import turnoService from "../services/turno.service.js";
+import { Errores } from "../domain/enums/Messages.js";
 
-    class TurnoController {
+class TurnoController {
     listar = (req, res) => {
         try {
             const turnos = turnoService.listarTurnos(req.query);
@@ -22,7 +22,6 @@
 
             res.status(202).json(resultado);
         } catch (error) {
-        
             res.status(400).json({ error: error.message });
         }
     };
@@ -41,6 +40,6 @@
             res.status(400).json({ error: error.message });
         }
     };
-    }
+}
 
-    export default new TurnoController();
+export default new TurnoController();
