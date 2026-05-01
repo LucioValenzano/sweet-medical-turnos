@@ -19,12 +19,12 @@ export class TurnoRepository {
     obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
         let turnos = this.obtenerTodos()
 
-        if (filtros.costoMin !== undefined) {
-            turnos = turnos.filter((turno) => turno.costo >= filtros.costoMin)
+        if (filtros.medicoId !== undefined) {
+            turnos = turnos.filter(
+                (turno) => turno.medico?.id === filtros.medicoId
+            )
         }
-        if (filtros.costoMax !== undefined) {
-            turnos = turnos.filter((turno) => turno.costo <= filtros.costoMax)
-        }
+
         if (filtros.especialidad !== undefined) {
             const especialidadNormalizada = filtros.especialidad.trim().toLowerCase()
             turnos = turnos.filter((turno) =>
@@ -41,12 +41,6 @@ export class TurnoRepository {
             const sedeNormalizada = filtros.sede.trim().toLowerCase()
             turnos = turnos.filter((turno) =>
                 turno.sede?.nombre?.trim().toLowerCase() === sedeNormalizada
-            )
-        }
-        if (filtros.medico !== undefined) {
-            const medicoNormalizado = filtros.medico.trim().toLowerCase()
-            turnos = turnos.filter((turno) =>
-                turno.medico?.nombre?.trim().toLowerCase() === medicoNormalizado
             )
         }
         if (filtros.fechaHoraDesde !== undefined) {
