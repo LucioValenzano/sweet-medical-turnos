@@ -142,7 +142,18 @@ class Agenda {
 
         const turnos = [];
 
+        /*
+            No se tiene en cuenta que los nuevos modulos sean diferentes a los ya generados,
+            porque sino se podria generar un desfase entre todos los turnos existen con los nuevos
+            (antes iba de 9 a 18hs y los modulos eran de 30min y ahora va de 8 a 15hs y los modulos son de 20min,
+            entonces los turnos ya generados no coincidirian con los nuevos horarios).
+        */
+
         for (const modulo of modulos) {
+            if (this.#medicoTieneTurnoOcupadoEnFecha(medico, modulo)) {
+                continue; // Salta al siguiente elemento del ciclo, no genera turno para este modulo.
+            }
+
             const turno = this.#crearTurno(
                 medico,
                 modulo,
@@ -155,6 +166,28 @@ class Agenda {
         }
 
         return turnos;
+    }
+
+    #medicoTieneTurnoOcupadoEnFecha(medico, fechaHora) {
+        return this.historialTurnos.some((turno) => {
+            const esDelMedico = turno.medico.id === medico.id;
+            const mismaFechaHora =
+                new Date(turno.fechaHora).getTime() === new Date(fechaHora).getTime();
+
+            const estaOcupado =
+                turno.estado === EstadoTurno.RESERVADO ||
+                turno.estado === EstadoTurno.CONFIRMADO;
+            
+            /* 
+                Habria que validar el caso de turnos cancelados,
+                porque si lo cancela el medico es una cosa,
+                y si lo cancela el paciente es otra, 
+                pero por ahora no se contempla eso.
+            */
+
+
+            return esDelMedico && mismaFechaHora && estaOcupado;
+        }); // Si encuentra uno es true, sino encuentra es false
     }
 
     #generarModulosDeFecha(fechaBase, disponibilidad, duracion) {
