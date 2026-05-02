@@ -32,40 +32,117 @@ export class TurnoController {
     }
 
     extraerPaginacion(query = {}) {
-        return {
-            numeroPagina: query.numeroPagina !== undefined ? Number.parseInt(query.numeroPagina, 10) : 1,
-            limitePorPagina: query.limitePorPagina !== undefined ? Number.parseInt(query.limitePorPagina, 10) : 10
+        const numeroPagina = query.numeroPagina !== undefined ? Number.parseInt(query.numeroPagina, 10) : 1
+        const limitePorPagina = query.limitePorPagina !== undefined ? Number.parseInt(query.limitePorPagina, 10) : 10
+
+        if (Number.isNaN(numeroPagina) || numeroPagina < 1) {
+            throw new Error("numeroPagina inválido")
         }
+
+        if (Number.isNaN(limitePorPagina) || limitePorPagina < 1) {
+            throw new Error("limitePorPagina inválido")
+        }
+
+        if (limitePorPagina > 50) {
+            throw new Error("limitePorPagina demasiado grande")
+        }
+
+        return { numeroPagina, limitePorPagina }
     }
 
     extraerFiltros(query = {}) {
         const filtros = {}
 
         if (query.costoMin !== undefined) {
-            filtros.costoMin = Number.parseFloat(query.costoMin)
+            const costoMin = Number.parseFloat(query.costoMin)
+            if (Number.isNaN(costoMin) || costoMin < 0) {
+                throw new Error("costoMin inválido")
+            }
+            filtros.costoMin = costoMin
         }
+
         if (query.costoMax !== undefined) {
-            filtros.costoMax = Number.parseFloat(query.costoMax)
+            const costoMax = Number.parseFloat(query.costoMax)
+            if (Number.isNaN(costoMax) || costoMax < 0) {
+                throw new Error("costoMax inválido")
+            }
+            filtros.costoMax = costoMax
         }
+
         if (query.especialidad !== undefined) {
-            filtros.especialidad = query.especialidad
+            filtros.especialidad = this.validarString(query.especialidad, "especialidad")
         }
+
         if (query.practica !== undefined) {
-            filtros.practica = query.practica
+            filtros.practica = this.validarString(query.practica, "practica")
         }
+
         if (query.sede !== undefined) {
-            filtros.sede = query.sede
+            filtros.sede = this.validarString(query.sede, "sede")
         }
+
         if (query.medico !== undefined) {
-            filtros.medico = query.medico
+            filtros.medico = this.validarString(query.medico, "medico")
         }
+
+        if (query.pacienteId !== undefined) {
+            filtros.pacienteId = this.validarString(query.pacienteId, "pacienteId")
+        }
+
         if (query.fechaHoraDesde !== undefined) {
-            filtros.fechaHoraDesde = query.fechaHoraDesde
+            const fecha = new Date(query.fechaHoraDesde)
+            if (Number.isNaN(fecha.getTime())) {
+                throw new Error("fechaHoraDesde inválida")
+            }
+            filtros.fechaHoraDesde = fecha
         }
+
         if (query.fechaHoraHasta !== undefined) {
-            filtros.fechaHoraHasta = query.fechaHoraHasta
+            const fecha = new Date(query.fechaHoraHasta)
+            if (Number.isNaN(fecha.getTime())) {
+                throw new Error("fechaHoraHasta inválida")
+            }
+            filtros.fechaHoraHasta = fecha
+        }
+
+        if (query.ordenarPor !== undefined) {
+            const camposValidos = ["fecha", "costo"]
+            if (!camposValidos.includes(query.ordenarPor)) {
+                throw new Error("ordenarPor inválido")
+            }
+            filtros.ordenarPor = query.ordenarPor
+        }
+
+        if (query.direccion !== undefined) {
+            const direccionesValidas = ["asc", "desc"]
+            if (!direccionesValidas.includes(query.direccion)) {
+                throw new Error("direccion inválida")
+            }
+            filtros.direccion = query.direccion
+        }
+
+        filtros.ordenarPor = filtros.ordenarPor ?? "fecha"
+        filtros.direccion = filtros.direccion ?? "asc"
+
+        if (filtros.costoMin !== undefined && filtros.costoMax !== undefined) {
+            if (filtros.costoMin > filtros.costoMax) {
+                throw new Error("costoMin no puede ser mayor a costoMax")
+            }
+        }
+
+        if (filtros.fechaHoraDesde && filtros.fechaHoraHasta) {
+            if (filtros.fechaHoraDesde > filtros.fechaHoraHasta) {
+                throw new Error("fechaHoraDesde no puede ser mayor a fechaHoraHasta")
+            }
         }
 
         return filtros
+    }
+
+    validarString(valor, nombreCampo) {
+        if (typeof valor !== "string" || valor.trim() === "") {
+            throw new Error(`${nombreCampo} inválido`)
+        }
+        return valor.trim().toLowerCase()
     }
 }
