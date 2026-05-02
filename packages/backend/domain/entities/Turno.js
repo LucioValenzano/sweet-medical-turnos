@@ -1,6 +1,6 @@
 import EstadoTurno from "../enums/EstadoTurno.js";
 import FactoryNotification from "../services/FactoryNotification.js";
-import Errores from "../enums/Messages.js";
+import {Errores} from "../enums/Messages.js";
 
 export class Turno {
 

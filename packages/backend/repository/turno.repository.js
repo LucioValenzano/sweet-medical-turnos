@@ -1,4 +1,4 @@
-import { EstadoTurno } from "../domain/enums/EstadoTurno.js"
+import EstadoTurno  from "../domain/enums/EstadoTurno.js"
 // import {
 //     BadRequestError,
 //     NotFoundError,
