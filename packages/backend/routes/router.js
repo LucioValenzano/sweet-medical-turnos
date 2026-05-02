@@ -1,8 +1,8 @@
 import express from "express"
-import turnosRouter from "./TurnosRouter.js"
+import turnosRouter from "./turno.routes.js"
 
 const router = express.Router()
 
-router.use('/turnos', turnosRouter)
+router.use('/v1/turnos', turnosRouter)
 
 export default router

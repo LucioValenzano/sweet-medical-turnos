@@ -1,4 +1,4 @@
-import { PlanRepository } from "../repository/PlanRepository.js";
+import { PlanRepository } from "../repository/plan.repository.js";
 
 export class PlanService {
     constructor({

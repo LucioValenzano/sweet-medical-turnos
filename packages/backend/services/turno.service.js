@@ -4,9 +4,9 @@
 //     NotFoundError,
 //     UnprocessableEntityError
 // } from "../errors/AppError.js"
-import { TurnoRepository } from "../repository/TurnoRepository.js";
+import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
-import { PlanService } from "./PlanService.js";
+import { PlanService } from "./plan.service.js";
 
 export class TurnoService {
     constructor({

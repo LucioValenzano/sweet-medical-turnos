@@ -1,7 +1,7 @@
 // import {
 //     BadRequestError,
 // } from "../errors/AppError.js"
-import { TurnoService } from "../services/TurnoService.js";
+import { TurnoService } from "../services/turno.service.js";
 
 export class TurnoController {
     constructor({
