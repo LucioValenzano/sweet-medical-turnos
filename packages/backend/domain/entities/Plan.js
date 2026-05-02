@@ -37,4 +37,17 @@ export class Plan {
       
         return cobertura ? cobertura.nivel : null;
     }
+
+    calcularMontoPaciente(turno) {
+        const cobertura = this.obtenerCobertura(turno.especialidad || turno.practica);
+        
+        if (cobertura === "TOTAL") {
+            return 0;
+        }
+        if (cobertura === "PARCIAL") {
+            return turno.costo * 0.5;
+        }  
+        return turno.costo;
+    
+    }
 }

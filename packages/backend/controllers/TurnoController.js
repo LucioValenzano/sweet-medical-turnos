@@ -13,9 +13,8 @@ export class TurnoController {
     buscarDisponibles = async (req, res, next) => {
         try {
             const paginacion = this.extraerPaginacion(req.query)
-            const filtros = this.extraerFiltros(req.query)
+            const filtros = this.extraerFiltros(req.query, res)
             const resultado = await this.turnoService.buscarDisponibles({ ...paginacion, filtros })
-
             return res.status(200).json({
                 status: "success",
                 data: resultado.turnos,
@@ -50,8 +49,19 @@ export class TurnoController {
         return { numeroPagina, limitePorPagina }
     }
 
-    extraerFiltros(query = {}) {
+    extraerFiltros(query = {},res) {
         const filtros = {}
+
+        if (!query.obraSocialId || !query.planId) {
+            return res.status(400).json({
+                status: "error",
+                message: "obraSocialId y planId son obligatorios"
+            })
+        }
+        const obraSocialId = Number(query.obraSocialId)
+        const planId = Number(query.planId)
+        filtros.obraSocialId = obraSocialId
+        filtros.planId = planId
 
         if (query.costoMin !== undefined) {
             const costoMin = Number.parseFloat(query.costoMin)

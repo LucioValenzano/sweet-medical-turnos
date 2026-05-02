@@ -18,17 +18,17 @@ export class TurnoRepository {
 
     obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
         let turnos = this.obtenerTodos()
-
+        
         if (filtros.medicoId !== undefined) {
             turnos = turnos.filter(
-                (turno) => turno.medico?.id === filtros.medicoId
+                (turno) => String(turno.medico?.id) === String(filtros.medicoId)
             )
         }
 
         if (filtros.especialidad !== undefined) {
             const especialidadNormalizada = filtros.especialidad.trim().toLowerCase()
             turnos = turnos.filter((turno) =>
-                turno.especialidad?.nombre?.trim().toLowerCase() === especialidadNormalizada
+                String(turno.especialidad?.nombre)?.trim().toLowerCase() === String(especialidadNormalizada)
             )
         }
         if (filtros.practica !== undefined) {

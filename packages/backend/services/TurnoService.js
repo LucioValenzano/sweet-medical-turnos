@@ -5,12 +5,15 @@
 //     UnprocessableEntityError
 // } from "../errors/AppError.js"
 import { TurnoRepository } from "../repository/TurnoRepository.js";
+import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
+import { PlanService } from "./PlanService.js";
 
 export class TurnoService {
     constructor({
         turnoRepository = new TurnoRepository()
     } = {}) {
         this.turnoRepository = turnoRepository;
+        this.planService = new PlanService();
     }
 
     async buscarDisponibles ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
@@ -23,14 +26,54 @@ export class TurnoService {
             filtros
         )
 
+        const turnosConCobertura = turnos.map((turno) => {
+            const cobertura = this.calcularCoberturaDelTurno(turno, filtros)
+
+            return this.toResponse({
+                ...turno,
+                cobertura: cobertura.tipo,
+                montoPaciente: cobertura.montoPaciente
+            })
+        })
+
         const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina)
 
         return {
-            turnos,
+            turnos: turnosConCobertura,
             numeroPagina,
             limitePorPagina,
-            totalPaginas,
-            totalTurnos
+            totalPaginas: totalPaginas,
+            totalTurnos: totalTurnos
+        }
+    }
+
+    toResponse(turnosConCobertura) {
+        return new TurnoDisponibleDTO(turnosConCobertura)
+    }
+
+    calcularCoberturaDelTurno(turno, filtros) {
+        const plan = this.planService.obtenerPorId(filtros.planId)
+
+        if (!plan) {
+            return {
+                tipo: "NO_CUBIERTA",
+                montoPaciente: turno.costo
+            }
+        }
+
+        if (turno.practica || turno.especialidad) {
+            const coberturaNivel = plan.obtenerCobertura(turno.practica || turno.especialidad)
+            const montoPaciente = plan.calcularMontoPaciente(turno)
+
+            return {
+                tipo: coberturaNivel ?? "NO_CUBIERTA",
+                montoPaciente: montoPaciente
+            }
+        }
+
+        return {
+            tipo: "NO_CUBIERTA",
+            montoPaciente: turno.costo
         }
     }
 
