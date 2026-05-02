@@ -25,6 +25,7 @@ app.get("/v1/healthcheck", (req, res) => {
 
 app.use(router);
 
+
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
