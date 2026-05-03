@@ -1,4 +1,4 @@
-class Paciente {
+export default class Paciente {
     constructor(usuario, dni, nombre, obraSocial, plan) {
         this.id = "";   // Generar valor unico
         this.usuario = usuario;
