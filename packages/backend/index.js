@@ -2,7 +2,9 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import router from "./routes/router.js"
-
+import { errorHandler } from "./middlewares/errorHandler.js"
+import { errorLogger } from "./middlewares/errorLogger.js"
+import { notFoundHandler } from "./middlewares/notFoundHandler.js"
 
 const app = express();
 app.use(express.json());
@@ -25,8 +27,10 @@ app.get("/v1/healthcheck", (req, res) => {
 
 app.use(router);
 
+app.use(notFoundHandler);
+app.use(errorLogger);
+app.use(errorHandler);
 
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
-
