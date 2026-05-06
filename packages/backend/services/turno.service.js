@@ -4,11 +4,12 @@
 //     NotFoundError,
 //     UnprocessableEntityError
 // } from "../errors/AppError.js"
+import { BadRequestError } from "../errors/AppError.js"
 import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
 import { PlanService } from "./plan.service.js";
 import Agenda  from "../domain/services/Agenda.js";
-import  medicoService  from "./medico.service.js";
+import medicoService  from "./medico.service.js";
 import {Errores} from "../domain/enums/Messages.js";
 
 export class TurnoService {
@@ -21,6 +22,8 @@ export class TurnoService {
     }
 
     async buscarDisponibles ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+        numeroPagina = Number(numeroPagina)
+        limitePorPagina = Number(limitePorPagina)
         this.validarPaginacion(numeroPagina, limitePorPagina)
         this.validarFiltros(filtros)
 
@@ -81,7 +84,7 @@ export class TurnoService {
         }
     }
 
-        listarTurnos(filtros = {}) {
+    listarTurnos(filtros = {}) {
         let turnos = this.agenda.historialTurnos;
 
         if (filtros.medicoId) {
@@ -154,7 +157,7 @@ export class TurnoService {
         const servicio = medico.practicas[0] ?? medico.especialidades[0];
 
         if (!servicio) {
-            throw new Error(Errores.AGENDA.MEDICO_NO_HABILITADO);
+            throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
         }
 
         return servicio;
@@ -180,17 +183,55 @@ export class TurnoService {
 
     validarPaginacion(numeroPagina, limitePorPagina) {
         if (!Number.isInteger(numeroPagina) || numeroPagina < 1) {
-            throw new Error("numeroPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError("numeroPagina debe ser un entero mayor o igual a 1")
         }
 
         if (!Number.isInteger(limitePorPagina) || limitePorPagina < 1) {
-            throw new Error("limitePorPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError("limitePorPagina debe ser un entero mayor o igual a 1")
         }
     }
 
     validarFiltros(filtros) {
-        if (filtros === null || typeof filtros !== "object" || Array.isArray(filtros)) {
-            throw new Error("filtros debe ser un objeto")
+        if (!filtros || typeof filtros !== "object" || Array.isArray(filtros)) {
+            throw new BadRequestError("filtros debe ser un objeto")
+        }
+
+        const obraSocialId = Number(filtros.obraSocialId)
+        const planId = Number(filtros.planId)
+
+        if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
+            throw new BadRequestError("obraSocialId debe ser un entero positivo")
+        }
+
+        if (!Number.isInteger(planId) || planId <= 0) {
+            throw new BadRequestError("planId debe ser un entero positivo")
+        }
+
+        if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
+            throw new BadRequestError("costoMin debe ser numérico")
+        }
+
+        if (filtros.costoMax !== undefined && isNaN(Number(filtros.costoMax))) {
+            throw new BadRequestError("costoMax debe ser numérico")
+        }
+
+        if (
+            filtros.costoMin !== undefined &&
+            filtros.costoMax !== undefined &&
+            Number(filtros.costoMin) > Number(filtros.costoMax)
+        ) {
+            throw new BadRequestError("costoMin no puede ser mayor que costoMax")
+        }
+
+        filtros.obraSocialId = obraSocialId
+        filtros.planId = planId
+
+        if (filtros.costoMin !== undefined) {
+            filtros.costoMin = Number(filtros.costoMin)
+        }
+
+        if (filtros.costoMax !== undefined) {
+            filtros.costoMax = Number(filtros.costoMax)
         }
     }
 }
