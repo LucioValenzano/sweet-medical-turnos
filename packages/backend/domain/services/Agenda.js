@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Turno } from "../entities/Turno.js";
 import EstadoTurno from "../enums/EstadoTurno.js";
 import { Errores } from "../enums/Messages.js";
+import { BadRequestError, ConflictError, UnprocessableEntityError } from "../../errors/AppError.js";
 
 class Agenda {
     constructor() {
@@ -10,7 +11,11 @@ class Agenda {
 
     agregarHistorialTurnos(turno) {
         if (!(turno instanceof Turno)) {
-            throw new Error(Errores.TIPO.OBJETO_INVALIDO);
+            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO);
+        }
+
+        if (this.historialTurnos.includes(turno)) {
+            throw new ConflictError(Errores.ELEMENTO.ENCONTRADO);
         }
 
         this.historialTurnos.push(turno);
@@ -57,20 +62,20 @@ class Agenda {
         const esPractica = medico.practicas.includes(esp_o_prac);
 
         if (!esEspecialidad && !esPractica) {
-            throw new Error(Errores.AGENDA.MEDICO_NO_HABILITADO);
+        throw new UnprocessableEntityError(Errores.AGENDA.MEDICO_NO_HABILITADO);
         }
 
         return {
-            practica: esPractica ? esp_o_prac : null,
-            especialidad: esEspecialidad ? esp_o_prac : null,
-            costo: esEspecialidad ? esp_o_prac.costoConsulta : esp_o_prac.costo,
-            duracion: esp_o_prac.duracionTurnoEnMins,
+        practica: esPractica ? esp_o_prac : null,
+        especialidad: esEspecialidad ? esp_o_prac : null,
+        costo: esEspecialidad ? esp_o_prac.costoConsulta : esp_o_prac.costo,
+        duracion: esp_o_prac.duracionTurnoEnMins,
         };
     }
 
     #generarFechasDesdeHoy(cantidadDias) {
-        const hoy = new Date();
         const fechas = [];
+        const hoy = new Date();
 
         for (let i = 0; i < cantidadDias; i++) {
             const fecha = new Date(hoy);
@@ -90,8 +95,7 @@ class Agenda {
         const turnos = [];
 
         for (const disponibilidad of disponibilidades) {
-            const turnosDeDisponibilidad =
-            this.#generarTurnosParaDisponibilidad(
+            const turnosDeDisponibilidad = this.#generarTurnosParaDisponibilidad(
                 medico,
                 fecha,
                 disponibilidad,
@@ -134,12 +138,7 @@ class Agenda {
         costo,
         duracion
     ) {
-        const modulos = this.#generarModulosDeFecha(
-            fecha,
-            disponibilidad,
-            duracion
-        );
-
+        const modulos = this.#generarModulosDeFecha(fecha, disponibilidad, duracion);
         const turnos = [];
 
         /*
@@ -171,6 +170,7 @@ class Agenda {
     #medicoTieneTurnoOcupadoEnFecha(medico, fechaHora) {
         return this.historialTurnos.some((turno) => {
             const esDelMedico = turno.medico.id === medico.id;
+
             const mismaFechaHora =
                 new Date(turno.fechaHora).getTime() === new Date(fechaHora).getTime();
 
@@ -216,6 +216,17 @@ class Agenda {
     #crearFechaConHora(fechaBase, horaString) {
         const [hora, minuto] = horaString.split(":").map(Number);
 
+        if (
+            Number.isNaN(hora) ||
+            Number.isNaN(minuto) ||
+            hora < 0 ||
+            hora > 23 ||
+            minuto < 0 ||
+            minuto > 59
+        ) {
+            throw new BadRequestError(Errores.TIPO.HORARIO_INVALIDO);
+        }
+
         const fecha = new Date(fechaBase);
         fecha.setHours(hora, minuto, 0, 0);
 
@@ -223,8 +234,12 @@ class Agenda {
     }
 
     #generarModulosEntre(inicio, fin, duracion) {
+        if (inicio >= fin) {
+            throw new BadRequestError(Errores.TIPO.HORARIO_INVALIDO);
+        }
+
         const modulos = [];
-        let actual = new Date(inicio);
+        const actual = new Date(inicio);
 
         while (actual < fin) {
             modulos.push(new Date(actual));

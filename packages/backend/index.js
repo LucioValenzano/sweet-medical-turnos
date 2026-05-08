@@ -26,7 +26,6 @@ app.get("/v1/healthcheck", (req, res) => {
 });
 
 app.use(router);
-
 app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
