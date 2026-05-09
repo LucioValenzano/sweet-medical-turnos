@@ -29,13 +29,13 @@ class DisponibilidadService {
   reemplazarDisponibilidades(medicoId, disponibilidades = []) {
     const medico = medicoService.obtenerMedicoPorId(medicoId);
 
+    for(const data of disponibilidades) { //valido cada una de las disponibilidades que me trajeron en el payload
+      this.#validarDatosDisponibilidad(data);
+    }
     //no cambia solo una disponibilidad, sino que borra la lista vieja y le pone una nueva
-    //(por mas que haya modificado solo una DisponibilidadHoraria, me trae como quedo toda la lista)
     medico.disponibilidades = []; 
 
     for (const data of disponibilidades) {
-      this.#validarDatosDisponibilidad(data);
-
       const disponibilidad = new DisponibilidadHoraria(
         data.diaSemana,
         data.horaDesde,
