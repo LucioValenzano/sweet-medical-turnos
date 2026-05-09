@@ -1,11 +1,9 @@
-import { TurnoService } from "../services/turno.service.js";
-import { BadRequestError } from "../errors/AppError.js"
+import { turnoService } from "../services/turno.service.js";
+import { BadRequestError } from "../errors/AppError.js";
 
 export class TurnoController {
-    constructor({
-        turnoService = new TurnoService()
-    } = {}) {
-        this.turnoService = turnoService
+    constructor({ turnoService } = {}) {
+        this.turnoService = turnoService;
     }
 
     buscarDisponibles = async (req, res, next) => {

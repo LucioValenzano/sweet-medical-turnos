@@ -5,6 +5,7 @@ import Practica from "../domain/entities/Practica.js";
 import Sede from "../domain/entities/Sede.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
+import { NotFoundError } from "../errors/AppError.js";
 
 class MedicoService {
   constructor() {
@@ -20,11 +21,22 @@ class MedicoService {
 
   obtenerMedicoPorId(id) {
     const medico = this.medicos.get(id);
+
     if (!medico) {
-      throw new Error(Errores.ELEMENTO.NO_ENCONTRADO);
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
 
     return this.#serializar(medico);
+  }
+
+  obtenerEntidadMedicoPorId(id) {
+    const medico = this.medicos.get(id);
+
+    if (!medico) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
+
+    return medico;
   }
 
   buscarMedicos(filtros = {}) {

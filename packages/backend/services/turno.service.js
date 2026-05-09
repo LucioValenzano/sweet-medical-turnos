@@ -115,7 +115,7 @@ export class TurnoService {
     }
 
     generarTurnosDisponibles(medicoId, cantidadDias = 30) {
-        const medico = medicoService.obtenerMedicoPorId(medicoId);
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
         const servicio = this.#obtenerServicioParaGenerarTurnos(medico);
 
         const turnos = this.agenda.generarTurnosPara(
@@ -141,7 +141,7 @@ export class TurnoService {
     }
 
     regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias = 30) {
-        const medico = medicoService.obtenerMedicoPorId(medicoId);
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
 
@@ -165,19 +165,21 @@ export class TurnoService {
 
     #serializar(turno) {
         return {
-        id: turno.id,
-        medico: {
+            id: turno.id,
+            medico: {
             id: turno.medico?.id,
             nombre: turno.medico?.nombre,
             matricula: turno.medico?.matricula,
-        },
-        paciente: turno.paciente,
-        fechaHora: turno.fechaHora,
-        sede: turno.sede,
-        practica: turno.practica,
-        especialidad: turno.especialidad,
-        estado: turno.estado,
-        costo: turno.costo,
+            },
+            paciente: turno.paciente,
+            fechaHora: turno.fechaHora.toLocaleString("es-AR", {
+                timeZone: "America/Argentina/Buenos_Aires",
+            }),
+            sede: turno.sede,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
+            estado: turno.estado,
+            costo: turno.costo,
         };
     }
 
@@ -235,4 +237,6 @@ export class TurnoService {
         }
     }
 }
+
+export const turnoService = new TurnoService();
 
