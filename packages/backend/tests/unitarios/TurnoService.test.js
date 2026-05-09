@@ -1,5 +1,7 @@
 import { describe, expect, test, jest, beforeEach } from "@jest/globals"
 import { TurnoService } from "../../services/turno.service.js"
+import medicoService from "../../services/medico.service.js";
+import EstadoTurno from "../../domain/enums/EstadoTurno.js";
 
 describe("TurnoService - Unitarios", () => {
     let turnoRepository
@@ -156,4 +158,117 @@ describe("TurnoService - Unitarios", () => {
             })
         }).toThrow()
     })
+
+    describe("TurnoService - Generación de turnos", () => {
+        let service;
+        let medicoId;
+
+        beforeEach(() => {
+            service = new TurnoService({
+                turnoRepository: {
+                    obtenerPaginados: jest.fn(),
+                },
+            });
+
+            medicoService.medicos.clear();
+
+            const medico = medicoService.crearMedico({
+                usuario: "usuario-dr-lopez",
+                matricula: "MN12345",
+                nombre: "Dr. López",
+                especialidades: [
+                    {
+                    nombre: "Cardiología",
+                    duracionTurnoEnMins: 30,
+                    costoConsulta: 5000,
+                    },
+                ],
+                practicas: [],
+                sedes: [
+                    {
+                    nombre: "Clínica Centro",
+                    direccion: "Av. Siempre Viva 123",
+                    },
+                ],
+                disponibilidades: [
+                    {
+                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    horaDesde: "08:00",
+                    horaHasta: "10:00",
+                    },
+                ],
+            });
+
+            medicoId = medico.id;
+        });
+
+        test("debe generar turnos disponibles para un médico", () => {
+            const turnos = service.generarTurnosDisponibles(medicoId, 2);
+
+            expect(turnos).toHaveLength(4);
+            expect(turnos[0].estado).toBe(EstadoTurno.DISPONIBLE);
+            expect(turnos[0].medico.id).toBe(medicoId);
+        });
+
+        test("debe listar turnos filtrando por médico", () => {
+            service.generarTurnosDisponibles(medicoId, 2);
+
+            const turnos = service.listarTurnos({ medicoId });
+
+            expect(turnos).toHaveLength(4);
+            expect(turnos.every((turno) => turno.medico.id === medicoId)).toBe(true);
+        });
+
+        test("debe regenerar turnos cuando cambia la disponibilidad", () => {
+            service.generarTurnosDisponibles(medicoId, 2);
+
+            const medicoEntidad = medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+            medicoEntidad.disponibilidades = [
+                {
+                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    horaDesde: "14:00",
+                    horaHasta: "16:00",
+                },
+            ];
+
+            const turnosRegenerados = service.regenerarTurnosPorCambioDisponibilidad(
+                medicoId,
+                2,
+            );
+
+            expect(turnosRegenerados).toHaveLength(4);
+
+            const todos = service.listarTurnos({ medicoId });
+
+            expect(todos).toHaveLength(4);
+            expect(
+                todos.some((turno) => turno.fechaHora.includes("14:00"))
+            ).toBe(true);
+        });
+
+        test("no debe borrar turnos reservados al regenerar disponibilidad", () => {
+            service.generarTurnosDisponibles(medicoId, 2);
+
+            const turnoReservado = service.agenda.historialTurnos[0];
+            turnoReservado.estado = EstadoTurno.RESERVADO;
+
+            const medicoEntidad = medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+            medicoEntidad.disponibilidades = [
+                {
+                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    horaDesde: "14:00",
+                    horaHasta: "16:00",
+                },
+            ];
+
+            service.regenerarTurnosPorCambioDisponibilidad(medicoId, 2);
+
+            const todos = service.listarTurnos({ medicoId });
+
+            expect(todos).toHaveLength(5);
+            expect(todos.some((turno) => turno.estado === EstadoTurno.RESERVADO)).toBe(true);
+        });
+    });
 })
