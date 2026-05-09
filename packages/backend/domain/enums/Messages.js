@@ -1,3 +1,5 @@
+import DisponibilidadHoraria from "../entities/DisponibilidadHoraria";
+
 export const Messages = ({
   TURNO: {
     RERSERVADO: "El turno fue reservado", 
@@ -26,5 +28,8 @@ export const Errores = ({
   ELEMENTO: {
     NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
     ENCONTRADO: "El elemento ya existe."
+  },
+  DisponibilidadHoraria: {
+    CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos."
   }
 });
