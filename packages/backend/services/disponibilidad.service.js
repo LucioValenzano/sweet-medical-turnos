@@ -1,19 +1,21 @@
 import medicoService from "./medico.service.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
-import { BadRequestError, UnprocessableEntityError } from "../errors/AppError.js";
+import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 
 class DisponibilidadService {
 
   obtenerDisponibilidades(medicoId) {
-    const medico = medicoService.obtenerMedicoPorId(medicoId);
+    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
     return medico.disponibilidades;
   }
 
   agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
-    const medico = medicoService.obtenerMedicoPorId(medicoId);
+    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     this.#validarDatosDisponibilidad(nuevaDisponibilidad);
+    this.validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad);
+
 
     const disponibilidad = new DisponibilidadHoraria(
       nuevaDisponibilidad.diaSemana,
@@ -27,7 +29,7 @@ class DisponibilidadService {
   }
 
   reemplazarDisponibilidades(medicoId, disponibilidades = []) {
-    const medico = medicoService.obtenerMedicoPorId(medicoId);
+    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     for(const data of disponibilidades) { //valido cada una de las disponibilidades que me trajeron en el payload
       this.#validarDatosDisponibilidad(data);
@@ -42,6 +44,7 @@ class DisponibilidadService {
         data.horaHasta,
       );
 
+      this.validarSolapamientoDisponibilidades(medico, disponibilidad);
       medico.definirDisponibilidad(disponibilidad);
     }
 
@@ -54,6 +57,16 @@ class DisponibilidadService {
     }
     if (nuevaDisponibilidad.horaDesde >= nuevaDisponibilidad.horaHasta) {
       throw new UnprocessableEntityError(Errores.DISPONIBILIDAD.HORARIO_INVALIDO);
+    }
+  }
+  validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad) {
+    for (const disponibilidad of medico.disponibilidades) {
+      if (disponibilidad.diaSemana === nuevaDisponibilidad.diaSemana) {
+        if ((nuevaDisponibilidad.horaDesde < disponibilidad.horaHasta && nuevaDisponibilidad.horaHasta > disponibilidad.horaDesde))
+          {
+          throw new UnprocessableEntityError(Errores.DISPONIBILIDAD.SOLAPAMIENTO);
+        }
+      }
     }
   }
 }

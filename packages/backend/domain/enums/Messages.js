@@ -1,5 +1,3 @@
-import Especialidad from "../entities/Especialidad";
-
 export const Messages = ({
   TURNO: {
     RERSERVADO: "El turno fue reservado", 
@@ -34,7 +32,8 @@ export const Errores = ({
   DISPONIBILIDAD: {
     CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos.",
     ENCONTRADO: "El medico ya tiene definida esa disponibilidad.",
-    HORARIO_INVALIDO: "La hora desde debe ser menor a la hora hasta."
+    HORARIO_INVALIDO: "La hora desde debe ser menor a la hora hasta.",
+    SOLAPAMIENTO: "La nueva disponibilidad solapa con una disponibilidad ya existente."
   },
   SEDE: { 
     ENCONTRADO: "El medico ya tiene asignada esa sede."
