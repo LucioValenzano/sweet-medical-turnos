@@ -33,7 +33,8 @@ export const Errores = ({
   },
   DISPONIBILIDAD: {
     CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos.",
-    ENCONTRADO: "El medico ya tiene definida esa disponibilidad."
+    ENCONTRADO: "El medico ya tiene definida esa disponibilidad.",
+    HORARIO_INVALIDO: "La hora desde debe ser menor a la hora hasta."
   },
   SEDE: { 
     ENCONTRADO: "El medico ya tiene asignada esa sede."

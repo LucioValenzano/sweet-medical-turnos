@@ -1,7 +1,7 @@
 import medicoService from "./medico.service.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
-import { BadRequestError } from "../errors/AppError.js";
+import { BadRequestError, UnprocessableEntityError } from "../errors/AppError.js";
 
 class DisponibilidadService {
 
@@ -51,6 +51,9 @@ class DisponibilidadService {
   #validarDatosDisponibilidad(nuevaDisponibilidad) {
     if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta) {
       throw new BadRequestError(Errores.DISPONIBILIDAD.CAMPO_REQUERIDO);
+    }
+    if (nuevaDisponibilidad.horaDesde >= nuevaDisponibilidad.horaHasta) {
+      throw new UnprocessableEntityError(Errores.DISPONIBILIDAD.HORARIO_INVALIDO);
     }
   }
 }
