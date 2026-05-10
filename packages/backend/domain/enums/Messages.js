@@ -1,4 +1,4 @@
-import DisponibilidadHoraria from "../entities/DisponibilidadHoraria";
+import Especialidad from "../entities/Especialidad";
 
 export const Messages = ({
   TURNO: {
@@ -15,7 +15,9 @@ export const Errores = ({
     MISMO_ESTADO: "El turno ya se encuentra en el estado solicitado",
   },
   MEDICO: {
-    NO_DISPONIBLE: "El médico no está disponible en ese horario"
+    NO_ENCONTRADO: "El médico buscado no fue encontrado.",
+    NO_DISPONIBLE: "El médico no está disponible en ese horario",
+    CAMPO_REQUERIDO: "Los campos Usuario, Matrícula y Nombre son requeridos."
   }, 
   AGENDA: {
     MEDICO_NO_HABILITADO: "El médico no está habilitado para ese servicio",
@@ -29,7 +31,17 @@ export const Errores = ({
     NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
     ENCONTRADO: "El elemento ya existe."
   },
-  DisponibilidadHoraria: {
-    CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos."
+  DISPONIBILIDAD: {
+    CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos.",
+    ENCONTRADO: "El medico ya tiene definida esa disponibilidad."
+  },
+  SEDE: { 
+    ENCONTRADO: "El medico ya tiene asignada esa sede."
+  },
+  PRACTICA: {
+    ENCONTRADO: "El medico ya tiene asignada esa práctica."
+  },
+  ESPECIALIDAD: {
+    ENCONTRADO: "El medico ya tiene asignada esa especialidad."
   }
 });

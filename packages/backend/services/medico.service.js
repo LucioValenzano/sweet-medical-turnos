@@ -3,8 +3,9 @@ import Medico from "../domain/entities/Medico.js";
 import Especialidad from "../domain/entities/Especialidad.js";
 import Practica from "../domain/entities/Practica.js";
 import Sede from "../domain/entities/Sede.js";
-import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
+import { BadRequestError, NotFoundError } from "../errors/AppError.js";
+import { not } from "supertest/lib/cookies.js";
 
 class MedicoService {
   constructor() {
@@ -21,7 +22,7 @@ class MedicoService {
   obtenerMedicoPorId(id) {
     const medico = this.medicos.get(id);
     if (!medico) {
-      throw new Error(Errores.ELEMENTO.NO_ENCONTRADO);
+      throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);  
     }
 
     return this.#serializar(medico);
@@ -45,7 +46,7 @@ class MedicoService {
   actualizarMedico(id, payload) {
     const medicoExistente = this.medicos.get(id);
     if (!medicoExistente) {
-      throw new Error(Errores.ELEMENTO.NO_ENCONTRADO);
+      throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
     }
 
     medicoExistente.usuario = this.#obtenerValor(payload, "usuario", medicoExistente.usuario);
@@ -73,20 +74,13 @@ class MedicoService {
       }
     }
 
-    if (Object.hasOwn(payload, "disponibilidades")) {
-      medicoExistente.disponibilidades = [];
-      for (const disponibilidad of payload.disponibilidades ?? []) {
-        medicoExistente.definirDisponibilidad(this.#crearDisponibilidad(disponibilidad));
-      }
-    }
-
     return this.#serializar(medicoExistente);
   }
 
   #crearEntidadMedico(payload) {
     const { usuario, matricula, nombre } = payload;
     if (!usuario || !matricula || !nombre) {
-      throw new Error("usuario, matricula y nombre son obligatorios");
+      throw new BadRequestError(Errores.MEDICO.CAMPO_REQUERIDO);
     }
 
     const medico = new Medico(usuario, matricula, nombre);
@@ -103,10 +97,6 @@ class MedicoService {
       medico.agregarSede(this.#crearSede(sede));
     }
 
-    for (const disponibilidad of payload.disponibilidades ?? []) {
-      medico.definirDisponibilidad(this.#crearDisponibilidad(disponibilidad));
-    }
-
     return medico;
   }
 
@@ -120,10 +110,6 @@ class MedicoService {
 
   #crearSede(data) {
     return new Sede(data.nombre, data.direccion);
-  }
-
-  #crearDisponibilidad(data) {
-    return new DisponibilidadHoraria(data.diaSemana, data.horaDesde, data.horaHasta);
   }
 
   #obtenerValor(payload, key, valorActual) {

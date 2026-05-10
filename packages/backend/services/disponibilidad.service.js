@@ -50,7 +50,7 @@ class DisponibilidadService {
 
   #validarDatosDisponibilidad(nuevaDisponibilidad) {
     if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta) {
-      throw new BadRequestError(Errores.DisponibilidadHoraria.CAMPO_REQUERIDO);
+      throw new BadRequestError(Errores.DISPONIBILIDAD.CAMPO_REQUERIDO);
     }
   }
 }
