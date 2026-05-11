@@ -185,36 +185,36 @@ export class TurnoService {
 
     validarPaginacion(numeroPagina, limitePorPagina) {
         if (!Number.isInteger(numeroPagina) || numeroPagina < 1) {
-            throw new BadRequestError("numeroPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA)
         }
 
         if (!Number.isInteger(limitePorPagina) || limitePorPagina < 1) {
-            throw new BadRequestError("limitePorPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO)
         }
     }
 
     validarFiltros(filtros) {
         if (!filtros || typeof filtros !== "object" || Array.isArray(filtros)) {
-            throw new BadRequestError("filtros debe ser un objeto")
+            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO)
         }
 
         const obraSocialId = Number(filtros.obraSocialId)
         const planId = Number(filtros.planId)
 
         if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
-            throw new BadRequestError("obraSocialId debe ser un entero positivo")
+            throw new BadRequestError(Errores.TIPO.OBRA_SOCIAL_INVALIDA)
         }
 
         if (!Number.isInteger(planId) || planId <= 0) {
-            throw new BadRequestError("planId debe ser un entero positivo")
+            throw new BadRequestError(Errores.TIPO.PLAN_INVALIDO)
         }
 
         if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
-            throw new BadRequestError("costoMin debe ser numérico")
+            throw new BadRequestError(Errores.TIPO.COSTO_MIN_INVALIDO)
         }
 
         if (filtros.costoMax !== undefined && isNaN(Number(filtros.costoMax))) {
-            throw new BadRequestError("costoMax debe ser numérico")
+            throw new BadRequestError(Errores.TIPO.COSTO_MAX_INVALIDO)
         }
 
         if (
@@ -222,7 +222,7 @@ export class TurnoService {
             filtros.costoMax !== undefined &&
             Number(filtros.costoMin) > Number(filtros.costoMax)
         ) {
-            throw new BadRequestError("costoMin no puede ser mayor que costoMax")
+            throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO)
         }
 
         filtros.obraSocialId = obraSocialId

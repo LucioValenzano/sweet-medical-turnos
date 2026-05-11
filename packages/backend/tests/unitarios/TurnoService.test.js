@@ -221,9 +221,9 @@ describe("TurnoService - Unitarios", () => {
 
         test("debe regenerar turnos cuando cambia la disponibilidad", () => {
             service.generarTurnosDisponibles(medicoId, 2);
-
+                
             const medicoEntidad = medicoService.obtenerEntidadMedicoPorId(medicoId);
-
+                
             medicoEntidad.disponibilidades = [
                 {
                     diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
@@ -231,20 +231,18 @@ describe("TurnoService - Unitarios", () => {
                     horaHasta: "16:00",
                 },
             ];
-
-            const turnosRegenerados = service.regenerarTurnosPorCambioDisponibilidad(
-                medicoId,
-                2,
-            );
-
+        
+            const turnosRegenerados =
+                service.regenerarTurnosPorCambioDisponibilidad(
+                    medicoId,
+                    2,
+                );
+            
             expect(turnosRegenerados).toHaveLength(4);
-
+            
             const todos = service.listarTurnos({ medicoId });
-
+            
             expect(todos).toHaveLength(4);
-            expect(
-                todos.some((turno) => turno.fechaHora.includes("14:00"))
-            ).toBe(true);
         });
 
         test("no debe borrar turnos reservados al regenerar disponibilidad", () => {

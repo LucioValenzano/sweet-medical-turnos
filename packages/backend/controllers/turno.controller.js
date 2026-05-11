@@ -1,5 +1,6 @@
 import { turnoService } from "../services/turno.service.js";
 import { BadRequestError } from "../errors/AppError.js";
+import { Errores } from "../domain/enums/Messages.js";
 
 export class TurnoController {
     constructor({ turnoService } = {}) {
@@ -31,15 +32,15 @@ export class TurnoController {
         const limitePorPagina = query.limitePorPagina !== undefined ? Number.parseInt(query.limitePorPagina, 10) : 10
 
         if (Number.isNaN(numeroPagina) || numeroPagina < 1) {
-            throw new BadRequestError("numeroPagina inválido")
+            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA)
         }
 
         if (Number.isNaN(limitePorPagina) || limitePorPagina < 1) {
-            throw new BadRequestError("limitePorPagina inválido")
+            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO)
         }
 
         if (limitePorPagina > 50) {
-            throw new BadRequestError("limitePorPagina demasiado grande")
+            throw new BadRequestError(Errores.TIPO.LIMITE_EXCEDIDO)
         }
 
         return { numeroPagina, limitePorPagina }
@@ -49,18 +50,18 @@ export class TurnoController {
         const filtros = {}
     
         if (!query.obraSocialId || !query.planId) {
-            throw new BadRequestError("obraSocialId y planId son obligatorios")
+            throw new BadRequestError(Errores.ELEMENTO.CAMPOS_REQUERIDOS)
         }
     
         const obraSocialId = Number(query.obraSocialId)
         const planId = Number(query.planId)
     
         if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
-            throw new BadRequestError("obraSocialId inválido")
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
         }
     
         if (!Number.isInteger(planId) || planId <= 0) {
-            throw new BadRequestError("planId inválido")
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
         }
     
         filtros.obraSocialId = obraSocialId
@@ -69,7 +70,7 @@ export class TurnoController {
         if (query.costoMin !== undefined) {
             const costoMin = Number(query.costoMin)
             if (!Number.isFinite(costoMin) || costoMin < 0) {
-                throw new BadRequestError("costoMin inválido")
+                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO)
             }
             filtros.costoMin = costoMin
         }
@@ -77,7 +78,7 @@ export class TurnoController {
         if (query.costoMax !== undefined) {
             const costoMax = Number(query.costoMax)
             if (!Number.isFinite(costoMax) || costoMax < 0) {
-                throw new BadRequestError("costoMax inválido")
+                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO)
             }
             filtros.costoMax = costoMax
         }
@@ -101,7 +102,7 @@ export class TurnoController {
         if (query.pacienteId !== undefined) {
             const pacienteId = Number(query.pacienteId)
             if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
-                throw new BadRequestError("pacienteId inválido")
+                throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
             }
             filtros.pacienteId = pacienteId
         }
@@ -109,7 +110,7 @@ export class TurnoController {
         if (query.fechaHoraDesde !== undefined) {
             const fecha = new Date(query.fechaHoraDesde)
             if (Number.isNaN(fecha.getTime())) {
-                throw new BadRequestError("fechaHoraDesde inválida")
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
             }
             filtros.fechaHoraDesde = fecha
         }
@@ -117,7 +118,7 @@ export class TurnoController {
         if (query.fechaHoraHasta !== undefined) {
             const fecha = new Date(query.fechaHoraHasta)
             if (Number.isNaN(fecha.getTime())) {
-                throw new BadRequestError("fechaHoraHasta inválida")
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
             }
             filtros.fechaHoraHasta = fecha
         }
@@ -125,7 +126,7 @@ export class TurnoController {
         if (query.ordenarPor !== undefined) {
             const camposValidos = ["fecha", "costo"]
             if (!camposValidos.includes(query.ordenarPor)) {
-                throw new BadRequestError("ordenarPor inválido")
+                throw new BadRequestError(Errores.TIPO.ORDEN_INVALIDO)
             }
             filtros.ordenarPor = query.ordenarPor
         }
@@ -133,7 +134,7 @@ export class TurnoController {
         if (query.direccion !== undefined) {
             const direccionesValidas = ["asc", "desc"]
             if (!direccionesValidas.includes(query.direccion)) {
-                throw new BadRequestError("direccion inválida")
+                throw new BadRequestError(Errores.TIPO.DIRECCION_INVALIDA)
             }
             filtros.direccion = query.direccion
         }
@@ -143,13 +144,13 @@ export class TurnoController {
     
         if (filtros.costoMin !== undefined && filtros.costoMax !== undefined) {
             if (filtros.costoMin > filtros.costoMax) {
-                throw new BadRequestError("costoMin no puede ser mayor a costoMax")
+                throw new BadRequestError(Errores.TIPO.RANGO_COSTO_INVALIDO)
             }
         }
     
         if (filtros.fechaHoraDesde && filtros.fechaHoraHasta) {
             if (filtros.fechaHoraDesde > filtros.fechaHoraHasta) {
-                throw new BadRequestError("fechaHoraDesde no puede ser mayor a fechaHoraHasta")
+                throw new BadRequestError(Errores.TIPO.RANGO_FECHA_INVALIDO)
             }
         }
     
@@ -158,7 +159,7 @@ export class TurnoController {
 
     validarString(valor, nombreCampo) {
         if (typeof valor !== "string" || valor.trim() === "") {
-            throw new BadRequestError(`${nombreCampo} inválido`)
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
         }
         return valor.trim().toLowerCase()
     }
