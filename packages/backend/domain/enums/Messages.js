@@ -32,8 +32,8 @@ export const Errores = ({
   DISPONIBILIDAD: {
     CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos.",
     ENCONTRADO: "El medico ya tiene definida esa disponibilidad.",
-    HORARIO_INVALIDO: "La hora desde debe ser menor a la hora hasta.",
-    SOLAPAMIENTO: "La nueva disponibilidad solapa con una disponibilidad ya existente."
+    SOLAPAMIENTO: "La nueva disponibilidad solapa con una disponibilidad ya existente.",
+    DIA_INVALIDO: "El día de la semana dado no es válido."
   },
   SEDE: { 
     ENCONTRADO: "El medico ya tiene asignada esa sede."

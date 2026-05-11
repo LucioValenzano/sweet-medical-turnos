@@ -1,6 +1,7 @@
 import medicoService from "./medico.service.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
+import { DiaSemana } from "../domain/enums/diaSemana.js";
 import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 
 class DisponibilidadService {
@@ -18,7 +19,7 @@ class DisponibilidadService {
 
 
     const disponibilidad = new DisponibilidadHoraria(
-      nuevaDisponibilidad.diaSemana,
+      DiaSemana[nuevaDisponibilidad.diaSemana],
       nuevaDisponibilidad.horaDesde,
       nuevaDisponibilidad.horaHasta,
     );
@@ -52,11 +53,17 @@ class DisponibilidadService {
   }
 
   #validarDatosDisponibilidad(nuevaDisponibilidad) {
+
     if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta) {
       throw new BadRequestError(Errores.DISPONIBILIDAD.CAMPO_REQUERIDO);
     }
+
+    if (!Object.values(DiaSemana).includes(nuevaDisponibilidad.diaSemana)) {
+      throw new BadRequestError(Errores.DISPONIBILIDAD.DIA_INVALIDO);
+    }
+
     if (nuevaDisponibilidad.horaDesde >= nuevaDisponibilidad.horaHasta) {
-      throw new UnprocessableEntityError(Errores.DISPONIBILIDAD.HORARIO_INVALIDO);
+      throw new UnprocessableEntityError(Errores.TIPO.HORARIO_INVALIDO);
     }
   }
   validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad) {
