@@ -5,23 +5,23 @@ import { notFoundHandler } from "../../../middlewares/notFoundHandler.js"
 import { errorHandler } from "../../../middlewares/errorHandler.js"
 
 export function buildTestApp(turnoRepository) {
-  const turnoService = new TurnoService({ turnoRepository })
-  const turnoController = new TurnoController({ turnoService })
+    const turnoService = new TurnoService({ turnoRepository })
+    const turnoController = new TurnoController({ turnoService })
 
-  const app = express()
-  app.use(express.json())
+    const app = express()
+    app.use(express.json())
 
-  const router = express.Router()
+    const router = express.Router()
 
-  router.route("/disponibles")
-    .get((req, res, next) =>
-      turnoController.buscarDisponibles(req, res, next)
-    )
+    router.route("/disponibles")
+      .get((req, res, next) =>
+        turnoController.buscarDisponibles(req, res, next)
+      )
 
-  app.use("/v1/turnos", router)
+    app.use("/v1/turnos", router)
 
-  app.use(notFoundHandler)
-  app.use(errorHandler)
+    app.use(notFoundHandler)
+    app.use(errorHandler)
 
-  return app
+    return app
 }

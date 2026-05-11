@@ -11,6 +11,7 @@ export const Errores = ({
     NO_DISPONIBLE: "El turno no está disponible", 
     NO_CANCELABLE: "No se puede cancelar un turno no reservado o no confirmado",
     MISMO_ESTADO: "El turno ya se encuentra en el estado solicitado",
+    NO_MODIFICABLE: "No se puede modificar un turno que ya fue realizado",
   },
   MEDICO: {
     NO_DISPONIBLE: "El médico no está disponible en ese horario"

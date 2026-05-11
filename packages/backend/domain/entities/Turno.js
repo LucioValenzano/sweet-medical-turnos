@@ -35,6 +35,10 @@ export class Turno {
             throw new ConflictError(Errores.TURNO.MISMO_ESTADO);
         }
 
+        if (this.estado === EstadoTurno.REALIZADO){
+            throw new ConflictError(Errores.TURNO.NO_MODIFICABLE);
+        }
+
         if (
             nuevoEstado === EstadoTurno.RESERVADO &&
             this.estado !== EstadoTurno.DISPONIBLE
@@ -44,7 +48,7 @@ export class Turno {
 
         if (
             nuevoEstado === EstadoTurno.CANCELADO &&
-            ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(this.estado)
+            ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.DISPONIBLE].includes(this.estado)
         ) {
             throw new BadRequestError(Errores.TURNO.NO_CANCELABLE);
         }
@@ -65,4 +69,4 @@ export class Turno {
             );
         }
     }
-    }
+}

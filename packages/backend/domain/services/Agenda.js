@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Turno } from "../entities/Turno.js";
 import EstadoTurno from "../enums/EstadoTurno.js";
 import { Errores } from "../enums/Messages.js";
+import { DiaSemana } from "../enums/DiaSemana.js";
 import { BadRequestError, ConflictError, UnprocessableEntityError } from "../../errors/AppError.js";
 
 class Agenda {
@@ -22,7 +23,7 @@ class Agenda {
         return turno;
     }
 
-    generarTurnosPara(esp_o_prac, medico, cantidadDias = 30) {
+    generarTurnosPara(esp_o_prac, medico, cantidadDias) {
         const { practica, especialidad, costo, duracion } =
             this.#resolverServicio(esp_o_prac, medico);
 
@@ -111,8 +112,22 @@ class Agenda {
         return turnos;
     }
 
+    #obtenerDiaSemana(fecha) {
+        const diasSemanaMap = {
+            0: DiaSemana.DOMINGO,
+            1: DiaSemana.LUNES,
+            2: DiaSemana.MARTES,
+            3: DiaSemana.MIERCOLES,
+            4: DiaSemana.JUEVES,
+            5: DiaSemana.VIERNES,
+            6: DiaSemana.SABADO,
+        };
+
+        return diasSemanaMap[fecha.getDay()];
+    }
+
     #obtenerDisponibilidadesPorDiaSemana(medico, fecha) {
-        const diaSemana = fecha.getDay();
+        const diaSemana = this.#obtenerDiaSemana(fecha);
 
         const disponibilidades = medico.disponibilidades.filter(
             (d) => d.diaSemana === diaSemana

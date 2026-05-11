@@ -1,9 +1,3 @@
-// import {
-//     BadRequestError,
-//     ConflictError,
-//     NotFoundError,
-//     UnprocessableEntityError
-// } from "../errors/AppError.js"
 import { BadRequestError } from "../errors/AppError.js"
 import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
@@ -114,7 +108,7 @@ export class TurnoService {
         };
     }
 
-    generarTurnosDisponibles(medicoId, cantidadDias = 30) {
+    generarTurnosDisponibles(medicoId, cantidadDias) {
         const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
         const servicio = this.#obtenerServicioParaGenerarTurnos(medico);
 
@@ -140,7 +134,7 @@ export class TurnoService {
         };
     }
 
-    regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias = 30) {
+    regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias) {
         const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
