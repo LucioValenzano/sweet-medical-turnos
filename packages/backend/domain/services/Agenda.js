@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Turno } from "../entities/Turno.js";
 import EstadoTurno from "../enums/EstadoTurno.js";
 import { Errores } from "../enums/Messages.js";
-import { obtenerDiaSemana } from "../utils/diaSemana.utils.js";
+import { obtenerDiaSemana } from "../utils/DiaSemana.utils.js";
 import { BadRequestError, ConflictError, UnprocessableEntityError } from "../../errors/AppError.js";
 
 class Agenda {

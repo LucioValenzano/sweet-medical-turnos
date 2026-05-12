@@ -1,37 +1,54 @@
 import { describe, expect, test, beforeEach } from "@jest/globals";
 import Agenda from "../../domain/services/Agenda.js";
 import EstadoTurno from "../../domain/enums/EstadoTurno.js";
-import { obtenerDiaSemana } from "../../domain/utils/diaSemana.utils.js";
+import medicoService from "../../services/medico.service.js";
+import { obtenerDiaSemana } from "../../domain/utils/DiaSemana.utils.js";
 
 describe("Agenda - Unitarios", () => {
     let agenda;
     let medico;
+    let medicoId;
     let especialidad;
 
     beforeEach(() => {
         agenda = new Agenda();
 
-        especialidad = {
-            nombre: "Cardiología",
-            duracionTurnoEnMins: 30,
-            costoConsulta: 5000,
-        };
+        medicoService.medicos.clear();
 
-        medico = {
-            id: "medico-1",
-            nombre: "Dr. López",
+        const medicoCreado = medicoService.crearMedico({
+            usuario: "usuario-dr-lopez",
             matricula: "MN12345",
-            especialidades: [especialidad],
-            practicas: [],
-            sedes: [{ nombre: "Clínica Centro", direccion: "Av. Siempre Viva 123" }],
-            disponibilidades: [
+            nombre: "Dr. López",
+            especialidades: [
                 {
-                    diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
-                    horaDesde: "08:00",
-                    horaHasta: "10:00",
+                    nombre: "Cardiología",
+                    duracionTurnoEnMins: 30,
+                    costoConsulta: 5000,
                 },
             ],
-        };
+            practicas: [],
+            sedes: [
+                {
+                    nombre: "Clínica Centro",
+                    direccion: "Av. Siempre Viva 123",
+                },
+            ],
+        });
+
+        medicoId = medicoCreado.id;
+        medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+        especialidad = medico.especialidades[0];
+
+        medico.disponibilidades = [
+            {
+                diaSemana: obtenerDiaSemana(
+                    new Date(Date.now() + 24 * 60 * 60 * 1000),
+                ),
+                horaDesde: "08:00",
+                horaHasta: "10:00",
+            },
+        ];
     });
 
     test("debe generar turnos según la disponibilidad del médico", () => {
@@ -39,7 +56,7 @@ describe("Agenda - Unitarios", () => {
 
         expect(turnos).toHaveLength(4);
         expect(turnos[0].estado).toBe(EstadoTurno.DISPONIBLE);
-        expect(turnos[0].medico.id).toBe("medico-1");
+        expect(turnos[0].medico.id).toBe(medicoId);
         expect(turnos[0].especialidad).toBe(especialidad);
         expect(turnos[0].costo).toBe(5000);
     });
