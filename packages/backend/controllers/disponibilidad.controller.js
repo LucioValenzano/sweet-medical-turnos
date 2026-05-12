@@ -2,23 +2,20 @@ import disponibilidadService from "../services/disponibilidad.service.js";
 import { Errores } from "../domain/enums/Messages.js";
 
 class DisponibilidadController {
-  obtener = (req, res) => {
+  obtener = (req, res, next) => {
     try {
       const disponibilidades = disponibilidadService.obtenerDisponibilidades(
         req.params.medicoId,
       );
 
-      res.json(disponibilidades);
-    } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
-      }
-
-      res.status(400).json({ error: error.message });
+      res.status(200).json(disponibilidades);
+    } 
+    catch (error) {
+      return next(error);
     }
   };
 
-  agregar = (req, res) => {
+  agregar = (req, res, next) => {
     try {
       const disponibilidades = disponibilidadService.agregarDisponibilidad(
         req.params.medicoId,
@@ -26,29 +23,23 @@ class DisponibilidadController {
       );
 
       res.status(201).json(disponibilidades);
-    } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
-      }
-
-      res.status(400).json({ error: error.message });
+    } 
+    catch (error) {
+      return next(error);
     }
   };
 
-  reemplazar = (req, res) => {
+  reemplazar = (req, res, next) => {
     try {
       const disponibilidades = disponibilidadService.reemplazarDisponibilidades(
         req.params.medicoId,
         req.body.disponibilidades,
       );
 
-      res.json(disponibilidades);
-    } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
-      }
-
-      res.status(400).json({ error: error.message });
+      res.status(200).json(disponibilidades);
+    } 
+    catch (error) {
+      return next(error);
     }
   };
 }
