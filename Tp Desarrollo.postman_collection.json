@@ -1,15 +1,82 @@
 {
   "info": {
-    "_postman_id": "f7f36006-7c45-469f-881c-a5292eaa58b6",
+    "_postman_id": "7d053a97-caf1-4807-b2da-c544aed18454",
     "name": "Tp Desarrollo",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "45182896",
-    "_collection_link": "https://go.postman.co/collection/45182896-f7f36006-7c45-469f-881c-a5292eaa58b6?source=collection_link"
+    "_exporter_id": "50484119"
   },
   "item": [
     {
       "name": "Médicos",
       "item": [
+        {
+          "name": "Disponibilidad",
+          "item": [
+            {
+              "name": "Agregar disponibilidad",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"diaSemana\": \"LUNES\",\n  \"horaDesde\": \"11:00\",\n  \"horaHasta\": \"18:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}medicos/eaf4b111-e8e5-4cc4-867c-587cbc0efe9a/disponibilidades",
+                  "host": [
+                    "{{base_url}}medicos"
+                  ],
+                  "path": [
+                    "eaf4b111-e8e5-4cc4-867c-587cbc0efe9a",
+                    "disponibilidades"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Obtener disponibilidades",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}medicos/9d8553f5-10d1-4a2b-ad51-db8789d38873/disponibilidades",
+                  "host": [
+                    "{{base_url}}medicos"
+                  ],
+                  "path": [
+                    "9d8553f5-10d1-4a2b-ad51-db8789d38873",
+                    "disponibilidades"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actualizar disponibilidades",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}medicos/fcab1d98-75b8-482b-a83d-a8a7d9aa726f/disponibilidades",
+                  "host": [
+                    "{{base_url}}medicos"
+                  ],
+                  "path": [
+                    "fcab1d98-75b8-482b-a83d-a8a7d9aa726f",
+                    "disponibilidades"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
         {
           "name": "Creacion médico",
           "request": {
@@ -17,7 +84,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"usuario\": {\r\n    \"nombreUsuario\": \"drhouse\",\r\n    \"password\": \"secreto\"\r\n  },\r\n  \"matricula\": \"MN12345\",\r\n  \"nombre\": \"Gregory House\",\r\n  \"especialidades\": [\r\n    { \"nombre\": \"Clinica\", \"duracionTurnoEnMins\": 30, \"costoConsulta\": 20000 }\r\n  ],\r\n  \"practicas\": [\r\n    { \"codigo\": \"P001\", \"nombre\": \"Electrocardiograma\", \"duracionTurnoEnMins\": 20, \"costo\": 15000 }\r\n  ],\r\n  \"sedes\": [\r\n    { \"nombre\": \"Sede Centro\", \"direccion\": \"Av Siempreviva 123\" }\r\n  ],\r\n  \"disponibilidades\": [\r\n    { \"diaSemana\": \"LUNES\", \"horaDesde\": \"08:00\", \"horaHasta\": \"12:00\" }\r\n  ]\r\n}",
+              "raw": "{\r\n  \"usuario\": \"usuario-dr-lopez\",\r\n  \"matricula\": \"MN12345\",\r\n  \"nombre\": \"Dr. López\",\r\n  \"especialidades\": [\r\n    {\r\n      \"nombre\": \"Cardiología\",\r\n      \"duracionTurnoEnMins\": 30,\r\n      \"costoConsulta\": 5000\r\n    }\r\n  ],\r\n  \"practicas\": [],\r\n  \"sedes\": [\r\n    {\r\n      \"nombre\": \"Clínica Centro\",\r\n      \"direccion\": \"Av. Siempre Viva 123\"\r\n    }\r\n  ],\r\n  \"disponibilidades\": [\r\n    {\r\n      \"diaSemana\": 6,\r\n      \"horaDesde\": \"12:00\",\r\n      \"horaHasta\": \"15:00\"\r\n    }\r\n  ]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -40,7 +107,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nombre\": \"médico\",\r\n  \"matricula\": \"MN99999\",\r\n  \"sedes\": [\r\n    { \"nombre\": \"Sede Norte\", \"direccion\": \"Calle 123\" }\r\n  ]\r\n}",
+              "raw": "{\r\n  \"disponibilidades\": [\r\n    {\r\n      \"diaSemana\": \"SABADO\",\r\n      \"horaDesde\": \"14:00\",\r\n      \"horaHasta\": \"16:00\"\r\n    }\r\n  ]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -48,12 +115,12 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}medicos/909121b2-e470-4430-a0ba-ef102b54e101",
+              "raw": "{{base_url}}medicos/fcab1d98-75b8-482b-a83d-a8a7d9aa726f",
               "host": [
                 "{{base_url}}medicos"
               ],
               "path": [
-                "909121b2-e470-4430-a0ba-ef102b54e101"
+                "fcab1d98-75b8-482b-a83d-a8a7d9aa726f"
               ]
             }
           },
@@ -65,12 +132,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}medicos/3bf9f4d6-9793-4b6a-8417-b40c76f1e0cc",
+              "raw": "{{base_url}}medicos/55ee56d5-daa7-4d19-9fd3-7322b90eb66b",
               "host": [
                 "{{base_url}}medicos"
               ],
               "path": [
-                "3bf9f4d6-9793-4b6a-8417-b40c76f1e0cc"
+                "55ee56d5-daa7-4d19-9fd3-7322b90eb66b"
               ]
             }
           },
@@ -80,7 +147,93 @@
           "name": "Buscar médico con parámetros",
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}medicos/55ee56d5-daa7-4d19-9fd3-7322b90eb66b",
+              "host": [
+                "{{base_url}}medicos"
+              ],
+              "path": [
+                "55ee56d5-daa7-4d19-9fd3-7322b90eb66b"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Turnos",
+      "item": [
+        {
+          "name": "Listar turnos generados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos?medicoId=719f1272-eae7-4389-a6a1-6962bbcb36a2",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "query": [
+                {
+                  "key": "medicoId",
+                  "value": "719f1272-eae7-4389-a6a1-6962bbcb36a2"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generar turnos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": \"719f1272-eae7-4389-a6a1-6962bbcb36a2\",\n  \"cantidadDias\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}turnos/generar-disponibles",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "generar-disponibles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generar nuevos turnos",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": \"fcab1d98-75b8-482b-a83d-a8a7d9aa726f\",\n  \"cantidadDias\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}turnos/generar-nuevos-disponibles",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "generar-nuevos-disponibles"
+              ]
+            }
           },
           "response": []
         }
@@ -104,8 +257,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "",
-      "type": "default"
+      "value": ""
     }
   ]
 }

@@ -1,14 +1,9 @@
-// import {
-//     BadRequestError,
-//     ConflictError,
-//     NotFoundError,
-//     UnprocessableEntityError
-// } from "../errors/AppError.js"
+import { BadRequestError } from "../errors/AppError.js"
 import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
 import { PlanService } from "./plan.service.js";
 import Agenda  from "../domain/services/Agenda.js";
-import  medicoService  from "./medico.service.js";
+import medicoService  from "./medico.service.js";
 import {Errores} from "../domain/enums/Messages.js";
 
 export class TurnoService {
@@ -21,6 +16,8 @@ export class TurnoService {
     }
 
     async buscarDisponibles ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+        numeroPagina = Number(numeroPagina)
+        limitePorPagina = Number(limitePorPagina)
         this.validarPaginacion(numeroPagina, limitePorPagina)
         this.validarFiltros(filtros)
 
@@ -81,7 +78,7 @@ export class TurnoService {
         }
     }
 
-        listarTurnos(filtros = {}) {
+    listarTurnos(filtros = {}) {
         let turnos = this.agenda.historialTurnos;
 
         if (filtros.medicoId) {
@@ -111,8 +108,8 @@ export class TurnoService {
         };
     }
 
-    generarTurnosDisponibles(medicoId, cantidadDias = 30) {
-        const medico = medicoService.obtenerMedicoPorId(medicoId);
+    generarTurnosDisponibles(medicoId, cantidadDias) {
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
         const servicio = this.#obtenerServicioParaGenerarTurnos(medico);
 
         const turnos = this.agenda.generarTurnosPara(
@@ -137,8 +134,8 @@ export class TurnoService {
         };
     }
 
-    regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias = 30) {
-        const medico = medicoService.obtenerMedicoPorId(medicoId);
+    regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias) {
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
 
@@ -154,7 +151,7 @@ export class TurnoService {
         const servicio = medico.practicas[0] ?? medico.especialidades[0];
 
         if (!servicio) {
-            throw new Error(Errores.AGENDA.MEDICO_NO_HABILITADO);
+            throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
         }
 
         return servicio;
@@ -162,36 +159,78 @@ export class TurnoService {
 
     #serializar(turno) {
         return {
-        id: turno.id,
-        medico: {
+            id: turno.id,
+            medico: {
             id: turno.medico?.id,
             nombre: turno.medico?.nombre,
             matricula: turno.medico?.matricula,
-        },
-        paciente: turno.paciente,
-        fechaHora: turno.fechaHora,
-        sede: turno.sede,
-        practica: turno.practica,
-        especialidad: turno.especialidad,
-        estado: turno.estado,
-        costo: turno.costo,
+            },
+            paciente: turno.paciente,
+            fechaHora: turno.fechaHora.toLocaleString("es-AR", {
+                timeZone: "America/Argentina/Buenos_Aires",
+            }),
+            sede: turno.sede,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
+            estado: turno.estado,
+            costo: turno.costo,
         };
     }
 
     validarPaginacion(numeroPagina, limitePorPagina) {
         if (!Number.isInteger(numeroPagina) || numeroPagina < 1) {
-            throw new Error("numeroPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA)
         }
 
         if (!Number.isInteger(limitePorPagina) || limitePorPagina < 1) {
-            throw new Error("limitePorPagina debe ser un entero mayor o igual a 1")
+            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO)
         }
     }
 
     validarFiltros(filtros) {
-        if (filtros === null || typeof filtros !== "object" || Array.isArray(filtros)) {
-            throw new Error("filtros debe ser un objeto")
+        if (!filtros || typeof filtros !== "object" || Array.isArray(filtros)) {
+            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO)
+        }
+
+        const obraSocialId = Number(filtros.obraSocialId)
+        const planId = Number(filtros.planId)
+
+        if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
+            throw new BadRequestError(Errores.TIPO.OBRA_SOCIAL_INVALIDA)
+        }
+
+        if (!Number.isInteger(planId) || planId <= 0) {
+            throw new BadRequestError(Errores.TIPO.PLAN_INVALIDO)
+        }
+
+        if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
+            throw new BadRequestError(Errores.TIPO.COSTO_MIN_INVALIDO)
+        }
+
+        if (filtros.costoMax !== undefined && isNaN(Number(filtros.costoMax))) {
+            throw new BadRequestError(Errores.TIPO.COSTO_MAX_INVALIDO)
+        }
+
+        if (
+            filtros.costoMin !== undefined &&
+            filtros.costoMax !== undefined &&
+            Number(filtros.costoMin) > Number(filtros.costoMax)
+        ) {
+            throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO)
+        }
+
+        filtros.obraSocialId = obraSocialId
+        filtros.planId = planId
+
+        if (filtros.costoMin !== undefined) {
+            filtros.costoMin = Number(filtros.costoMin)
+        }
+
+        if (filtros.costoMax !== undefined) {
+            filtros.costoMax = Number(filtros.costoMax)
         }
     }
 }
+
+export const turnoService = new TurnoService();
 

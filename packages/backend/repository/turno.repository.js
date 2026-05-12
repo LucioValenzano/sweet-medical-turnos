@@ -1,10 +1,4 @@
 import EstadoTurno  from "../domain/enums/EstadoTurno.js"
-// import {
-//     BadRequestError,
-//     NotFoundError,
-//     UnprocessableEntityError
-// } from "../errors/AppError.js"
-
 export class TurnoRepository {
     constructor() {
         this.turno = {}
