@@ -2,6 +2,7 @@ import { describe, expect, test, jest, beforeEach } from "@jest/globals"
 import { TurnoService } from "../../services/turno.service.js"
 import medicoService from "../../services/medico.service.js";
 import EstadoTurno from "../../domain/enums/EstadoTurno.js";
+import { obtenerDiaSemana } from "../../domain/utils/diaSemana.utils.js";
 
 describe("TurnoService - Unitarios", () => {
     let turnoRepository
@@ -192,9 +193,9 @@ describe("TurnoService - Unitarios", () => {
                 ],
                 disponibilidades: [
                     {
-                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
-                    horaDesde: "08:00",
-                    horaHasta: "10:00",
+                        diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
+                        horaDesde: "08:00",
+                        horaHasta: "10:00",
                     },
                 ],
             });
@@ -226,7 +227,7 @@ describe("TurnoService - Unitarios", () => {
                 
             medicoEntidad.disponibilidades = [
                 {
-                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
                     horaDesde: "14:00",
                     horaHasta: "16:00",
                 },
@@ -255,7 +256,7 @@ describe("TurnoService - Unitarios", () => {
 
             medicoEntidad.disponibilidades = [
                 {
-                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
                     horaDesde: "14:00",
                     horaHasta: "16:00",
                 },

@@ -3,8 +3,8 @@ import { BadRequestError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
 
 export class TurnoController {
-    constructor({ turnoService } = {}) {
-        this.turnoService = turnoService;
+    constructor({ turnoService: service = turnoService } = {}) {
+        this.turnoService = service;
     }
 
     buscarDisponibles = async (req, res, next) => {

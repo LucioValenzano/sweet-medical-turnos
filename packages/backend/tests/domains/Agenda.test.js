@@ -1,6 +1,7 @@
 import { describe, expect, test, beforeEach } from "@jest/globals";
 import Agenda from "../../domain/services/Agenda.js";
 import EstadoTurno from "../../domain/enums/EstadoTurno.js";
+import { obtenerDiaSemana } from "../../domain/utils/diaSemana.utils.js";
 
 describe("Agenda - Unitarios", () => {
     let agenda;
@@ -25,7 +26,7 @@ describe("Agenda - Unitarios", () => {
             sedes: [{ nombre: "Clínica Centro", direccion: "Av. Siempre Viva 123" }],
             disponibilidades: [
                 {
-                    diaSemana: new Date(Date.now() + 24 * 60 * 60 * 1000).getDay(),
+                    diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
                     horaDesde: "08:00",
                     horaHasta: "10:00",
                 },
