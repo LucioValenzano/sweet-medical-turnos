@@ -4,15 +4,19 @@ import { Errores } from "../domain/enums/Messages.js";
 import { DiaSemana } from "../domain/enums/diaSemana.js";
 import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
 
-class DisponibilidadService {
+export class DisponibilidadService {
+
+  constructor({ medicoService }) {
+    this.medicoService = medicoService;
+  }
 
   obtenerDisponibilidades(medicoId) {
-    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
     return medico.disponibilidades;
   }
 
   agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
-    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     this.#validarDatosDisponibilidad(nuevaDisponibilidad);
     this.validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad);
@@ -30,7 +34,7 @@ class DisponibilidadService {
   }
 
   reemplazarDisponibilidades(medicoId, disponibilidades = []) {
-    const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     for(const data of disponibilidades) { //valido cada una de las disponibilidades que me trajeron en el payload
       this.#validarDatosDisponibilidad(data);
@@ -76,6 +80,4 @@ class DisponibilidadService {
       }
     }
   }
-}
-
-export default new DisponibilidadService();
+} export default new DisponibilidadService({ medicoService }); 
