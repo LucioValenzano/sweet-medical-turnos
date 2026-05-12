@@ -1,0 +1,209 @@
+import { turnoService } from "../services/turno.service.js";
+import { BadRequestError } from "../errors/AppError.js";
+import { Errores } from "../domain/enums/Messages.js";
+
+export class TurnoController {
+    constructor({ turnoService: service = turnoService } = {}) {
+        this.turnoService = service;
+    }
+
+    buscarDisponibles = async (req, res, next) => {
+        try {
+            const paginacion = this.extraerPaginacion(req.query)
+            const filtros = this.extraerFiltros(req.query)
+            const resultado = await this.turnoService.buscarDisponibles({ ...paginacion, filtros })
+            return res.status(200).json({
+                status: "success",
+                data: resultado.turnos,
+                paginacion: {
+                    numeroPagina: resultado.numeroPagina,
+                    limitePorPagina: resultado.limitePorPagina,
+                    totalPaginas: resultado.totalPaginas,
+                    totalTurnos: resultado.totalTurnos
+                }
+            })
+        } catch (error) {
+            return next(error)
+        }
+    }
+
+    extraerPaginacion(query = {}) {
+        const numeroPagina = query.numeroPagina !== undefined ? Number.parseInt(query.numeroPagina, 10) : 1
+        const limitePorPagina = query.limitePorPagina !== undefined ? Number.parseInt(query.limitePorPagina, 10) : 10
+
+        if (Number.isNaN(numeroPagina) || numeroPagina < 1) {
+            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA)
+        }
+
+        if (Number.isNaN(limitePorPagina) || limitePorPagina < 1) {
+            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO)
+        }
+
+        if (limitePorPagina > 50) {
+            throw new BadRequestError(Errores.TIPO.LIMITE_EXCEDIDO)
+        }
+
+        return { numeroPagina, limitePorPagina }
+    }
+
+    extraerFiltros(query = {}) {
+        const filtros = {}
+    
+        if (!query.obraSocialId || !query.planId) {
+            throw new BadRequestError(Errores.ELEMENTO.CAMPOS_REQUERIDOS)
+        }
+    
+        const obraSocialId = Number(query.obraSocialId)
+        const planId = Number(query.planId)
+    
+        if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
+        }
+    
+        if (!Number.isInteger(planId) || planId <= 0) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
+        }
+    
+        filtros.obraSocialId = obraSocialId
+        filtros.planId = planId
+    
+        if (query.costoMin !== undefined) {
+            const costoMin = Number(query.costoMin)
+            if (!Number.isFinite(costoMin) || costoMin < 0) {
+                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO)
+            }
+            filtros.costoMin = costoMin
+        }
+    
+        if (query.costoMax !== undefined) {
+            const costoMax = Number(query.costoMax)
+            if (!Number.isFinite(costoMax) || costoMax < 0) {
+                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO)
+            }
+            filtros.costoMax = costoMax
+        }
+    
+        if (query.especialidad !== undefined) {
+            filtros.especialidad = this.validarString(query.especialidad, "especialidad")
+        }
+    
+        if (query.practica !== undefined) {
+            filtros.practica = this.validarString(query.practica, "practica")
+        }
+    
+        if (query.sede !== undefined) {
+            filtros.sede = this.validarString(query.sede, "sede")
+        }
+    
+        if (query.medico !== undefined) {
+            filtros.medico = this.validarString(query.medico, "medico")
+        }
+    
+        if (query.pacienteId !== undefined) {
+            const pacienteId = Number(query.pacienteId)
+            if (!Number.isInteger(pacienteId) || pacienteId <= 0) {
+                throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
+            }
+            filtros.pacienteId = pacienteId
+        }
+    
+        if (query.fechaHoraDesde !== undefined) {
+            const fecha = new Date(query.fechaHoraDesde)
+            if (Number.isNaN(fecha.getTime())) {
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
+            }
+            filtros.fechaHoraDesde = fecha
+        }
+    
+        if (query.fechaHoraHasta !== undefined) {
+            const fecha = new Date(query.fechaHoraHasta)
+            if (Number.isNaN(fecha.getTime())) {
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
+            }
+            filtros.fechaHoraHasta = fecha
+        }
+    
+        if (query.ordenarPor !== undefined) {
+            const camposValidos = ["fecha", "costo"]
+            if (!camposValidos.includes(query.ordenarPor)) {
+                throw new BadRequestError(Errores.TIPO.ORDEN_INVALIDO)
+            }
+            filtros.ordenarPor = query.ordenarPor
+        }
+    
+        if (query.direccion !== undefined) {
+            const direccionesValidas = ["asc", "desc"]
+            if (!direccionesValidas.includes(query.direccion)) {
+                throw new BadRequestError(Errores.TIPO.DIRECCION_INVALIDA)
+            }
+            filtros.direccion = query.direccion
+        }
+    
+        filtros.ordenarPor = filtros.ordenarPor ?? "fecha"
+        filtros.direccion = filtros.direccion ?? "asc"
+    
+        if (filtros.costoMin !== undefined && filtros.costoMax !== undefined) {
+            if (filtros.costoMin > filtros.costoMax) {
+                throw new BadRequestError(Errores.TIPO.RANGO_COSTO_INVALIDO)
+            }
+        }
+    
+        if (filtros.fechaHoraDesde && filtros.fechaHoraHasta) {
+            if (filtros.fechaHoraDesde > filtros.fechaHoraHasta) {
+                throw new BadRequestError(Errores.TIPO.RANGO_FECHA_INVALIDO)
+            }
+        }
+    
+        return filtros
+    }
+
+    validarString(valor, nombreCampo) {
+        if (typeof valor !== "string" || valor.trim() === "") {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
+        }
+        return valor.trim().toLowerCase()
+    }
+
+    listar = (req, res, next) => {
+        try {
+            const turnos = this.turnoService.listarTurnos(req.query)
+
+            return res.status(200).json({
+                status: "success",
+                data: turnos
+            })
+        } catch (error) {
+            return next(error)
+        }
+    };
+
+    generarDisponibles = (req, res, next) => {
+        try {
+            const { medicoId, cantidadDias } = req.body
+
+            const resultado = this.turnoService.generarTurnosDisponiblesAsync(
+                medicoId,
+                cantidadDias
+            )
+
+            return res.status(202).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+
+    regenerarPorCambioDisponibilidad = (req, res, next) => {
+        try {
+            const { medicoId, cantidadDias } = req.body
+        
+            const resultado = this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(
+                medicoId,
+                cantidadDias
+            )
+        
+            return res.status(202).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+}

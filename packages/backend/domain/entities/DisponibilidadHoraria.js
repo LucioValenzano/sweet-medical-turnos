@@ -6,10 +6,5 @@ export default class DisponibilidadHoraria {
         this.diaSemana = diaSemana;
         this.horaDesde = horaDesde;
         this.horaHasta = horaHasta;
-    }
-
-    generarModulos(duracionModulo){
-        const modulos = [new Date]; //aca la propia disponibilidad horaria se encarga de generar los modulos, lo dejo asi porque se trabaja en las siguientes entregas
-        return modulos;
-    }
+    }   
 }

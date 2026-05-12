@@ -1,4 +1,4 @@
-export const DiaSemana = {
+export const DiaSemana = Object.freeze({
   LUNES: 'LUNES',
   MARTES: 'MARTES',
   MIERCOLES: 'MIERCOLES',
@@ -6,4 +6,4 @@ export const DiaSemana = {
   VIERNES: 'VIERNES',
   SABADO: 'SABADO',
   DOMINGO: 'DOMINGO'
-};
+});

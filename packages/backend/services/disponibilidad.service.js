@@ -1,0 +1,83 @@
+import medicoService from "./medico.service.js";
+import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
+import { Errores } from "../domain/enums/Messages.js";
+import { DiaSemana } from "../domain/enums/diaSemana.js";
+import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
+
+export class DisponibilidadService {
+
+  constructor({ medicoService }) {
+    this.medicoService = medicoService;
+  }
+
+  obtenerDisponibilidades(medicoId) {
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+    return medico.disponibilidades;
+  }
+
+  agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+    this.#validarDatosDisponibilidad(nuevaDisponibilidad);
+    this.validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad);
+
+
+    const disponibilidad = new DisponibilidadHoraria(
+      DiaSemana[nuevaDisponibilidad.diaSemana],
+      nuevaDisponibilidad.horaDesde,
+      nuevaDisponibilidad.horaHasta,
+    );
+
+    medico.definirDisponibilidad(disponibilidad);
+
+    return medico.disponibilidades;
+  }
+
+  reemplazarDisponibilidades(medicoId, disponibilidades = []) {
+    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+    for(const data of disponibilidades) { //valido cada una de las disponibilidades que me trajeron en el payload
+      this.#validarDatosDisponibilidad(data);
+    }
+    //no cambia solo una disponibilidad, sino que borra la lista vieja y le pone una nueva
+    medico.disponibilidades = []; 
+
+    for (const data of disponibilidades) {
+      const disponibilidad = new DisponibilidadHoraria(
+        data.diaSemana,
+        data.horaDesde,
+        data.horaHasta,
+      );
+
+      this.validarSolapamientoDisponibilidades(medico, disponibilidad);
+      medico.definirDisponibilidad(disponibilidad);
+    }
+
+    return medico.disponibilidades;
+  }
+
+  #validarDatosDisponibilidad(nuevaDisponibilidad) {
+
+    if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta) {
+      throw new BadRequestError(Errores.DISPONIBILIDAD.CAMPO_REQUERIDO);
+    }
+
+    if (!Object.values(DiaSemana).includes(nuevaDisponibilidad.diaSemana)) {
+      throw new BadRequestError(Errores.DISPONIBILIDAD.DIA_INVALIDO);
+    }
+
+    if (nuevaDisponibilidad.horaDesde >= nuevaDisponibilidad.horaHasta) {
+      throw new UnprocessableEntityError(Errores.TIPO.HORARIO_INVALIDO);
+    }
+  }
+  validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad) {
+    for (const disponibilidad of medico.disponibilidades) {
+      if (disponibilidad.diaSemana === nuevaDisponibilidad.diaSemana) {
+        if ((nuevaDisponibilidad.horaDesde < disponibilidad.horaHasta && nuevaDisponibilidad.horaHasta > disponibilidad.horaDesde))
+          {
+          throw new UnprocessableEntityError(Errores.DISPONIBILIDAD.SOLAPAMIENTO);
+        }
+      }
+    }
+  }
+} export default new DisponibilidadService({ medicoService }); 
