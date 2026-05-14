@@ -92,12 +92,12 @@ export class MedicoService {
   // especialidades
 
   async obtenerEspecialidades(medicoId) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
     return medico.especialidades;
   }
 
   async agregarEspecialidad(medicoId, datos) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const yaExiste = medico.especialidades.some(
         (e) => e.nombre.toLowerCase() === datos.nombre.toLowerCase());
@@ -105,11 +105,11 @@ export class MedicoService {
 
     const especialidad = this.#crearEspecialidad(datos);
 
-    return medicoRepository.agregarEspecialidad(medicoId, especialidad);
+    return this.medicoRepository.agregarEspecialidad(medicoId, especialidad);
   }
 
   async actualizarEspecialidad(medicoId, especialidadId, datos) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const especialidadExistente = medico.especialidades.find((e) => String(e._id) === String(especialidadId));
 
@@ -120,38 +120,38 @@ export class MedicoService {
       costoConsulta: this.#obtenerValor(datos, "costoConsulta", especialidadExistente.costoConsulta),
     };
     
-    return medicoRepository.actualizarEspecialidad(medicoId, especialidadId, datosActualizados);
+    return this.medicoRepository.actualizarEspecialidad(medicoId, especialidadId, datosActualizados);
   }
 
   async eliminarEspecialidad(medicoId, especialidadId) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const existe = medico.especialidades.some((e) => String(e._id) === String(especialidadId));
     if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
 
-    return medicoRepository.eliminarEspecialidad(medicoId, especialidadId);
+    return this.medicoRepository.eliminarEspecialidad(medicoId, especialidadId);
   }
 
   // practicas
 
   async obtenerPracticas(medicoId) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
     return medico.practicas;
   }
 
   async agregarPractica(medicoId, datos) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const yaExiste = medico.practicas.some((p) => p.codigo.toLowerCase() === datos.codigo.toLowerCase());
     if (yaExiste) throw new BadRequestError(Errores.PRACTICA.ENCONTRADO);
 
     const practica = this.#crearPractica(datos);
 
-    return medicoRepository.agregarPractica(medicoId, practica);
+    return this.medicoRepository.agregarPractica(medicoId, practica);
   }
 
   async actualizarPractica(medicoId, practicaId, datos) {
-    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const practicaExistente = medico.practicas.find((p) => String(p._id) === String(practicaId));
     if (!practicaExistente) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
@@ -161,15 +161,15 @@ export class MedicoService {
       costo: this.#obtenerValor(datos, "costo", practicaExistente.costo),
     };
     
-    return medicoRepository.actualizarPractica(medicoId, practicaId, datosActualizados);
+    return this.medicoRepository.actualizarPractica(medicoId, practicaId, datosActualizados);
   }
 
   async eliminarPractica(medicoId, practicaId) {
-    medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
     const existe = medico.practicas.some((p) => String(p._id) === String(practicaId));
     if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
 
-    return medicoRepository.eliminarPractica(medicoId, practicaId);
+    return this.medicoRepository.eliminarPractica(medicoId, practicaId);
   }
 
   #crearEntidadMedico(payload) {
@@ -249,6 +249,13 @@ export class MedicoService {
     }
 
     return [];
+  }
+
+  // este metodo es solo para correr los test, cuando integremos vuela
+  async #obtenerMedicoOFallar(medicoId) {
+    const medico = await this.medicoRepository.findById(medicoId);
+    if (!medico) throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
+    return medico;
   }
 
   #serializar(medico) {

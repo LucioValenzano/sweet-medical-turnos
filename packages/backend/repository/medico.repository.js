@@ -1,4 +1,4 @@
-// import { MedicoModel } from ""; // poner ruta del mdelo
+import { MedicoModel } from "../models/medico.model.js";
 
 class MedicoRepository {
     constructor() {

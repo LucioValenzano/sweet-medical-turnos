@@ -1,0 +1,1 @@
+export const MedicoModel = {}; // lo hago asi por ahora para poder probar los test
