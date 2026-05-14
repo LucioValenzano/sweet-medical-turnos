@@ -1,8 +1,8 @@
-import { MedicoModel } from ""; // poner ruta del mdelo
+// import { MedicoModel } from ""; // poner ruta del mdelo
 
 class MedicoRepository {
     constructor() {
-        this.model = MedicoModel;
+        this.model = [];
     }
 
     async findAll() {
