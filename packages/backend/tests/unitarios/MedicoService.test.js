@@ -215,44 +215,170 @@ describe("actualizarEspecialidad", () => {
 
         await service.actualizarEspecialidad("medico-123", "esp-123", {});    
         expect(medicoRepository.actualizarEspecialidad).toHaveBeenCalledWith(
-          "medico-123",
-          "esp-123",
-          expect.objectContaining({
-            duracionTurnoEnMins: 30,
-            costoConsulta: 5000,
-          })
+            "medico-123",
+            "esp-123",
+            expect.objectContaining({
+              duracionTurnoEnMins: 30,
+              costoConsulta: 5000,
+            })
         );
     });
 });
 
-  // eliminar especialidad
+// eliminar especialidad
 
-  describe("eliminarEspecialidad", () => {
+describe("eliminarEspecialidad", () => {
     test("debe eliminar una especialidad correctamente", async () => {
-      medicoRepository.findById.mockResolvedValue(medicoConEspecialidad);
-      medicoRepository.eliminarEspecialidad.mockResolvedValue(medicoMock);
+        medicoRepository.findById.mockResolvedValue(medicoConEspecialidad);
+        medicoRepository.eliminarEspecialidad.mockResolvedValue(medicoMock);    
 
-      await service.eliminarEspecialidad("medico-123", "esp-123");
-
-      expect(medicoRepository.eliminarEspecialidad).toHaveBeenCalledWith(
-        "medico-123",
-        "esp-123"
-      );
+        await service.eliminarEspecialidad("medico-123", "esp-123");    
+        expect(medicoRepository.eliminarEspecialidad).toHaveBeenCalledWith(
+          "medico-123",
+          "esp-123"
+        );
     });
 
     test("debe lanzar NotFoundError si la especialidad no existe", async () => {
-      medicoRepository.findById.mockResolvedValue(medicoMock);
+        medicoRepository.findById.mockResolvedValue(medicoMock);    
 
-      await expect(service.eliminarEspecialidad("medico-123", "esp-inexistente")
-      ).rejects.toThrow(NotFoundError);
+        await expect(service.eliminarEspecialidad("medico-123", "esp-inexistente")
+        ).rejects.toThrow(NotFoundError);
     });
 
     test("debe lanzar NotFoundError si el médico no existe", async () => {
-      medicoRepository.findById.mockResolvedValue(null);
+        medicoRepository.findById.mockResolvedValue(null);  
 
-      await expect(service.eliminarEspecialidad("id-inexistente", "esp-123")
-      ).rejects.toThrow(NotFoundError);
+        await expect(service.eliminarEspecialidad("id-inexistente", "esp-123")
+        ).rejects.toThrow(NotFoundError);
     });
-  });
+});
 
+// agregar práctica
+
+describe("agregarPractica", () => {
+    test("debe agregar una práctica correctamente", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoMock);
+        medicoRepository.agregarPractica.mockResolvedValue(medicoConPractica);    
+
+        const resultado = await service.agregarPractica("medico-123", {
+            codigo: "ECG",
+            nombre: "Electrocardiograma",
+            duracionTurnoEnMins: 20,
+            costo: 3000,
+        });   
+        expect(medicoRepository.agregarPractica).toHaveBeenCalledTimes(1);
+        expect(resultado.practicas).toHaveLength(1);
+    }); 
+
+    test("debe lanzar BadRequestError si la práctica ya existe", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConPractica);   
+
+        await expect(service.agregarPractica("medico-123", {
+              codigo: "ECG",
+              nombre: "Electrocardiograma",
+              duracionTurnoEnMins: 20,
+              costo: 3000,
+            })
+        ).rejects.toThrow(BadRequestError);
+    }); 
+
+    test("debe lanzar NotFoundError si el médico no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(null);    
+
+        await expect(service.agregarPractica("id-inexistente", {
+            codigo: "ECG",
+            nombre: "Electrocardiograma",
+            duracionTurnoEnMins: 20,
+            costo: 3000,
+          })
+        ).rejects.toThrow(NotFoundError);
+    }); 
+
+    test("la comparación de código debe ser case-insensitive", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConPractica);   
+
+        await expect(service.agregarPractica("medico-123", {
+            codigo: "ecg",
+            nombre: "Electrocardiograma",
+            duracionTurnoEnMins: 20,
+            costo: 3000,
+          })
+        ).rejects.toThrow(BadRequestError);
+    });
+});
+
+  // actualizar práctica
+
+describe("actualizarPractica", () => {
+    test("debe actualizar una práctica correctamente", async () => {
+        const practicaActualizada = { ...practicaMock, costo: 4000 };
+        const medicoActualizado = { ...medicoMock, practicas: [practicaActualizada] };    
+
+        medicoRepository.findById.mockResolvedValue(medicoConPractica);
+        medicoRepository.actualizarPractica.mockResolvedValue(medicoActualizado); 
+
+        const resultado = await service.actualizarPractica("medico-123", "prac-123", {costo: 4000,});   
+        expect(medicoRepository.actualizarPractica).toHaveBeenCalledWith(
+            "medico-123",
+            "prac-123",
+            expect.objectContaining({ costo: 4000, duracionTurnoEnMins: 20 })
+        );
+        expect(resultado.practicas[0].costo).toBe(4000);
+    }); 
+
+    test("debe lanzar NotFoundError si la práctica no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoMock);  
+
+        await expect(service.actualizarPractica("medico-123", "prac-inexistente", {costo: 4000,})
+        ).rejects.toThrow(NotFoundError);
+    }); 
+
+    test("debe lanzar NotFoundError si el médico no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(null); 
+
+        await expect(service.actualizarPractica("id-inexistente", "prac-123", {costo: 4000,})
+        ).rejects.toThrow(NotFoundError);
+    }); 
+
+    test("debe mantener valores actuales si no se envían en el payload", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConPractica);
+        medicoRepository.actualizarPractica.mockResolvedValue(medicoConPractica); 
+
+        await service.actualizarPractica("medico-123", "prac-123", {});   
+        expect(medicoRepository.actualizarPractica).toHaveBeenCalledWith(
+            "medico-123",
+            "prac-123",
+            expect.objectContaining({
+                duracionTurnoEnMins: 20,
+                costo: 3000,
+            }));
+    });
+});
+
+// eliminar práctica
+
+describe("eliminarPractica", () => {
+    test("debe eliminar una práctica correctamente", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConPractica);
+        medicoRepository.eliminarPractica.mockResolvedValue(medicoMock);  
+
+        await service.eliminarPractica("medico-123", "prac-123"); 
+        expect(medicoRepository.eliminarPractica).toHaveBeenCalledWith("medico-123", "prac-123");
+    }); 
+
+    test("debe lanzar NotFoundError si la práctica no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoMock);  
+
+        await expect(service.eliminarPractica("medico-123", "prac-inexistente")
+        ).rejects.toThrow(NotFoundError);
+    }); 
+
+    test("debe lanzar NotFoundError si el médico no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(null);   
+
+        await expect(service.eliminarPractica("id-inexistente", "prac-123")
+        ).rejects.toThrow(NotFoundError);
+    });
+});
 });
