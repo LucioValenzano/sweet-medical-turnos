@@ -12,4 +12,16 @@ medicoRouter.get("/:medicoId/disponibilidades", disponibilidadController.obtener
 medicoRouter.post("/:medicoId/disponibilidades", disponibilidadController.agregar);
 medicoRouter.put("/:medicoId/disponibilidades", disponibilidadController.reemplazar);
 
+// especialidades
+medicoRouter.get("/:medicoId/especialidades", medicoController.obtenerEspecialidades);
+medicoRouter.post("/:medicoId/especialidades", medicoController.agregarEspecialidad);
+medicoRouter.put("/:medicoId/especialidades/:especialidadId", medicoController.actualizarEspecialidad);
+medicoRouter.delete("/:medicoId/especialidades/:especialidadId", medicoController.eliminarEspecialidad);
+
+// practicas
+medicoRouter.get("/:medicoId/practicas", medicoController.obtenerPracticas);
+medicoRouter.post("/:medicoId/practicas", medicoController.agregarPractica);
+medicoRouter.put("/:medicoId/practicas/:practicaId", medicoController.actualizarPractica);
+medicoRouter.delete("/:medicoId/practicas/:practicaId", medicoController.eliminarPractica);
+
 export default medicoRouter;
