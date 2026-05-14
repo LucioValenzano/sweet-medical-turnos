@@ -31,7 +31,7 @@ class FactoryNotification {
         [EstadoTurno.RESERVADO]: (turno) =>
             new Notification(
                 turno.medico,
-                Messages.TURNO.RERSERVADO
+                Messages.TURNO.RESERVADO
             ),
 
         [EstadoTurno.CONFIRMADO]: (turno) =>

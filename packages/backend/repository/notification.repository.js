@@ -19,10 +19,13 @@ export class NotificationRepository {
         const notifications = await this.obtenerPorUsuario(userId)
         const notificationIndex = notifications.findIndex((notification) => notification.id === notificationId)
 
-        if (notificationIndex !== -1) {
-            notifications[notificationIndex].leida = true
-            notifications[notificationIndex].fechaHoraLeida = new Date().toISOString()
+        if (notificationIndex === -1) {
+            return null
         }
+        
+        notifications[notificationIndex].leida = true
+        notifications[notificationIndex].fechaHoraLeida = new Date().toISOString()
+        
         return notifications[notificationIndex]
     }
 

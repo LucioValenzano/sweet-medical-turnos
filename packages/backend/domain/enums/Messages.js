@@ -1,6 +1,6 @@
 export const Messages = ({
   TURNO: {
-    RERSERVADO: "El turno fue reservado", 
+    RESERVADO: "El turno fue reservado", 
     CANCELADO: "El turno fue cancelado",
     CONFIRMADO: "El turno fue confirmado",
   }
@@ -35,7 +35,8 @@ export const Errores = ({
     RANGO_FECHA_INVALIDO: "fechaHoraDesde no puede ser mayor que fechaHoraHasta",
     ORDEN_INVALIDO: "El criterio de ordenamiento es inválido.",
     DIRECCION_INVALIDA: "La dirección de ordenamiento es inválida.",
-    STRING_INVALIDO: (campo) => `${campo} inválido`
+    STRING_INVALIDO: (campo) => `${campo} inválido`,
+    ENTERO_POSITIVO: (campo) => `${campo} debe ser un entero positivo`
   },
   ELEMENTO: {
     NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
@@ -56,5 +57,8 @@ export const Errores = ({
   },
   ESPECIALIDAD: {
     ENCONTRADO: "El medico ya tiene asignada esa especialidad."
+  },
+  NOTIFICACION: {
+    NO_ENCONTRADA: "La notificación no fue encontrada"
   }
 });

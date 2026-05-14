@@ -1,6 +1,5 @@
-import {
-    BadRequestError
-} from "../errors/AppError.js"
+import { BadRequestError, NotFoundError } from "../errors/AppError.js"
+import { Errores } from "../domain/enums/Messages.js";
 import { NotificationRepository } from "../repository/notification.repository.js";
 
 export class NotificacionService {
@@ -25,7 +24,13 @@ export class NotificacionService {
     async marcarNotificacionComoLeida(id, notificacionId){
         const userId = this.normalizarId(id, "userId")
         const notificationId = this.normalizarId(notificacionId, "notificationId")
-        return await this.notificationRepository.marcarNotificacionComoLeida(userId, notificationId)
+        const notification = await this.notificationRepository.marcarNotificacionComoLeida(userId, notificationId)
+
+        if (!notification) {
+            throw new NotFoundError(Errores.NOTIFICACION.NO_ENCONTRADA)
+        }
+
+        return notification
     }
 
     normalizarId(valor, parametro) {
@@ -36,7 +41,7 @@ export class NotificacionService {
 
     validarEnteroPositivo(numero, parametro) {
         if (!Number.isInteger(numero) || numero <= 0) {
-            throw new BadRequestError(`${parametro} debe ser un entero positivo`)
+            throw new BadRequestError(Errores.TIPO.ENTERO_POSITIVO(parametro))
         }
     }
 }
