@@ -5,6 +5,7 @@ import Practica from "../domain/entities/Practica.js";
 import Sede from "../domain/entities/Sede.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
+import medicoRepository from "../repository/medico.repository.js";
 
 class MedicoService {
   constructor() {
@@ -85,6 +86,89 @@ class MedicoService {
     }
 
     return this.#serializar(medicoExistente);
+  }
+
+  // especialidades
+
+  async obtenerEspecialidades(medicoId) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    return medico.especialidades;
+  }
+
+  async agregarEspecialidad(medicoId, datos) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+
+    const yaExiste = medico.especialidades.some(
+        (e) => e.nombre.toLowerCase() === datos.nombre.toLowerCase());
+    if (yaExiste) throw new BadRequestError(Errores.ESPECIALIDAD.ENCONTRADO);
+
+    const especialidad = this.#crearEspecialidad(datos);
+
+    return medicoRepository.agregarEspecialidad(medicoId, especialidad);
+  }
+
+  async actualizarEspecialidad(medicoId, especialidadId, datos) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+
+    const especialidadExistente = medico.especialidades.find((e) => String(e._id) === String(especialidadId));
+
+    if (!especialidadExistente) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+
+    const datosActualizados = {
+      duracionTurnoEnMins: this.#obtenerValor(datos, "duracionTurnoEnMins", especialidadExistente.duracionTurnoEnMins),
+      costoConsulta: this.#obtenerValor(datos, "costoConsulta", especialidadExistente.costoConsulta),
+    };
+    
+    return medicoRepository.actualizarEspecialidad(medicoId, especialidadId, datosActualizados);
+  }
+
+  async eliminarEspecialidad(medicoId, especialidadId) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+
+    const existe = medico.especialidades.some((e) => String(e._id) === String(especialidadId));
+    if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+
+    return medicoRepository.eliminarEspecialidad(medicoId, especialidadId);
+  }
+
+  // practicas
+
+  async obtenerPracticas(medicoId) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    return medico.practicas;
+  }
+
+  async agregarPractica(medicoId, datos) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+
+    const yaExiste = medico.practicas.some((p) => p.codigo.toLowerCase() === datos.codigo.toLowerCase());
+    if (yaExiste) throw new BadRequestError(Errores.PRACTICA.ENCONTRADO);
+
+    const practica = this.#crearPractica(datos);
+
+    return medicoRepository.agregarPractica(medicoId, practica);
+  }
+
+  async actualizarPractica(medicoId, practicaId, datos) {
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
+
+    const practicaExistente = medico.practicas.find((p) => String(p._id) === String(practicaId));
+    if (!practicaExistente) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+
+    const datosActualizados = {
+      duracionTurnoEnMins: this.#obtenerValor(datos, "duracionTurnoEnMins", practicaExistente.duracionTurnoEnMins),
+      costo: this.#obtenerValor(datos, "costo", practicaExistente.costo),
+    };
+    
+    return medicoRepository.actualizarPractica(medicoId, practicaId, datosActualizados);
+  }
+
+  async eliminarPractica(medicoId, practicaId) {
+    medico = await this.obtenerEntidadMedicoPorId(medicoId);
+    const existe = medico.practicas.some((p) => String(p._id) === String(practicaId));
+    if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+
+    return medicoRepository.eliminarPractica(medicoId, practicaId);
   }
 
   #crearEntidadMedico(payload) {
