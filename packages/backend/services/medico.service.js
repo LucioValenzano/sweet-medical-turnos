@@ -7,8 +7,9 @@ import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import medicoRepository from "../repository/medico.repository.js";
 
-class MedicoService {
-  constructor() {
+export class MedicoService {
+  constructor({ medicoRepository }) {
+    this.medicoRepository = medicoRepository;
     this.medicos = new Map();
   }
 
@@ -264,4 +265,4 @@ class MedicoService {
   }
 }
 
-export default new MedicoService();
+export default new MedicoService({ medicoRepository });
