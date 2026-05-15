@@ -3,7 +3,6 @@ export class TurnoRepository {
     constructor() {
         this.turno = {}
         this.nextId = 1
-        this.cargarTurnosDePrueba()
     }
 
     obtenerTodos() {
@@ -54,80 +53,4 @@ export class TurnoRepository {
             totalTurnos: turnos.length
         }
     }
-
-    cargarTurnosDePrueba() {
-        const turnosDePrueba = [
-            this.crearTurnoDePrueba({
-                medico: "Ana Garcia",
-                fechaHora: "2026-05-02T09:00:00",
-                sede: "Centro",
-                practica: "Consulta clinica",
-                especialidad: "Clinica medica",
-                costo: 18000
-            }),
-            this.crearTurnoDePrueba({
-                medico: "Ana Garcia",
-                fechaHora: "2026-05-02T09:30:00",
-                sede: "Centro",
-                practica: "Consulta clinica",
-                especialidad: "Clinica medica",
-                costo: 18000
-            }),
-            this.crearTurnoDePrueba({
-                medico: "Bruno Lopez",
-                fechaHora: "2026-05-03T11:00:00",
-                sede: "Caballito",
-                practica: "Electrocardiograma",
-                especialidad: "Cardiologia",
-                costo: 24500
-            }),
-            this.crearTurnoDePrueba({
-                medico: "Carla Diaz",
-                fechaHora: "2026-05-04T14:00:00",
-                sede: "Palermo",
-                practica: "Consulta pediatrica",
-                especialidad: "Pediatria",
-                costo: 21000
-            }),
-            this.crearTurnoDePrueba({
-                medico: "Diego Martinez",
-                fechaHora: "2026-05-05T16:30:00",
-                sede: "Centro",
-                practica: "Control dermatologico",
-                especialidad: "Dermatologia",
-                costo: 23000
-            }),
-            this.crearTurnoDePrueba({
-                medico: "Elena Ruiz",
-                fechaHora: "2026-05-06T10:00:00",
-                sede: "Belgrano",
-                practica: "Ecografia",
-                especialidad: "Diagnostico por imagen",
-                costo: 32000,
-                estado: EstadoTurno.RESERVADO
-            })
-        ]
-
-        turnosDePrueba.forEach((turno) => {
-            this.turno[turno.id] = turno
-        })
-    }
-
-    crearTurnoDePrueba({ medico, fechaHora, sede, practica, especialidad, costo, estado = EstadoTurno.DISPONIBLE }) {
-        const id = this.nextId++
-
-        return {
-            id,
-            medico: { nombre: medico },
-            paciente: null,
-            fechaHora,
-            sede: { nombre: sede },
-            practica: { nombre: practica },
-            especialidad: { nombre: especialidad },
-            estado,
-            historialEstados: [],
-            costo
-        }
-    }
-
 }

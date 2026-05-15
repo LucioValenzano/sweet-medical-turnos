@@ -1,36 +1,41 @@
-import { describe, expect, test, jest, beforeEach } from "@jest/globals"
-import { TurnoService } from "../../services/turno.service.js"
+import { describe, expect, test, jest, beforeEach } from "@jest/globals";
+import { TurnoService } from "../../services/turno.service.js";
 import medicoService from "../../services/medico.service.js";
 import EstadoTurno from "../../domain/enums/EstadoTurno.js";
 import { obtenerDiaSemana } from "../../domain/utils/DiaSemana.utils.js";
 
 describe("TurnoService - Unitarios", () => {
-    let turnoRepository
-    let service
+    let turnoRepository;
+    let notificationService;
+    let service;
 
     beforeEach(() => {
         turnoRepository = {
-            obtenerPaginados: jest.fn()
-        }
+            obtenerPaginados: jest.fn(),
+        };
 
-        service = new TurnoService({ turnoRepository })
+        notificationService = {
+            save: jest.fn(),
+        };
+
+        service = new TurnoService({ turnoRepository, notificationService });
 
         service.planService = {
-            obtenerPorId: jest.fn().mockReturnValue(null)
-        }
-    })
+            obtenerPorId: jest.fn().mockReturnValue(null),
+        };
+    });
 
-    test("debe lanzar error si limitePorPagina es inválido", async () => {
+    test("debe lanzar error si limitePorPagina es invalido", async () => {
         await expect(
-            service.buscarDisponibles({ numeroPagina: 1, limitePorPagina: 0, filtros: {} })
-        ).rejects.toThrow()
-    })
+            service.buscarDisponibles({ numeroPagina: 1, limitePorPagina: 0, filtros: {} }),
+        ).rejects.toThrow();
+    });
 
     test("debe lanzar error si filtros no es un objeto", async () => {
         await expect(
-            service.buscarDisponibles({ numeroPagina: 1, limitePorPagina: 10, filtros: null })
-        ).rejects.toThrow()
-    })
+            service.buscarDisponibles({ numeroPagina: 1, limitePorPagina: 10, filtros: null }),
+        ).rejects.toThrow();
+    });
 
     test("debe retornar estructura correcta", async () => {
         turnoRepository.obtenerPaginados.mockResolvedValue({
@@ -39,128 +44,132 @@ describe("TurnoService - Unitarios", () => {
                     profesional: "Ana",
                     practica: "Consulta",
                     especialidad: "Clinica",
-                    costo: 1000
-                }
+                    costo: 1000,
+                },
             ],
-            totalTurnos: 1
-        })
+            totalTurnos: 1,
+        });
 
         const resultado = await service.buscarDisponibles({
             numeroPagina: 1,
             limitePorPagina: 10,
-            filtros: { planId: 1, obraSocialId: 1 }
-        })
+            filtros: { planId: 1, obraSocialId: 1 },
+        });
 
-        expect(resultado.turnos).toHaveLength(1)
-        expect(resultado.numeroPagina).toBe(1)
-        expect(resultado.limitePorPagina).toBe(10)
-        expect(resultado.totalPaginas).toBe(1)
-        expect(resultado.totalTurnos).toBe(1)
-    })
+        expect(resultado.turnos).toHaveLength(1);
+        expect(resultado.numeroPagina).toBe(1);
+        expect(resultado.limitePorPagina).toBe(10);
+        expect(resultado.totalPaginas).toBe(1);
+        expect(resultado.totalTurnos).toBe(1);
+    });
 
     test("debe calcular totalPaginas correctamente", async () => {
         turnoRepository.obtenerPaginados.mockResolvedValue({
             turnos: [],
-            totalTurnos: 25
-        })
+            totalTurnos: 25,
+        });
 
         const resultado = await service.buscarDisponibles({
             numeroPagina: 1,
             limitePorPagina: 10,
-            filtros: { planId: 1, obraSocialId: 1 }
-        })
+            filtros: { planId: 1, obraSocialId: 1 },
+        });
 
-        expect(resultado.totalPaginas).toBe(3)
-    })
+        expect(resultado.totalPaginas).toBe(3);
+    });
 
-    test("debe llamar al repository con los parámetros correctos", async () => {
+    test("debe llamar al repository con los parametros correctos", async () => {
         turnoRepository.obtenerPaginados.mockResolvedValue({
             turnos: [],
-            totalTurnos: 0
-        })
+            totalTurnos: 0,
+        });
 
         await service.buscarDisponibles({
             numeroPagina: 2,
             limitePorPagina: 5,
-            filtros: { planId: 1, obraSocialId: 1 }
-        })
+            filtros: { planId: 1, obraSocialId: 1 },
+        });
 
         expect(turnoRepository.obtenerPaginados).toHaveBeenCalledWith(
             2,
             5,
-            expect.objectContaining({ planId: 1 })
-        )
-    })
+            expect.objectContaining({ planId: 1 }),
+        );
+    });
 
     test("debe retornar NO_CUBIERTA si el plan no existe", () => {
         const turnoService = new TurnoService({
-            turnoRepository: {}
-        })
+            turnoRepository: {},
+            notificationService,
+        });
 
         turnoService.planService = {
-            obtenerPorId: jest.fn().mockReturnValue(null)
-        }
+            obtenerPorId: jest.fn().mockReturnValue(null),
+        };
 
         const turnoMock = {
             costo: 1000,
-            practica: "Consulta"
-        }
+            practica: "Consulta",
+        };
 
-        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 })
+        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 });
 
-        expect(resultado.tipo).toBe("NO_CUBIERTA")
-        expect(resultado.montoPaciente).toBe(1000)
-    })
+        expect(resultado.tipo).toBe("NO_CUBIERTA");
+        expect(resultado.montoPaciente).toBe(1000);
+    });
 
     test("debe calcular cobertura correctamente cuando hay plan", () => {
         const turnoService = new TurnoService({
-            turnoRepository: {}
-        })
+            turnoRepository: {},
+            notificationService,
+        });
 
         turnoService.planService = {
             obtenerPorId: jest.fn().mockReturnValue({
                 obtenerCobertura: jest.fn().mockReturnValue("TOTAL"),
-                calcularMontoPaciente: jest.fn().mockReturnValue(0)
-            })
-        }
+                calcularMontoPaciente: jest.fn().mockReturnValue(0),
+            }),
+        };
 
         const turnoMock = {
             costo: 1000,
-            practica: "Consulta"
-        }
+            practica: "Consulta",
+        };
 
-        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 })
+        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 });
 
-        expect(resultado.tipo).toBe("TOTAL")
-        expect(resultado.montoPaciente).toBe(0)
-    })
+        expect(resultado.tipo).toBe("TOTAL");
+        expect(resultado.montoPaciente).toBe(0);
+    });
 
-    test("debe lanzar error si numeroPagina es inválido", () => {
+    test("debe lanzar error si numeroPagina es invalido", () => {
         const turnoService = new TurnoService({
-            turnoRepository: {}
-        })
+            turnoRepository: {},
+            notificationService,
+        });
 
         expect(() => {
-            turnoService.validarPaginacion(0, 10)
-        }).toThrow()
-    })
+            turnoService.validarPaginacion(0, 10);
+        }).toThrow();
+    });
 
     test("debe lanzar error si costoMin es mayor que costoMax", () => {
         const turnoService = new TurnoService({
-            turnoRepository: {}
-        })  
+            turnoRepository: {},
+            notificationService,
+        });
 
         expect(() => {
             turnoService.validarFiltros({
                 obraSocialId: 1,
                 planId: 1,
                 costoMin: 200,
-                costoMax: 100
-            })
-        }).toThrow()
-    })
+                costoMax: 100,
+            });
+        }).toThrow();
+    });
 
-    describe("TurnoService - Generación de turnos", () => {
+    describe("TurnoService - Generacion de turnos", () => {
         let service;
         let medicoId;
 
@@ -169,26 +178,29 @@ describe("TurnoService - Unitarios", () => {
                 turnoRepository: {
                     obtenerPaginados: jest.fn(),
                 },
+                notificationService: {
+                    save: jest.fn(),
+                },
             });
 
             medicoService.medicos.clear();
 
             const medicoCreado = medicoService.crearMedico({
-                usuario: "usuario-dr-lopez",
+                usuario: { id: "medico-user-1", nombreUsuario: "drlopez" },
                 matricula: "MN12345",
-                nombre: "Dr. López",
+                nombre: "Dr. Lopez",
                 especialidades: [
                     {
-                    nombre: "Cardiología",
-                    duracionTurnoEnMins: 30,
-                    costoConsulta: 5000,
+                        nombre: "Cardiologia",
+                        duracionTurnoEnMins: 30,
+                        costoConsulta: 5000,
                     },
                 ],
                 practicas: [],
                 sedes: [
                     {
-                    nombre: "Clínica Centro",
-                    direccion: "Av. Siempre Viva 123",
+                        nombre: "Clinica Centro",
+                        direccion: "Av. Siempre Viva 123",
                     },
                 ],
             });
@@ -206,15 +218,16 @@ describe("TurnoService - Unitarios", () => {
             ];
         });
 
-        test("debe generar turnos disponibles para un médico", () => {
+        test("debe generar turnos disponibles para un medico", () => {
             const turnos = service.generarTurnosDisponibles(medicoId, 2);
 
             expect(turnos).toHaveLength(4);
             expect(turnos[0].estado).toBe(EstadoTurno.DISPONIBLE);
             expect(turnos[0].medico.id).toBe(medicoId);
+            expect(turnos[0].id).toBeTruthy();
         });
 
-        test("debe listar turnos filtrando por médico", () => {
+        test("debe listar turnos filtrando por medico", () => {
             service.generarTurnosDisponibles(medicoId, 2);
 
             const turnos = service.listarTurnos({ medicoId });
@@ -225,9 +238,9 @@ describe("TurnoService - Unitarios", () => {
 
         test("debe regenerar turnos cuando cambia la disponibilidad", () => {
             service.generarTurnosDisponibles(medicoId, 2);
-                
+
             const medicoEntidad = medicoService.obtenerEntidadMedicoPorId(medicoId);
-                
+
             medicoEntidad.disponibilidades = [
                 {
                     diaSemana: obtenerDiaSemana(new Date(Date.now() + 24 * 60 * 60 * 1000)),
@@ -235,17 +248,16 @@ describe("TurnoService - Unitarios", () => {
                     horaHasta: "16:00",
                 },
             ];
-        
-            const turnosRegenerados =
-                service.regenerarTurnosPorCambioDisponibilidad(
-                    medicoId,
-                    2,
-                );
-            
+
+            const turnosRegenerados = service.regenerarTurnosPorCambioDisponibilidad(
+                medicoId,
+                2,
+            );
+
             expect(turnosRegenerados).toHaveLength(4);
-            
+
             const todos = service.listarTurnos({ medicoId });
-            
+
             expect(todos).toHaveLength(4);
         });
 
@@ -272,5 +284,34 @@ describe("TurnoService - Unitarios", () => {
             expect(todos).toHaveLength(5);
             expect(todos.some((turno) => turno.estado === EstadoTurno.RESERVADO)).toBe(true);
         });
+
+        test("debe actualizar el estado y guardar una notificacion", async () => {
+            service.generarTurnosDisponibles(medicoId, 2);
+
+            const turno = service.agenda.historialTurnos[0];
+            const medicoEntidad = medicoService.obtenerEntidadMedicoPorId(medicoId);
+            turno.paciente = {
+                id: "paciente-1",
+                usuario: { id: "paciente-user-1", nombreUsuario: "paciente1" },
+                nombre: "Paciente Uno",
+            };
+
+            const resultado = await service.actualizarEstado(
+                turno.id,
+                EstadoTurno.CONFIRMADO,
+                medicoEntidad.usuario,
+                "Confirmacion manual",
+            );
+
+            expect(resultado.estado).toBe(EstadoTurno.CONFIRMADO);
+            expect(service.notificationService.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    destinatario: expect.objectContaining({
+                        id: "paciente-user-1",
+                    }),
+                    mensaje: expect.any(String),
+                }),
+            );
+        });
     });
-})
+});

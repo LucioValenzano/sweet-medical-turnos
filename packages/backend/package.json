@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node index.js",
+    "seed:notifications": "node scripts/seed-notifications.js",
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
@@ -16,15 +17,16 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.0",
     "express": "^5.1.0",
-    "mongoose": "^9.6.2"
+    "mongoose": "^9.6.2",
+    "react-scripts": "0.0.0"
   },
   "type": "module",
   "devDependencies": {
-    "jest": "^27.5.1",
+    "jest": "^30.4.2",
     "supertest": "^7.2.2"
   },
   "jest": {
     "testEnvironment": "node",
     "transform": {}
-}
+  }
 }

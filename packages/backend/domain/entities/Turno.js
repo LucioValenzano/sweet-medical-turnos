@@ -68,5 +68,6 @@ export class Turno {
                 `Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`,
             );
         }
+        return notification;
     }
 }

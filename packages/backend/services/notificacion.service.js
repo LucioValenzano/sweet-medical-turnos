@@ -1,49 +1,87 @@
-import { BadRequestError, NotFoundError } from "../errors/AppError.js"
+import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { NotificationRepository } from "../repository/notification.repository.js";
 
 export class NotificacionService {
     constructor({
         notificationRepository = new NotificationRepository()
-                } = {}) {
+    } = {}) {
         this.notificationRepository = notificationRepository;
     }
 
-    async obtenerNotificacionesSinLeer(id){
-        const userId = this.normalizarId(id, "userId")
-        const notificaciones = await this.notificationRepository.obtenerNotificacionesSinLeer(userId)
-        return notificaciones
+    async obtenerNotificacionesSinLeer(id) {
+        const userId = this.normalizarTextoObligatorio(id, "userId");
+        return await this.notificationRepository.obtenerNotificacionesSinLeer(userId);
     }
 
-    async obtenerNotificacionesLeidas(id){
-        const userId = this.normalizarId(id, "userId")
-        const notificaciones = await this.notificationRepository.obtenerNotificacionesLeidas(userId)
-        return notificaciones
+    async obtenerNotificacionesLeidas(id) {
+        const userId = this.normalizarTextoObligatorio(id, "userId");
+        return await this.notificationRepository.obtenerNotificacionesLeidas(userId);
     }
 
-    async marcarNotificacionComoLeida(id, notificacionId){
-        const userId = this.normalizarId(id, "userId")
-        const notificationId = this.normalizarId(notificacionId, "notificationId")
-        const notification = await this.notificationRepository.marcarNotificacionComoLeida(userId, notificationId)
+    async marcarNotificacionComoLeida(id, notificacionId) {
+        const userId = this.normalizarTextoObligatorio(id, "userId");
+        const notificationId = this.normalizarId(notificacionId, "notificationId");
+        const notification = await this.notificationRepository.marcarNotificacionComoLeida(userId, notificationId);
 
         if (!notification) {
-            throw new NotFoundError(Errores.NOTIFICACION.NO_ENCONTRADA)
+            throw new NotFoundError(Errores.NOTIFICACION.NO_ENCONTRADA);
         }
 
-        return notification
+        return notification;
+    }
+
+    async save(datosNotificacion) {
+        this.validarDatosNotificacion(datosNotificacion);
+
+        return await this.notificationRepository.save({
+            ...datosNotificacion,
+            destinatario: {
+                ...datosNotificacion.destinatario,
+                id: this.normalizarTextoObligatorio(datosNotificacion.destinatario.id, "destinatario.id"),
+            },
+        });
     }
 
     normalizarId(valor, parametro) {
-        const numero = Number(valor)
-        this.validarEnteroPositivo(numero, parametro)
-        return numero
+        const numero = Number(valor);
+        this.validarEnteroPositivo(numero, parametro);
+        return numero;
+    }
+
+    normalizarTextoObligatorio(valor, parametro) {
+        if (valor === undefined || valor === null) {
+            throw new BadRequestError(`${parametro} es obligatorio`);
+        }
+
+        const texto = String(valor).trim();
+
+        if (!texto) {
+            throw new BadRequestError(`${parametro} es obligatorio`);
+        }
+
+        return texto;
+    }
+
+    validarDatosNotificacion(datosNotificacion) {
+        if (!datosNotificacion || typeof datosNotificacion !== "object") {
+            throw new BadRequestError("Los datos de la notificacion son obligatorios");
+        }
+
+        if (!datosNotificacion.destinatario || typeof datosNotificacion.destinatario !== "object") {
+            throw new BadRequestError("El destinatario de la notificacion es obligatorio");
+        }
+
+        if (!datosNotificacion.mensaje || typeof datosNotificacion.mensaje !== "string" || !datosNotificacion.mensaje.trim()) {
+            throw new BadRequestError("El mensaje de la notificacion es obligatorio");
+        }
     }
 
     validarEnteroPositivo(numero, parametro) {
         if (!Number.isInteger(numero) || numero <= 0) {
-            throw new BadRequestError(Errores.TIPO.ENTERO_POSITIVO(parametro))
+            throw new BadRequestError(Errores.TIPO.ENTERO_POSITIVO(parametro));
         }
     }
 }
 
-export const notificacionService = new NotificacionService()
+export const notificacionService = new NotificacionService();

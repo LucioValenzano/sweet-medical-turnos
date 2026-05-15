@@ -7,9 +7,25 @@ import { errorLogger } from "./middlewares/errorLogger.js";
 import { notFoundHandler } from "./middlewares/notFoundHandler.js";
 import swaggerUi from "swagger-ui-express";
 import YAML from "yamljs";
+import { MongoDBClient } from "./config/database.js";
 
 const app = express();
 const swaggerDocument = YAML.load("../common/Docs/openapi.yaml");
+
+const PORT = process.env.SERVER_PORT || 8000;
+
+const start = async () => {
+  try {
+    await MongoDBClient.connect();
+
+    app.listen(PORT, () => {
+      console.log(`Backend escuchando en puerto ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Error al iniciar la aplicacion:", error.message);
+    process.exit(1);
+  }
+};
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
@@ -38,6 +54,4 @@ app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
 
-app.listen(process.env.SERVER_PORT, () => {
-  console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
-});
+start();

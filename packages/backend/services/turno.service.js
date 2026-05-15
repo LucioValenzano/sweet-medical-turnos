@@ -1,81 +1,84 @@
-import { BadRequestError } from "../errors/AppError.js"
+import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
 import { PlanService } from "./plan.service.js";
-import Agenda  from "../domain/services/Agenda.js";
-import medicoService  from "./medico.service.js";
-import {Errores} from "../domain/enums/Messages.js";
+import Agenda from "../domain/services/Agenda.js";
+import medicoService from "./medico.service.js";
+import { Errores } from "../domain/enums/Messages.js";
+import { notificacionService } from "./notificacion.service.js";
 
 export class TurnoService {
     constructor({
-        turnoRepository = new TurnoRepository()
+        turnoRepository = new TurnoRepository(),
+        notificationService = notificacionService,
     } = {}) {
         this.turnoRepository = turnoRepository;
+        this.notificationService = notificationService;
         this.planService = new PlanService();
         this.agenda = new Agenda();
     }
 
-    async buscarDisponibles ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
-        numeroPagina = Number(numeroPagina)
-        limitePorPagina = Number(limitePorPagina)
-        this.validarPaginacion(numeroPagina, limitePorPagina)
-        this.validarFiltros(filtros)
+    async buscarDisponibles({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+        numeroPagina = Number(numeroPagina);
+        limitePorPagina = Number(limitePorPagina);
+        this.validarPaginacion(numeroPagina, limitePorPagina);
+        this.validarFiltros(filtros);
 
         const { turnos, totalTurnos } = await this.turnoRepository.obtenerPaginados(
             numeroPagina,
             limitePorPagina,
-            filtros
-        )
+            filtros,
+        );
 
         const turnosConCobertura = turnos.map((turno) => {
-            const cobertura = this.calcularCoberturaDelTurno(turno, filtros)
+            const cobertura = this.calcularCoberturaDelTurno(turno, filtros);
 
             return this.toResponse({
                 ...turno,
                 cobertura: cobertura.tipo,
-                montoPaciente: cobertura.montoPaciente
-            })
-        })
+                montoPaciente: cobertura.montoPaciente,
+            });
+        });
 
-        const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina)
+        const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
 
         return {
             turnos: turnosConCobertura,
             numeroPagina,
             limitePorPagina,
-            totalPaginas: totalPaginas,
-            totalTurnos: totalTurnos
-        }
+            totalPaginas,
+            totalTurnos,
+        };
     }
 
     toResponse(turnosConCobertura) {
-        return new TurnoDisponibleDTO(turnosConCobertura)
+        return new TurnoDisponibleDTO(turnosConCobertura);
     }
 
     calcularCoberturaDelTurno(turno, filtros) {
-        const plan = this.planService.obtenerPorId(filtros.planId)
+        const plan = this.planService.obtenerPorId(filtros.planId);
 
         if (!plan) {
             return {
                 tipo: "NO_CUBIERTA",
-                montoPaciente: turno.costo
-            }
+                montoPaciente: turno.costo,
+            };
         }
 
         if (turno.practica || turno.especialidad) {
-            const coberturaNivel = plan.obtenerCobertura(turno.practica || turno.especialidad)
-            const montoPaciente = plan.calcularMontoPaciente(turno)
+            const coberturaNivel = plan.obtenerCobertura(turno.practica || turno.especialidad);
+            const montoPaciente = plan.calcularMontoPaciente(turno);
 
             return {
                 tipo: coberturaNivel ?? "NO_CUBIERTA",
-                montoPaciente: montoPaciente
-            }
+                montoPaciente,
+            };
         }
 
         return {
             tipo: "NO_CUBIERTA",
-            montoPaciente: turno.costo
-        }
+            montoPaciente: turno.costo,
+        };
     }
 
     listarTurnos(filtros = {}) {
@@ -102,7 +105,7 @@ export class TurnoService {
         }, 0);
 
         return {
-            message: "La generación de turnos fue iniciada correctamente",
+            message: "La generacion de turnos fue iniciada correctamente",
             medicoId,
             cantidadDias,
         };
@@ -115,7 +118,7 @@ export class TurnoService {
         const turnos = this.agenda.generarTurnosPara(
             servicio,
             medico,
-            cantidadDias
+            cantidadDias,
         );
 
         return turnos.map((turno) => this.#serializar(turno));
@@ -127,10 +130,9 @@ export class TurnoService {
         }, 0);
 
         return {
-        message:
-            "La regeneración de turnos por cambio de disponibilidad fue iniciada correctamente",
-        medicoId,
-        cantidadDias,
+            message: "La regeneracion de turnos por cambio de disponibilidad fue iniciada correctamente",
+            medicoId,
+            cantidadDias,
         };
     }
 
@@ -142,12 +144,62 @@ export class TurnoService {
         return this.generarTurnosDisponibles(medicoId, cantidadDias);
     }
 
-    #obtenerServicioParaGenerarTurnos(medico) {
-        /* 
-            Se asume que el medico tiene al menos una practica o especialidad,
-            ya que no se le permitiria cargar disponibilidades de lo contrario.
-        */
+    async actualizarEstado(turnoId, nuevoEstado, quien, motivo) {
+        const turno = this.obtenerEntidadTurnoPorId(turnoId);
+        const notification = turno.actualizarEstado(nuevoEstado, quien, motivo);
 
+        if (notification) {
+            await this.notificationService.save(this.mapearNotificacion(notification));
+        }
+
+        return this.#serializar(turno);
+    }
+
+    obtenerEntidadTurnoPorId(turnoId) {
+        this.validarTurnoId(turnoId);
+
+        const turno = this.agenda.historialTurnos.find((item) => item.id === turnoId);
+
+        if (!turno) {
+            throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+        }
+
+        return turno;
+    }
+
+    mapearNotificacion(notification) {
+        return {
+            destinatario: this.mapearUsuarioNotificacion(notification.destinatario),
+            remitente: this.mapearUsuarioNotificacion(notification.remitente),
+            mensaje: notification.mensaje,
+            fechaHoraCreacion: notification.fechaHoraCreacion,
+            fechaHoraLeida: notification.fechaHoraLeida,
+            leida: notification.leida,
+        };
+    }
+
+    mapearUsuarioNotificacion(usuario) {
+        const candidatos = [
+            usuario?.usuario?.id,
+            usuario?.id,
+            usuario?.email,
+            usuario?.nombreUsuario,
+        ];
+        const id = candidatos.find((valor) => typeof valor === "string" && valor.trim() !== "");
+        const nombreUsuario = usuario?.nombreUsuario ?? usuario?.usuario?.nombreUsuario;
+
+        if (!id) {
+            throw new BadRequestError("No se pudo resolver el id del usuario de la notificacion");
+        }
+
+        return {
+            id: String(id),
+            nombreUsuario,
+            email: usuario?.email,
+        };
+    }
+
+    #obtenerServicioParaGenerarTurnos(medico) {
         const servicio = medico.practicas[0] ?? medico.especialidades[0];
 
         if (!servicio) {
@@ -161,9 +213,9 @@ export class TurnoService {
         return {
             id: turno.id,
             medico: {
-            id: turno.medico?.id,
-            nombre: turno.medico?.nombre,
-            matricula: turno.medico?.matricula,
+                id: turno.medico?.id,
+                nombre: turno.medico?.nombre,
+                matricula: turno.medico?.matricula,
             },
             paciente: turno.paciente,
             fechaHora: turno.fechaHora.toLocaleString("es-AR", {
@@ -179,36 +231,42 @@ export class TurnoService {
 
     validarPaginacion(numeroPagina, limitePorPagina) {
         if (!Number.isInteger(numeroPagina) || numeroPagina < 1) {
-            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA)
+            throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA);
         }
 
         if (!Number.isInteger(limitePorPagina) || limitePorPagina < 1) {
-            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO);
+        }
+    }
+
+    validarTurnoId(turnoId) {
+        if (typeof turnoId !== "string" || turnoId.trim() === "") {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
     }
 
     validarFiltros(filtros) {
         if (!filtros || typeof filtros !== "object" || Array.isArray(filtros)) {
-            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO);
         }
 
-        const obraSocialId = Number(filtros.obraSocialId)
-        const planId = Number(filtros.planId)
+        const obraSocialId = Number(filtros.obraSocialId);
+        const planId = Number(filtros.planId);
 
         if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
-            throw new BadRequestError(Errores.TIPO.OBRA_SOCIAL_INVALIDA)
+            throw new BadRequestError(Errores.TIPO.OBRA_SOCIAL_INVALIDA);
         }
 
         if (!Number.isInteger(planId) || planId <= 0) {
-            throw new BadRequestError(Errores.TIPO.PLAN_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.PLAN_INVALIDO);
         }
 
         if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
-            throw new BadRequestError(Errores.TIPO.COSTO_MIN_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.COSTO_MIN_INVALIDO);
         }
 
         if (filtros.costoMax !== undefined && isNaN(Number(filtros.costoMax))) {
-            throw new BadRequestError(Errores.TIPO.COSTO_MAX_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.COSTO_MAX_INVALIDO);
         }
 
         if (
@@ -216,21 +274,20 @@ export class TurnoService {
             filtros.costoMax !== undefined &&
             Number(filtros.costoMin) > Number(filtros.costoMax)
         ) {
-            throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO)
+            throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO);
         }
 
-        filtros.obraSocialId = obraSocialId
-        filtros.planId = planId
+        filtros.obraSocialId = obraSocialId;
+        filtros.planId = planId;
 
         if (filtros.costoMin !== undefined) {
-            filtros.costoMin = Number(filtros.costoMin)
+            filtros.costoMin = Number(filtros.costoMin);
         }
 
         if (filtros.costoMax !== undefined) {
-            filtros.costoMax = Number(filtros.costoMax)
+            filtros.costoMax = Number(filtros.costoMax);
         }
     }
 }
 
 export const turnoService = new TurnoService();
-

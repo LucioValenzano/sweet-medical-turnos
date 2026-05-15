@@ -1,89 +1,54 @@
+import { NotificationModel } from "../models/notification.model.js";
+
 export class NotificationRepository {
-    constructor() {
-        this.notifications = {}
-        this.nextId = 1
-        this.cargarNotificacionesDePrueba()
+    constructor({ model = NotificationModel } = {}) {
+        this.model = model;
     }
 
-    async obtenerNotificacionesSinLeer(userId){
-        const notifications = await this.obtenerPorUsuario(userId)
-        return notifications.filter((notification) => !notification.leida)
+    async obtenerNotificacionesSinLeer(userId) {
+        return await this.model
+            .find({ "destinatario.id": userId, leida: false })
+            .sort({ fechaHoraCreacion: -1 })
+            .lean();
     }
 
-    async obtenerNotificacionesLeidas(userId){
-        const notifications = await this.obtenerPorUsuario(userId)
-        return notifications.filter((notification) => notification.leida)
+    async obtenerNotificacionesLeidas(userId) {
+        return await this.model
+            .find({ "destinatario.id": userId, leida: true })
+            .sort({ fechaHoraCreacion: -1 })
+            .lean();
     }
 
     async marcarNotificacionComoLeida(userId, notificationId) {
-        const notifications = await this.obtenerPorUsuario(userId)
-        const notificationIndex = notifications.findIndex((notification) => notification.id === notificationId)
-
-        if (notificationIndex === -1) {
-            return null
-        }
-        
-        notifications[notificationIndex].leida = true
-        notifications[notificationIndex].fechaHoraLeida = new Date().toISOString()
-        
-        return notifications[notificationIndex]
+        return await this.model.findOneAndUpdate(
+            { "destinatario.id": userId, id: notificationId },
+            {
+                $set: {
+                    leida: true,
+                    fechaHoraLeida: new Date(),
+                },
+            },
+            { new: true, lean: true },
+        );
     }
 
-    async obtenerPorUsuario(userId) {
-        return this.notifications[userId] ?? []
+    async save(datosNotificacion) {
+        const id = await this.obtenerSiguienteId();
+        const notification = new this.model({
+            ...datosNotificacion,
+            id,
+        });
+
+        const notificationGuardada = await notification.save();
+        return notificationGuardada.toObject();
     }
 
-    cargarNotificacionesDePrueba() {
-        const notificacionesDePrueba = [
-            this.crearNotificacionDePrueba({
-                userId: 1,
-                mensaje: "Tu turno fue confirmado para el 15/05/2026 a las 09:00.",
-                leida: false
-            }),
-            this.crearNotificacionDePrueba({
-                userId: 1,
-                mensaje: "Recordatorio: tenes un turno pendiente de confirmacion.",
-                leida: false
-            }),
-            this.crearNotificacionDePrueba({
-                userId: 1,
-                mensaje: "Tu orden medica ya esta disponible para descargar.",
-                leida: true,
-                fechaHoraLeida: "2026-05-12T18:15:00"
-            }),
-            this.crearNotificacionDePrueba({
-                userId: 2,
-                mensaje: "Se cancelo tu turno del 16/05/2026.",
-                leida: false
-            }),
-            this.crearNotificacionDePrueba({
-                userId: 2,
-                mensaje: "Tu consulta fue reprogramada para el 18/05/2026 a las 11:30.",
-                leida: true,
-                fechaHoraLeida: "2026-05-13T09:30:00"
-            })
-        ]
+    async obtenerSiguienteId() {
+        const ultimaNotificacion = await this.model
+            .findOne({}, { id: 1 })
+            .sort({ id: -1 })
+            .lean();
 
-        notificacionesDePrueba.forEach(({ userId, notification }) => {
-            if (!this.notifications[userId]) {
-                this.notifications[userId] = []
-            }
-
-            this.notifications[userId].push(notification)
-        })
-    }
-
-    crearNotificacionDePrueba({ userId, mensaje, leida, fechaHoraLeida = null }) {
-        const notification = {
-            id: this.nextId++,
-            destinatario: { id: userId },
-            remitente: { email: "system@sweetmedical.com" },
-            mensaje,
-            fechaHoraCreacion: new Date().toISOString(),
-            fechaHoraLeida,
-            leida
-        }
-
-        return { userId, notification }
+        return (ultimaNotificacion?.id ?? 0) + 1;
     }
 }

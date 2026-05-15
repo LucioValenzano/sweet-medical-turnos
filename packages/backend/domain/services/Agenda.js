@@ -20,6 +20,7 @@ class Agenda {
         }
 
         this.historialTurnos.push(turno);
+        turno.id = randomUUID();
         return turno;
     }
 
