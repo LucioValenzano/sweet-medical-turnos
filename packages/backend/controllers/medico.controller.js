@@ -1,169 +1,135 @@
-import medicoService from "../services/medico.service.js";
+import medicoServiceDefault from "../services/medico.service.js";
 import { Errores } from "../domain/enums/Messages.js";
 
-class MedicoController {
-  buscar = (req, res) => {
+export class MedicoController {
+  constructor({ medicoService: service = medicoServiceDefault } = {}) {
+    this.medicoService = service;
+  }
+
+  buscar = async (req, res, next) => {
     try {
-      const medicos = medicoService.buscarMedicos(req.query);
+      const medicos = this.medicoService.buscarMedicos(req.query);
       res.json(medicos);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      next(error);
     }
   };
 
-  obtenerPorId = (req, res) => {
+  obtenerPorId = async (req, res, next) => {
     try {
-      const medico = medicoService.obtenerMedicoPorId(req.params.id);
+      const medico = this.medicoService.obtenerMedicoPorId(req.params.medicoId);
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        res.status(404).json({ error: error.message });
-        return;
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  crear = (req, res) => {
+  crear = async (req, res, next) => {
     try {
-      const medico = medicoService.crearMedico(req.body);
+      const medico = this.medicoService.crearMedico(req.body);
       res.status(201).json(medico);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      next(error);
     }
   };
 
-  actualizar = (req, res) => {
+  actualizar = async (req, res, next) => {
     try {
-      const medico = medicoService.actualizarMedico(req.params.id, req.body);
+      const medico = this.medicoService.actualizarMedico(req.params.medicoId, req.body);
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        res.status(404).json({ error: error.message });
-        return;
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
   // especialidades
 
-  obtenerEspecialidades = async (req, res) => {
+  obtenerEspecialidades = async (req, res, next) => {
     try {
-      const especialidades = await medicoService.obtenerEspecialidades(req.params.medicoId);
+      const especialidades = await this.medicoService.obtenerEspecialidades(req.params.medicoId);
       res.json(especialidades);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  agregarEspecialidad = async (req, res) => {
+  agregarEspecialidad = async (req, res, next) => {
     try {
-      const medico = await medicoService.agregarEspecialidad(req.params.medicoId, req.body);
+      const medico = await this.medicoService.agregarEspecialidad(req.params.medicoId, req.body);
       res.status(201).json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      if (error.message === Errores.ELEMENTO.ENCONTRADO) {
-        return res.status(409).json({ error: error.message });
-      }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  actualizarEspecialidad = async (req, res) => {
+  actualizarEspecialidad = async (req, res, next) => {
     try {
-      const medico = await medicoService.actualizarEspecialidad(
+      const medico = await this.medicoService.actualizarEspecialidad(
         req.params.medicoId,
         req.params.especialidadId,
         req.body
       );
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  eliminarEspecialidad = async (req, res) => {
+  eliminarEspecialidad = async (req, res, next) => {
     try {
-      const medico = await medicoService.eliminarEspecialidad(
+      const medico = await this.medicoService.eliminarEspecialidad(
         req.params.medicoId,
         req.params.especialidadId
       );
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
   // practicas
 
-  obtenerPracticas = async (req, res) => {
+  obtenerPracticas = async (req, res, next) => {
     try {
-      const practicas = await medicoService.obtenerPracticas(req.params.medicoId);
+      const practicas = await this.medicoService.obtenerPracticas(req.params.medicoId);
       res.json(practicas);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  agregarPractica = async (req, res) => {
+  agregarPractica = async (req, res, next) => {
     try {
-      const medico = await medicoService.agregarPractica(req.params.medicoId, req.body);
+      const medico = await this.medicoService.agregarPractica(req.params.medicoId, req.body);
       res.status(201).json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      if (error.message === Errores.ELEMENTO.ENCONTRADO) {
-        return res.status(409).json({ error: error.message });
-      }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  actualizarPractica = async (req, res) => {
+  actualizarPractica = async (req, res, next) => {
     try {
-      const medico = await medicoService.actualizarPractica(
+      const medico = await this.medicoService.actualizarPractica(
         req.params.medicoId,
         req.params.practicaId,
         req.body
       );
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
-  eliminarPractica = async (req, res) => {
+  eliminarPractica = async (req, res, next) => {
     try {
-      const medico = await medicoService.eliminarPractica(
+      const medico = await this.medicoService.eliminarPractica(
         req.params.medicoId,
         req.params.practicaId
       );
       res.json(medico);
     } catch (error) {
-      if (error.message === Errores.ELEMENTO.NO_ENCONTRADO) {
-        return res.status(404).json({ error: error.message });
+        next(error);
       }
-      res.status(400).json({ error: error.message });
-    }
   };
 
 }

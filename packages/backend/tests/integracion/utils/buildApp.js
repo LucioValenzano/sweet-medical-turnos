@@ -1,8 +1,12 @@
 import express from "express"
 import { TurnoController } from "../../../controllers/turno.controller.js"
 import { TurnoService } from "../../../services/turno.service.js"
+import { MedicoService } from "../../../services/medico.service.js";
+import { MedicoController } from "../../../controllers/medico.controller.js";
+import buildMedicoRouter from "../../../routes/medico.routes.js";
 import { notFoundHandler } from "../../../middlewares/notFoundHandler.js"
 import { errorHandler } from "../../../middlewares/errorHandler.js"
+import { errorLogger } from "../../../middlewares/errorLogger.js";
 
 export function buildTestApp(turnoRepository) {
     const turnoService = new TurnoService({
@@ -29,4 +33,18 @@ export function buildTestApp(turnoRepository) {
     app.use(errorHandler)
 
     return app
+}
+
+export function buildMedicoTestApp(medicoRepository) {
+  const medicoService = new MedicoService({ medicoRepository });
+  const medicoController = new MedicoController({ medicoService });
+  const app = express();
+
+  app.use(express.json());
+  app.use("/v1/medicos", buildMedicoRouter(medicoController));
+  app.use(notFoundHandler);
+  app.use(errorLogger);
+  app.use(errorHandler);
+  
+  return app;
 }

@@ -1,6 +1,6 @@
 import express from "express"
 import turnosRouter from "./turno.routes.js"
-import medicoRouter from "./medico.routes.js"
+import buildMedicoRouter from "./medico.routes.js";
 import pacienteRouter from "./paciente.routes.js"
 import notificacionRouter from "./notificacion.routes.js"
 import obraSocialRouter from "./obraSocial.routes.js"
@@ -9,10 +9,10 @@ import planRouter from "./plan.routes.js"
 const router = express.Router()
 
 router.use('/v1/turnos', turnosRouter);
-router.use("/v1/medicos", medicoRouter);
+router.use("/v1/medicos", buildMedicoRouter);
 router.use("/v1/pacientes", pacienteRouter);
 router.use("/v1/notificaciones", notificacionRouter);
 router.use("/v1/obras-sociales", obraSocialRouter);
 router.use("/v1/planes", planRouter);
 
-export default router
+export default router;

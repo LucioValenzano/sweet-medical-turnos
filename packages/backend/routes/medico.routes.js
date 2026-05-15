@@ -1,13 +1,16 @@
 import { Router } from "express";
-import medicoController from "../controllers/medico.controller.js";
+import medicoControllerDefault from "../controllers/medico.controller.js";
 import disponibilidadController from "../controllers/disponibilidad.controller.js";
 
-const medicoRouter = Router();
 
+export default function buildMedicoRouter(medicoController = medicoControllerDefault) {
+    
+const medicoRouter = Router();
+    
 medicoRouter.get("/", medicoController.buscar);
-medicoRouter.get("/:id", medicoController.obtenerPorId);
+medicoRouter.get("/:medicoId", medicoController.obtenerPorId);
 medicoRouter.post("/", medicoController.crear);
-medicoRouter.put("/:id", medicoController.actualizar);
+medicoRouter.put("/:medicoId", medicoController.actualizar);
 medicoRouter.get("/:medicoId/disponibilidades", disponibilidadController.obtener);
 medicoRouter.post("/:medicoId/disponibilidades", disponibilidadController.agregar);
 medicoRouter.put("/:medicoId/disponibilidades", disponibilidadController.reemplazar);
@@ -24,4 +27,5 @@ medicoRouter.post("/:medicoId/practicas", medicoController.agregarPractica);
 medicoRouter.put("/:medicoId/practicas/:practicaId", medicoController.actualizarPractica);
 medicoRouter.delete("/:medicoId/practicas/:practicaId", medicoController.eliminarPractica);
 
-export default medicoRouter;
+return medicoRouter;
+}
