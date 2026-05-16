@@ -130,7 +130,8 @@ class Agenda {
             const turno = this.#crearTurno(
                 medico,
                 modulo,
-                duracion
+                duracion,
+                disponibilidad.sede
             );
 
             turnos.push(this.agregarHistorialTurnos(turno));
@@ -169,11 +170,11 @@ class Agenda {
         return this.#generarModulosEntre(inicio, fin, duracion);
     }
 
-    #crearTurno(medico, fechaHora, duracion) {
+    #crearTurno(medico, fechaHora, duracion, sede) {
         const turno = new Turno(
             medico,
             fechaHora,
-            medico.sedes[0],
+            sede,
         );
 
         // Todavia no genero ID único para el turno, porque no hay nada definido.

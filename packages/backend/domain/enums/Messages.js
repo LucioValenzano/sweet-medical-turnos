@@ -44,7 +44,7 @@ export const Errores = ({
     CAMPOS_REQUERIDOS: "Faltan campos obligatorios."
   },
   DISPONIBILIDAD: {
-    CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde y Hora Hasta son requeridos.",
+    CAMPO_REQUERIDO: "Los campos Dia de Semana, Hora Desde, Hora Hasta y Sede son requeridos.",
     ENCONTRADO: "El medico ya tiene definida esa disponibilidad.",
     SOLAPAMIENTO: "La nueva disponibilidad solapa con una disponibilidad ya existente.",
     DIA_INVALIDO: "El día de la semana dado no es válido."

@@ -26,6 +26,7 @@ export class DisponibilidadService {
       DiaSemana[nuevaDisponibilidad.diaSemana],
       nuevaDisponibilidad.horaDesde,
       nuevaDisponibilidad.horaHasta,
+      nuevaDisponibilidad.sede
     );
 
     medico.definirDisponibilidad(disponibilidad);
@@ -47,6 +48,7 @@ export class DisponibilidadService {
         data.diaSemana,
         data.horaDesde,
         data.horaHasta,
+        data.sede
       );
 
       this.validarSolapamientoDisponibilidades(medico, disponibilidad);
@@ -58,7 +60,7 @@ export class DisponibilidadService {
 
   #validarDatosDisponibilidad(nuevaDisponibilidad) {
 
-    if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta) {
+    if (!nuevaDisponibilidad.diaSemana || !nuevaDisponibilidad.horaDesde || !nuevaDisponibilidad.horaHasta || !nuevaDisponibilidad.sede) {
       throw new BadRequestError(Errores.DISPONIBILIDAD.CAMPO_REQUERIDO);
     }
 
@@ -70,6 +72,7 @@ export class DisponibilidadService {
       throw new UnprocessableEntityError(Errores.TIPO.HORARIO_INVALIDO);
     }
   }
+
   validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad) {
     for (const disponibilidad of medico.disponibilidades) {
       if (disponibilidad.diaSemana === nuevaDisponibilidad.diaSemana) {
