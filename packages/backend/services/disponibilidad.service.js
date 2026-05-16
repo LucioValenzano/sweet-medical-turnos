@@ -1,13 +1,15 @@
 import medicoService from "./medico.service.js";
+import { turnoService } from "./turno.service.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { DiaSemana } from "../domain/enums/diaSemana.js";
-import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/AppError.js";
+import { BadRequestError, UnprocessableEntityError } from "../errors/AppError.js";
 
 export class DisponibilidadService {
 
-  constructor({ medicoService }) {
+  constructor({ medicoService, turnoService }) {
     this.medicoService = medicoService;
+    this.turnoService = turnoService;
   }
 
   obtenerDisponibilidades(medicoId) {
@@ -30,6 +32,8 @@ export class DisponibilidadService {
     );
 
     medico.definirDisponibilidad(disponibilidad);
+
+    this.turnoService.generarTurnosDisponiblesAsync(medicoId);
 
     return medico.disponibilidades;
   }
@@ -54,6 +58,8 @@ export class DisponibilidadService {
       this.validarSolapamientoDisponibilidades(medico, disponibilidad);
       medico.definirDisponibilidad(disponibilidad);
     }
+
+    this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(medicoId);
 
     return medico.disponibilidades;
   }
@@ -83,4 +89,4 @@ export class DisponibilidadService {
       }
     }
   }
-} export default new DisponibilidadService({ medicoService }); 
+} export default new DisponibilidadService({ medicoService, turnoService }); 

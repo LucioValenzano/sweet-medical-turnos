@@ -146,9 +146,10 @@ export class TurnoService {
     }
 
     generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
-        setTimeout(() => {
+
+        setImmediate(() => {
             this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
-        }, 0);
+        });
 
         return {
             message: "La generacion de turnos fue iniciada correctamente",
@@ -171,9 +172,10 @@ export class TurnoService {
     }
 
     regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
-        setTimeout(() => {
+        
+        setImmediate(() => {
             this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
-        }, 0);
+        });
 
         return {
             message: "La regeneracion de turnos por cambio de disponibilidad fue iniciada correctamente",
