@@ -36,10 +36,8 @@ export class NotificacionService {
 
         return await this.notificationRepository.save({
             ...datosNotificacion,
-            destinatario: {
-                ...datosNotificacion.destinatario,
-                id: this.normalizarTextoObligatorio(datosNotificacion.destinatario.id, "destinatario.id"),
-            },
+            destinatario: this.normalizarUsuarioNotificacion(datosNotificacion.destinatario, "destinatario"),
+            remitente: this.normalizarUsuarioNotificacion(datosNotificacion.remitente, "remitente", false),
         });
     }
 
@@ -75,6 +73,25 @@ export class NotificacionService {
         if (!datosNotificacion.mensaje || typeof datosNotificacion.mensaje !== "string" || !datosNotificacion.mensaje.trim()) {
             throw new BadRequestError("El mensaje de la notificacion es obligatorio");
         }
+    }
+
+    normalizarUsuarioNotificacion(usuario, parametro, obligatorio = true) {
+        if (!usuario) {
+            if (!obligatorio) {
+                return undefined;
+            }
+
+            throw new BadRequestError(`El ${parametro} de la notificacion es obligatorio`);
+        }
+
+        if (typeof usuario !== "object") {
+            throw new BadRequestError(`El ${parametro} de la notificacion es invalido`);
+        }
+
+        return {
+            ...usuario,
+            id: this.normalizarTextoObligatorio(usuario.id ?? usuario._id, `${parametro}.id`),
+        };
     }
 
     validarEnteroPositivo(numero, parametro) {

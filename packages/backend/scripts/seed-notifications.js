@@ -1,82 +1,63 @@
 import "dotenv/config";
 import { MongoDBClient } from "../config/database.js";
-import { NotificationModel } from "../models/notification.model.js";
+import { NotificationModel, UsuarioNotificacionModel } from "../models/notification.model.js";
 
 const demoNotifications = [
   {
     id: 1,
-    destinatario: {
-      id: "demo-user-1",
-      nombreUsuario: "demo-user-1",
-    },
-    remitente: {
-      id: "system@sweetmedical.com",
-      nombreUsuario: "system@sweetmedical.com",
-      email: "system@sweetmedical.com",
-    },
+    destinatario: "demo-user-1",
+    remitente: "system@sweetmedical.com",
     mensaje: "Tu turno fue confirmado para el 20/05/2026 a las 09:00.",
     leida: false,
     fechaHoraLeida: null,
   },
   {
     id: 2,
-    destinatario: {
-      id: "demo-user-1",
-      nombreUsuario: "demo-user-1",
-    },
-    remitente: {
-      id: "system@sweetmedical.com",
-      nombreUsuario: "system@sweetmedical.com",
-      email: "system@sweetmedical.com",
-    },
+    destinatario: "demo-user-1",
+    remitente: "system@sweetmedical.com",
     mensaje: "Recordatorio: tenes un turno pendiente de confirmacion.",
     leida: false,
     fechaHoraLeida: null,
   },
   {
     id: 3,
-    destinatario: {
-      id: "demo-user-1",
-      nombreUsuario: "demo-user-1",
-    },
-    remitente: {
-      id: "system@sweetmedical.com",
-      nombreUsuario: "system@sweetmedical.com",
-      email: "system@sweetmedical.com",
-    },
+    destinatario: "demo-user-1",
+    remitente: "system@sweetmedical.com",
     mensaje: "Tu orden medica ya esta disponible para descargar.",
     leida: true,
     fechaHoraLeida: new Date("2026-05-12T18:15:00.000Z"),
   },
   {
     id: 4,
-    destinatario: {
-      id: "demo-user-2",
-      nombreUsuario: "demo-user-2",
-    },
-    remitente: {
-      id: "system@sweetmedical.com",
-      nombreUsuario: "system@sweetmedical.com",
-      email: "system@sweetmedical.com",
-    },
+    destinatario: "demo-user-2",
+    remitente: "system@sweetmedical.com",
     mensaje: "Se cancelo tu turno del 21/05/2026.",
     leida: false,
     fechaHoraLeida: null,
   },
   {
     id: 5,
-    destinatario: {
-      id: "demo-user-2",
-      nombreUsuario: "demo-user-2",
-    },
-    remitente: {
-      id: "system@sweetmedical.com",
-      nombreUsuario: "system@sweetmedical.com",
-      email: "system@sweetmedical.com",
-    },
+    destinatario: "demo-user-2",
+    remitente: "system@sweetmedical.com",
     mensaje: "Tu consulta fue reprogramada para el 22/05/2026 a las 11:30.",
     leida: true,
     fechaHoraLeida: new Date("2026-05-13T09:30:00.000Z"),
+  },
+];
+
+const demoUsuarios = [
+  {
+    _id: "demo-user-1",
+    nombreUsuario: "demo-user-1",
+  },
+  {
+    _id: "demo-user-2",
+    nombreUsuario: "demo-user-2",
+  },
+  {
+    _id: "system@sweetmedical.com",
+    nombreUsuario: "system@sweetmedical.com",
+    email: "system@sweetmedical.com",
   },
 ];
 
@@ -84,9 +65,13 @@ async function seedNotifications() {
   await MongoDBClient.connect();
 
   await NotificationModel.deleteMany({
-    "destinatario.id": { $in: ["demo-user-1", "demo-user-2"] },
+    destinatario: { $in: ["demo-user-1", "demo-user-2"] },
+  });
+  await UsuarioNotificacionModel.deleteMany({
+    _id: { $in: ["demo-user-1", "demo-user-2", "system@sweetmedical.com"] },
   });
 
+  await UsuarioNotificacionModel.insertMany(demoUsuarios);
   await NotificationModel.insertMany(demoNotifications);
 
   console.log("Notificaciones demo insertadas:");
