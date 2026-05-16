@@ -4,7 +4,7 @@ const { Schema, model } = mongoose;
 
 const usuarioNotificacionSchema = new Schema(
   {
-    id: {
+    _id: {
       type: String,
       required: true,
       trim: true,
@@ -19,7 +19,10 @@ const usuarioNotificacionSchema = new Schema(
       lowercase: true,
     },
   },
-  { _id: false },
+  {
+    versionKey: false,
+    collection: "usuarios_notificacion",
+  },
 );
 
 const notificationSchema = new Schema(
@@ -31,16 +34,15 @@ const notificationSchema = new Schema(
       min: 1,
     },
     destinatario: {
-      type: usuarioNotificacionSchema,
+      type: String,
+      ref: "UsuarioNotificacion",
       required: true,
     },
     remitente: {
-      type: usuarioNotificacionSchema,
+      type: String,
+      ref: "UsuarioNotificacion",
       required: true,
-      default: {
-        nombreUsuario: "system@sweetmedical.com",
-        email: "system@sweetmedical.com",
-      },
+      default: "system@sweetmedical.com",
     },
     mensaje: {
       type: String,
@@ -69,7 +71,7 @@ const notificationSchema = new Schema(
   },
 );
 
-notificationSchema.index({ "destinatario.id": 1, leida: 1, fechaHoraCreacion: -1 });
+notificationSchema.index({ destinatario: 1, leida: 1, fechaHoraCreacion: -1 });
 
 notificationSchema.pre("save", function syncReadTimestamp(next) {
   if (this.leida && !this.fechaHoraLeida) {
@@ -85,5 +87,8 @@ notificationSchema.pre("save", function syncReadTimestamp(next) {
 
 export const NotificationModel =
   mongoose.models.Notification || model("Notification", notificationSchema);
+export const UsuarioNotificacionModel =
+  mongoose.models.UsuarioNotificacion ||
+  model("UsuarioNotificacion", usuarioNotificacionSchema);
 
-export { notificationSchema };
+export { notificationSchema, usuarioNotificacionSchema };

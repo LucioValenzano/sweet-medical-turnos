@@ -1,3 +1,4 @@
+import { Errores } from "../enums/Messages.js";
 import { Plan } from "./Plan.js";
 
 class ObraSocial {
@@ -11,10 +12,12 @@ class ObraSocial {
         if (!(plan instanceof Plan)) {
             throw new Error(Errores.TIPO.OBJETO_INVALIDO);
         }
-        if(this.planes.includes(plan)){
+        if (this.planes.some((planExistente) => planExistente.id === plan.id)) {
             throw new Error(Errores.ELEMENTO.ENCONTRADO);
         }
 
         this.planes.push(plan);
     }
 }
+
+export default ObraSocial;

@@ -5,7 +5,12 @@ import { notFoundHandler } from "../../../middlewares/notFoundHandler.js"
 import { errorHandler } from "../../../middlewares/errorHandler.js"
 
 export function buildTestApp(turnoRepository) {
-    const turnoService = new TurnoService({ turnoRepository })
+    const turnoService = new TurnoService({
+        turnoRepository,
+        planService: {
+            obtenerPorId: async () => null,
+        },
+    })
     const turnoController = new TurnoController({ turnoService })
 
     const app = express()

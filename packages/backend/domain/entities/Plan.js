@@ -1,11 +1,12 @@
 import { Errores } from "../enums/Messages.js";
-import { CoberturaEspecialidad } from "./CoberturaEspecialidad";
-import { CoberturaPractica } from "./CoberturaPractica";
+import CoberturaEspecialidad from "./CoberturaEspecialidad.js";
+import CoberturaPractica from "./CoberturaPractica.js";
 
 export class Plan {
-    constructor(nombre){
+    constructor(nombre, obraSocialId = null){
         this.id = ""; // supongo que se genera un valor unico
         this.nombre = nombre;
+        this.obraSocialId = obraSocialId;
         this.coberturasEspecialidad = [];
         this.coberturasPractica = [];
     }
