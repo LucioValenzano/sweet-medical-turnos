@@ -165,19 +165,6 @@ export class TurnoController {
         return valor.trim()
     }
 
-    listar = (req, res, next) => {
-        try {
-            const turnos = this.turnoService.listarTurnos(req.query)
-
-            return res.status(200).json({
-                status: "success",
-                data: turnos
-            })
-        } catch (error) {
-            return next(error)
-        }
-    };
-
     reservar = (req, res, next) => {
         try {
             const { turnoId } = req.params

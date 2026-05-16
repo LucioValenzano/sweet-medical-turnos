@@ -84,24 +84,6 @@ export class TurnoService {
         };
     }
 
-    listarTurnos(filtros = {}) {
-        let turnos = this.agenda.historialTurnos;
-
-        if (filtros.medicoId) {
-            turnos = turnos.filter((turno) => turno.medico.id === filtros.medicoId);
-        }
-
-        if (filtros.practica) {
-            turnos = turnos.filter((turno) => turno.practica === filtros.practica);
-        }
-
-        if (filtros.especialidad) {
-            turnos = turnos.filter((turno) => turno.especialidad === filtros.especialidad);
-        }
-
-        return turnos.map((turno) => this.#serializar(turno));
-    }
-
     async reservarTurno(turnoId, paciente, servicio) {
         const turno = this.#obtenerEntidadTurnoPorId(turnoId);
 

@@ -1,56 +1,134 @@
-import EstadoTurno  from "../domain/enums/EstadoTurno.js"
+import EstadoTurno from "../domain/enums/EstadoTurno.js";
+import { TurnoModel } from "../models/turno.model.js";
+
 export class TurnoRepository {
-    constructor() {
-        this.turno = {}
-        this.nextId = 1
+    async obtenerTodos() {
+        return TurnoModel.find({ estado: EstadoTurno.DISPONIBLE }).lean();
     }
 
-    obtenerTodos() {
-        return Object.values(this.turno).filter((turno) => turno.estado == EstadoTurno.DISPONIBLE)
-    }
+    async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+        const query = {
+            estado: EstadoTurno.DISPONIBLE,
+        };
 
-    obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
-        let turnos = this.obtenerTodos()
-        
         if (filtros.medicoId !== undefined) {
-            turnos = turnos.filter(
-                (turno) => String(turno.medico?.id) === String(filtros.medicoId)
-            )
+            query["medico.id"] = String(filtros.medicoId);
         }
 
         if (filtros.especialidad !== undefined) {
-            const especialidadNormalizada = filtros.especialidad.trim().toLowerCase()
-            turnos = turnos.filter((turno) =>
-                String(turno.especialidad?.nombre)?.trim().toLowerCase() === String(especialidadNormalizada)
-            )
+            query["especialidad.nombre"] = new RegExp(`^${filtros.especialidad}$`, "i");
         }
+
         if (filtros.practica !== undefined) {
-            const practicaNormalizada = filtros.practica.trim().toLowerCase()
-            turnos = turnos.filter((turno) =>
-                turno.practica?.nombre?.trim().toLowerCase() === practicaNormalizada
-            )
+            query["practica.nombre"] = new RegExp(`^${filtros.practica}$`, "i");
         }
+
         if (filtros.sede !== undefined) {
-            const sedeNormalizada = filtros.sede.trim().toLowerCase()
-            turnos = turnos.filter((turno) =>
-                turno.sede?.nombre?.trim().toLowerCase() === sedeNormalizada
-            )
-        }
-        if (filtros.fechaHoraDesde !== undefined) {
-            const fechaHoraDesde = new Date(filtros.fechaHoraDesde)
-            turnos = turnos.filter((turno) => new Date(turno.fechaHora) >= fechaHoraDesde)
-        }
-        if (filtros.fechaHoraHasta !== undefined) {
-            const fechaHoraHasta = new Date(filtros.fechaHoraHasta)
-            turnos = turnos.filter((turno) => new Date(turno.fechaHora) <= fechaHoraHasta)
+        query["sede.nombre"] = new RegExp(`^${filtros.sede}$`, "i");
         }
 
-        const inicio = (numeroPagina - 1) * limitePorPagina
-        const fin = inicio + limitePorPagina
+        if (filtros.fechaHoraDesde || filtros.fechaHoraHasta) {
+            query.fechaHora = {};
 
+            if (filtros.fechaHoraDesde) {
+                query.fechaHora.$gte = filtros.fechaHoraDesde;
+            }
+
+            if (filtros.fechaHoraHasta) {
+                query.fechaHora.$lte = filtros.fechaHoraHasta;
+            }
+        }
+
+        if (filtros.costoMin !== undefined || filtros.costoMax !== undefined) {
+            query.costo = {};
+
+            if (filtros.costoMin !== undefined) {
+                query.costo.$gte = filtros.costoMin;
+            }
+
+            if (filtros.costoMax !== undefined) {
+                query.costo.$lte = filtros.costoMax;
+            }
+        }
+
+        const sort = this.#crearOrdenamiento(filtros);
+
+        const skip = (numeroPagina - 1) * limitePorPagina;
+
+        const [turnos, totalTurnos] = await Promise.all([
+            TurnoModel.find(query)
+                .sort(sort)
+                .skip(skip)
+                .limit(limitePorPagina)
+                .lean(),
+            TurnoModel.countDocuments(query),
+        ]);
+
+        return { turnos, totalTurnos };
+    }
+
+    async guardarMuchos(turnos = []) {
+        if (turnos.length === 0) return [];
+
+        const documentos = turnos.map((turno) => this.#mapearTurnoADocumento(turno));
+
+        try {
+            return await TurnoModel.insertMany(documentos, { ordered: false });
+        } catch (error) {
+            if (error.code === 11000 || error.writeErrors) return [];
+            throw error;
+        }
+    }
+
+    async obtenerPorId(turnoId) {
+        return TurnoModel.findById(turnoId).lean();
+    }
+
+    async actualizarEstado(turnoId, estado, cambioEstado = null) {
+        const update = {
+            $set: { estado },
+        };
+
+        if (cambioEstado) {
+            update.$push = { historialEstados: cambioEstado };
+        }
+
+        return TurnoModel.findByIdAndUpdate(turnoId, update, {new: true,}).lean();
+    }
+
+    async eliminarDisponiblesFuturosPorMedico(medicoId, fechaDesde = new Date()) {
+        return TurnoModel.deleteMany({
+            "medico.id": String(medicoId),
+            estado: EstadoTurno.DISPONIBLE,
+            fechaHora: { $gt: fechaDesde },
+        });
+    }
+
+    #crearOrdenamiento(filtros) {
+        const direccion = filtros.direccion === "desc" ? -1 : 1;
+
+        if (filtros.ordenarPor === "costo") {
+            return { costo: direccion };
+        }
+
+        return { fechaHora: direccion };
+    }
+
+    #mapearTurnoADocumento(turno) {
         return {
-            turnos: turnos.slice(inicio, fin),
-            totalTurnos: turnos.length
-        }
+            medico: {
+                id: turno.medico?.id,
+                nombre: turno.medico?.nombre,
+                matricula: turno.medico?.matricula,
+            },
+            paciente: turno.paciente ?? null,
+            fechaHora: turno.fechaHora,
+            sede: turno.sede,
+            practica: turno.practica ?? null,
+            especialidad: turno.especialidad ?? null,
+            estado: turno.estado,
+            historialEstados: turno.historialEstados ?? [],
+            costo: turno.costo ?? null,
+        };
     }
 }
