@@ -8,6 +8,8 @@ describe("TurnoService - Unitarios", () => {
     let turnoRepository;
     let notificationService;
     let service;
+    const obraSocialId = "507f1f77bcf86cd799439011";
+    const planId = "507f1f77bcf86cd799439012";
 
     beforeEach(() => {
         turnoRepository = {
@@ -21,7 +23,7 @@ describe("TurnoService - Unitarios", () => {
         service = new TurnoService({ turnoRepository, notificationService });
 
         service.planService = {
-            obtenerPorId: jest.fn().mockReturnValue(null),
+            obtenerPorId: jest.fn().mockResolvedValue(null),
         };
     });
 
@@ -53,7 +55,7 @@ describe("TurnoService - Unitarios", () => {
         const resultado = await service.buscarDisponibles({
             numeroPagina: 1,
             limitePorPagina: 10,
-            filtros: { planId: 1, obraSocialId: 1 },
+            filtros: { planId, obraSocialId },
         });
 
         expect(resultado.turnos).toHaveLength(1);
@@ -72,7 +74,7 @@ describe("TurnoService - Unitarios", () => {
         const resultado = await service.buscarDisponibles({
             numeroPagina: 1,
             limitePorPagina: 10,
-            filtros: { planId: 1, obraSocialId: 1 },
+            filtros: { planId, obraSocialId },
         });
 
         expect(resultado.totalPaginas).toBe(3);
@@ -87,24 +89,24 @@ describe("TurnoService - Unitarios", () => {
         await service.buscarDisponibles({
             numeroPagina: 2,
             limitePorPagina: 5,
-            filtros: { planId: 1, obraSocialId: 1 },
+            filtros: { planId, obraSocialId },
         });
 
         expect(turnoRepository.obtenerPaginados).toHaveBeenCalledWith(
             2,
             5,
-            expect.objectContaining({ planId: 1 }),
+            expect.objectContaining({ planId }),
         );
     });
 
-    test("debe retornar NO_CUBIERTA si el plan no existe", () => {
+    test("debe retornar NO_CUBIERTA si el plan no existe", async () => {
         const turnoService = new TurnoService({
             turnoRepository: {},
             notificationService,
         });
 
         turnoService.planService = {
-            obtenerPorId: jest.fn().mockReturnValue(null),
+            obtenerPorId: jest.fn().mockResolvedValue(null),
         };
 
         const turnoMock = {
@@ -112,20 +114,20 @@ describe("TurnoService - Unitarios", () => {
             practica: "Consulta",
         };
 
-        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 });
+        const resultado = await turnoService.calcularCoberturaDelTurno(turnoMock, { planId });
 
         expect(resultado.tipo).toBe("NO_CUBIERTA");
         expect(resultado.montoPaciente).toBe(1000);
     });
 
-    test("debe calcular cobertura correctamente cuando hay plan", () => {
+    test("debe calcular cobertura correctamente cuando hay plan", async () => {
         const turnoService = new TurnoService({
             turnoRepository: {},
             notificationService,
         });
 
         turnoService.planService = {
-            obtenerPorId: jest.fn().mockReturnValue({
+            obtenerPorId: jest.fn().mockResolvedValue({
                 obtenerCobertura: jest.fn().mockReturnValue("TOTAL"),
                 calcularMontoPaciente: jest.fn().mockReturnValue(0),
             }),
@@ -136,7 +138,7 @@ describe("TurnoService - Unitarios", () => {
             practica: "Consulta",
         };
 
-        const resultado = turnoService.calcularCoberturaDelTurno(turnoMock, { planId: 1 });
+        const resultado = await turnoService.calcularCoberturaDelTurno(turnoMock, { planId });
 
         expect(resultado.tipo).toBe("TOTAL");
         expect(resultado.montoPaciente).toBe(0);
@@ -161,8 +163,8 @@ describe("TurnoService - Unitarios", () => {
 
         expect(() => {
             turnoService.validarFiltros({
-                obraSocialId: 1,
-                planId: 1,
+                obraSocialId,
+                planId,
                 costoMin: 200,
                 costoMax: 100,
             });

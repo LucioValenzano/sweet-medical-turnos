@@ -1,4 +1,5 @@
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
+import mongoose from "mongoose";
 import { TurnoRepository } from "../repository/turno.repository.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
 import { PlanService } from "./plan.service.js";
@@ -11,10 +12,11 @@ export class TurnoService {
     constructor({
         turnoRepository = new TurnoRepository(),
         notificationService = notificacionService,
+        planService = new PlanService(),
     } = {}) {
         this.turnoRepository = turnoRepository;
         this.notificationService = notificationService;
-        this.planService = new PlanService();
+        this.planService = planService;
         this.agenda = new Agenda();
     }
 
@@ -30,15 +32,15 @@ export class TurnoService {
             filtros,
         );
 
-        const turnosConCobertura = turnos.map((turno) => {
-            const cobertura = this.calcularCoberturaDelTurno(turno, filtros);
+        const turnosConCobertura = await Promise.all(turnos.map(async (turno) => {
+            const cobertura = await this.calcularCoberturaDelTurno(turno, filtros);
 
             return this.toResponse({
                 ...turno,
                 cobertura: cobertura.tipo,
                 montoPaciente: cobertura.montoPaciente,
             });
-        });
+        }));
 
         const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
 
@@ -55,8 +57,8 @@ export class TurnoService {
         return new TurnoDisponibleDTO(turnosConCobertura);
     }
 
-    calcularCoberturaDelTurno(turno, filtros) {
-        const plan = this.planService.obtenerPorId(filtros.planId);
+    async calcularCoberturaDelTurno(turno, filtros) {
+        const plan = await this.planService.obtenerPorId(filtros.planId);
 
         if (!plan) {
             return {
@@ -250,15 +252,15 @@ export class TurnoService {
             throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO);
         }
 
-        const obraSocialId = Number(filtros.obraSocialId);
-        const planId = Number(filtros.planId);
+        const obraSocialId = filtros.obraSocialId;
+        const planId = filtros.planId;
 
-        if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
-            throw new BadRequestError(Errores.TIPO.OBRA_SOCIAL_INVALIDA);
+        if (typeof obraSocialId !== "string" || !mongoose.isValidObjectId(obraSocialId)) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
 
-        if (!Number.isInteger(planId) || planId <= 0) {
-            throw new BadRequestError(Errores.TIPO.PLAN_INVALIDO);
+        if (typeof planId !== "string" || !mongoose.isValidObjectId(planId)) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
 
         if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
@@ -276,9 +278,6 @@ export class TurnoService {
         ) {
             throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO);
         }
-
-        filtros.obraSocialId = obraSocialId;
-        filtros.planId = planId;
 
         if (filtros.costoMin !== undefined) {
             filtros.costoMin = Number(filtros.costoMin);

@@ -1,4 +1,5 @@
 import { turnoService } from "../services/turno.service.js";
+import mongoose from "mongoose";
 import { BadRequestError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
 
@@ -53,16 +54,8 @@ export class TurnoController {
             throw new BadRequestError(Errores.ELEMENTO.CAMPOS_REQUERIDOS)
         }
     
-        const obraSocialId = Number(query.obraSocialId)
-        const planId = Number(query.planId)
-    
-        if (!Number.isInteger(obraSocialId) || obraSocialId <= 0) {
-            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
-        }
-    
-        if (!Number.isInteger(planId) || planId <= 0) {
-            throw new BadRequestError(Errores.TIPO.ID_INVALIDO)
-        }
+        const obraSocialId = this.validarObjectId(query.obraSocialId, "obraSocialId")
+        const planId = this.validarObjectId(query.planId, "planId")
     
         filtros.obraSocialId = obraSocialId
         filtros.planId = planId
@@ -162,6 +155,14 @@ export class TurnoController {
             throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
         }
         return valor.trim().toLowerCase()
+    }
+
+    validarObjectId(valor, nombreCampo) {
+        if (typeof valor !== "string" || !mongoose.isValidObjectId(valor)) {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
+        }
+
+        return valor.trim()
     }
 
     listar = (req, res, next) => {
