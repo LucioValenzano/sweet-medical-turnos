@@ -6,6 +6,7 @@ import Agenda from "../domain/services/Agenda.js";
 import medicoService from "./medico.service.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { notificacionService } from "./notificacion.service.js";
+import EstadoTurno from "../domain/enums/EstadoTurno.js";
 
 export class TurnoService {
     constructor({
@@ -99,6 +100,51 @@ export class TurnoService {
         return turnos.map((turno) => this.#serializar(turno));
     }
 
+    async reservarTurno(turnoId, paciente, servicio) {
+        const turno = this.#obtenerEntidadTurnoPorId(turnoId);
+
+        const { practica, especialidad, costo } = this.#resolverServicio(turno.medico, servicio);
+
+        turno.practica = practica;
+        turno.especialidad = especialidad;
+        turno.costo = costo;
+
+        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo = "Reserva de turno por parte del paciente");
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        return this.#serializar(turno);
+    }
+
+    async cancelarTurno(turnoId, quien, motivo) {
+        const turno = this.#obtenerEntidadTurnoPorId(turnoId);
+        
+        const notification = turno.actualizarEstado(EstadoTurno.CANCELADO, quien, motivo);
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        return this.#serializar(turno);
+    }
+
+    #resolverServicio(medico, servicio) {
+        const esEspecialidad = medico.especialidades.includes(servicio);
+        const esPractica = medico.practicas.includes(servicio);
+
+        if (!esEspecialidad && !esPractica) {
+            throw new UnprocessableEntityError(Errores.AGENDA.MEDICO_NO_HABILITADO);
+        }
+
+        return {
+            practica: esPractica ? servicio : null,
+            especialidad: esEspecialidad ? servicio : null,
+            costo: esEspecialidad ? servicio.costoConsulta : servicio.costo,
+        };
+    }
+
     generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
         setTimeout(() => {
             this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
@@ -143,17 +189,6 @@ export class TurnoService {
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
 
         return this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
-    }
-
-    async actualizarEstado(turnoId, nuevoEstado, quien, motivo) {
-        const turno = this.#obtenerEntidadTurnoPorId(turnoId);
-        const notification = turno.actualizarEstado(nuevoEstado, quien, motivo);
-
-        if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
-        }
-
-        return this.#serializar(turno);
     }
 
     #obtenerEntidadTurnoPorId(turnoId) {
@@ -208,15 +243,15 @@ export class TurnoService {
                 nombre: turno.medico?.nombre,
                 matricula: turno.medico?.matricula,
             },
-            paciente: null, 
+            paciente: turno.paciente,
             fechaHora: turno.fechaHora.toLocaleString("es-AR", {
                 timeZone: "America/Argentina/Buenos_Aires",
             }),
             sede: turno.sede,
-            practica: null,
-            especialidad: null,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
             estado: turno.estado,
-            costo: null,
+            costo: turno.costo,
         };
     }
 

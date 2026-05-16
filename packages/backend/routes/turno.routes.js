@@ -11,6 +11,8 @@ const turnoController = new TurnoController({ turnoService })
 
 router.get("/", turnoController.listar); // hace lo mismo que el de abajo
 router.get("/disponibles", turnoController.buscarDisponibles);
+router.patch("/:turnoId", turnoController.reservar);
+router.patch("/:turnoId", turnoController.cancelar);
 router.post("/generar-disponibles", turnoController.generarDisponibles);
 router.post("/generar-nuevos-disponibles", turnoController.regenerarPorCambioDisponibilidad);
 

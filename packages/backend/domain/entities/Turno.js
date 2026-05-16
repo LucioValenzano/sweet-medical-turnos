@@ -63,6 +63,7 @@ export class Turno {
         );
 
         const notification = FactoryNotification.crearSegunEstadoTurno(this);
+        
         if (notification) {
             console.log(
                 `Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`,

@@ -177,6 +177,32 @@ export class TurnoController {
         }
     };
 
+    reservar = (req, res, next) => {
+        try {
+            const { turnoId } = req.params
+            const { pacienteId, servicio } = req.body
+
+            const resultado = this.turnoService.reservarTurno(turnoId, pacienteId, servicio)
+
+            return res.status(200).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+
+    cancelar = (req, res, next) => {
+        try {
+            const { turnoId } = req.params
+            const { usuarioId, motivo } = req.body
+
+            const resultado = this.turnoService.cancelarTurno(turnoId, usuarioId, motivo)
+
+            return res.status(200).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+
     generarDisponibles = (req, res, next) => {
         try {
             const { medicoId, cantidadDias, duracion } = req.body
