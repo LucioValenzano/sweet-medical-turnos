@@ -1,29 +1,51 @@
-import { randomUUID } from "node:crypto";
-import Paciente from "../domain/entities/Paciente.js";
+import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
+import { obraSocialService } from "./obraSocial.service.js";
+import { planService } from "./plan.service.js";
+import { PacienteRepository } from "../repository/paciente.repository.js";
 
 class PacienteService {
-  constructor() {
-    this.pacientes = new Map();
+  constructor({
+    obraSocialService: obraSocialServiceDependency = obraSocialService,
+    planService: planServiceDependency = planService,
+    pacienteRepository = new PacienteRepository(),
+  } = {}) {
+    this.obraSocialService = obraSocialServiceDependency;
+    this.planService = planServiceDependency;
+    this.pacienteRepository = pacienteRepository;
   }
 
-  crearPaciente(payload) {
-    const paciente = this.#crearEntidadPaciente(payload);
-    paciente.id = randomUUID();
-    this.pacientes.set(paciente.id, paciente);
-    return this.#serializar(paciente);
+  async crearPaciente(payload) {
+    const { usuario, dni, nombre, obraSocial, plan } = await this.#resolverPayloadPaciente(payload);
+    let paciente;
+
+    try {
+      paciente = await this.pacienteRepository.save({
+        usuario,
+        dni,
+        nombre,
+        obraSocial: obraSocial._id,
+        plan: plan._id,
+      });
+    } catch (error) {
+      this.#manejarErrorPersistencia(error);
+    }
+
+    const pacientePersistido = await this.pacienteRepository.obtenerPorId(paciente._id);
+    return this.#serializar(pacientePersistido);
   }
 
-  obtenerPacientePorId(id) {
-    const paciente = this.pacientes.get(id);
+  async obtenerPacientePorId(id) {
+    const paciente = await this.pacienteRepository.obtenerPorId(id);
     if (!paciente) {
-      throw new Error(Errores.ELEMENTO.NO_ENCONTRADO);
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
     return this.#serializar(paciente);
   }
 
-  buscarPacientes(filtros = {}) {
-    const pacientes = Array.from(this.pacientes.values()).map((p) => this.#serializar(p));
+  async buscarPacientes(filtros = {}) {
+    const pacientesPersistidos = await this.pacienteRepository.obtenerTodos();
+    const pacientes = pacientesPersistidos.map((p) => this.#serializar(p));
     const filtrosActivos = Object.entries(filtros).filter(
       ([, valor]) => valor !== undefined && valor !== null && valor !== "",
     );
@@ -37,32 +59,42 @@ class PacienteService {
     );
   }
 
-  actualizarPaciente(id, payload) {
-    const existente = this.pacientes.get(id);
+  async actualizarPaciente(id, payload) {
+    const existente = await this.pacienteRepository.obtenerPorId(id);
     if (!existente) {
-      throw new Error(Errores.ELEMENTO.NO_ENCONTRADO);
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
 
-    existente.usuario = this.#obtenerValor(payload, "usuario", existente.usuario);
-    existente.dni = this.#obtenerValor(payload, "dni", existente.dni);
-    existente.nombre = this.#obtenerValor(payload, "nombre", existente.nombre);
-    existente.obraSocial = this.#obtenerValor(payload, "obraSocial", existente.obraSocial);
-    existente.plan = this.#obtenerValor(payload, "plan", existente.plan);
+    const usuario = this.#obtenerValor(payload, "usuario", existente.usuario);
+    const dni = this.#obtenerValor(payload, "dni", existente.dni);
+    const nombre = this.#obtenerValor(payload, "nombre", existente.nombre);
+    const obraSocial = await this.#resolverObraSocial(
+      this.#obtenerValor(payload, "obraSocialId", String(existente.obraSocial._id)),
+    );
+    const plan = await this.#resolverPlan(
+      this.#obtenerValor(payload, "planId", String(existente.plan._id)),
+      String(obraSocial._id),
+    );
 
-    return this.#serializar(existente);
-  }
+    let actualizado;
 
-  #crearEntidadPaciente(payload) {
-    const { usuario, dni, nombre, obraSocial, plan } = payload;
-    if (!usuario || dni === undefined || dni === null || dni === "" || !nombre || !obraSocial || !plan) {
-      throw new Error("usuario, dni, nombre, obraSocial y plan son obligatorios");
+    try {
+      actualizado = await this.pacienteRepository.actualizar(id, {
+        usuario,
+        dni,
+        nombre,
+        obraSocial: obraSocial._id,
+        plan: plan._id,
+      });
+    } catch (error) {
+      this.#manejarErrorPersistencia(error);
     }
 
-    return new Paciente(usuario, dni, nombre, obraSocial, plan);
+    return this.#serializar(actualizado);
   }
 
   #obtenerValor(payload, key, valorActual) {
-    if (Object.hasOwn(payload, key)) {
+    if (payload && Object.hasOwn(payload, key)) {
       return payload[key];
     }
     return valorActual;
@@ -107,14 +139,57 @@ class PacienteService {
 
   #serializar(paciente) {
     return {
-      id: paciente.id,
+      id: String(paciente._id),
       usuario: paciente.usuario,
       dni: paciente.dni,
       nombre: paciente.nombre,
-      obraSocial: paciente.obraSocial,
-      plan: paciente.plan,
+      obraSocial: {
+        id: String(paciente.obraSocial._id),
+        nombre: paciente.obraSocial.nombre,
+      },
+      plan: {
+        id: String(paciente.plan._id),
+        nombre: paciente.plan.nombre,
+        obraSocialId: String(paciente.plan.obraSocial?._id ?? paciente.plan.obraSocial),
+      },
     };
+  }
+
+  async #resolverPayloadPaciente(payload) {
+    const { usuario, dni, nombre, obraSocialId, planId } = payload ?? {};
+
+    if (!usuario || dni === undefined || dni === null || dni === "" || !nombre || !obraSocialId || !planId) {
+      throw new BadRequestError("usuario, dni, nombre, obraSocialId y planId son obligatorios");
+    }
+
+    const obraSocial = await this.#resolverObraSocial(obraSocialId);
+    const plan = await this.#resolverPlan(planId, String(obraSocial._id));
+
+    return { usuario, dni, nombre, obraSocial, plan };
+  }
+
+  async #resolverObraSocial(obraSocialId) {
+    return await this.obraSocialService.obtenerEntidadPorId(obraSocialId);
+  }
+
+  async #resolverPlan(planId, obraSocialId) {
+    const plan = await this.planService.obtenerEntidadPorId(planId);
+
+    if (String(plan.obraSocial?._id ?? plan.obraSocial) !== obraSocialId) {
+      throw new BadRequestError("El plan no pertenece a la obra social indicada");
+    }
+
+    return plan;
+  }
+
+  #manejarErrorPersistencia(error) {
+    if (error?.code === 11000) {
+      throw new ConflictError(Errores.ELEMENTO.ENCONTRADO);
+    }
+
+    throw error;
   }
 }
 
+export { PacienteService };
 export default new PacienteService();

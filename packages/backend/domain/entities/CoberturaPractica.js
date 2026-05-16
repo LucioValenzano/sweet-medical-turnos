@@ -4,3 +4,5 @@ class CoberturaPractica {
         this.nivel = nivel;
     }
 }
+
+export default CoberturaPractica;

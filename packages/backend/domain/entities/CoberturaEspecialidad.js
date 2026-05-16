@@ -4,3 +4,5 @@ class CoberturaEspecialidad {
         this.nivel = nivel;
     }
 }
+
+export default CoberturaEspecialidad;

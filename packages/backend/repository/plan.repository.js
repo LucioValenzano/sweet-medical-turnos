@@ -1,16 +1,24 @@
+import { PlanModel } from "../models/plan.model.js";
+
 export class PlanRepository {
-    constructor() {
-        this.plans = {}
-        this.nextId = 1
+    constructor({ model = PlanModel } = {}) {
+        this.model = model;
     }
 
-    obtenerPorId(id) {
-        const plan = this.plans[id] ?? null
+    async obtenerPorId(id) {
+        return await this.model.findById(id).populate("obraSocial");
+    }
 
-        if (!plan) {
-            return null
-        }
+    async obtenerTodos() {
+        return await this.model.find().populate("obraSocial");
+    }
 
-        return plan
+    async save(plan) {
+        const planCreado = new this.model({
+            nombre: plan.nombre,
+            obraSocial: plan.obraSocialId,
+        });
+
+        return await planCreado.save();
     }
 }
