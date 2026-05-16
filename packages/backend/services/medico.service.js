@@ -7,31 +7,35 @@ import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import medicoRepository from "../repository/medico.repository.js";
 
-export class MedicoService {
-  constructor({ medicoRepository }) {
-    this.medicoRepository = medicoRepository;
-    this.medicos = new Map();
+class MedicoService {
+  constructor({ medicoRepositoryInstance = medicoRepository } = {}) {
+    this.medicoRepository = medicoRepositoryInstance;
   }
 
-  crearMedico(payload) {
+  async crearMedico(payload) {
     const medico = this.#crearEntidadMedico(payload);
+
     medico.id = randomUUID();
-    this.medicos.set(medico.id, medico);
-    return this.#serializar(medico);
+
+    const medicoGuardado = await this.medicoRepository.save(
+      this.#serializar(medico),
+    );
+
+    return medicoGuardado;
   }
 
-  obtenerMedicoPorId(id) {
-    const medico = this.medicos.get(id);
+  async obtenerMedicoPorId(id) {
+    const medico = await this.medicoRepository.findById(id);
 
     if (!medico) {
-      throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);  
+      throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
     }
 
-    return this.#serializar(medico);
+    return medico;
   }
 
   async obtenerEntidadMedicoPorId(id) {
-    const medico = await medicoRepository.findById(id);
+    const medico = await this.medicoRepository.findById(id);
 
     if (!medico) {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
@@ -40,8 +44,9 @@ export class MedicoService {
     return medico;
   }
 
-  buscarMedicos(filtros = {}) {
-    const medicos = Array.from(this.medicos.values()).map((medico) => this.#serializar(medico));
+  async buscarMedicos(filtros = {}) {
+    const medicos = await this.medicoRepository.findAll();
+
     const filtrosActivos = Object.entries(filtros).filter(
       ([, valor]) => valor !== undefined && valor !== null && valor !== "",
     );
@@ -51,42 +56,57 @@ export class MedicoService {
     }
 
     return medicos.filter((medico) =>
-      filtrosActivos.every(([campo, valor]) => this.#coincideCampo(medico, campo, valor)),
+      filtrosActivos.every(([campo, valor]) =>
+        this.#coincideCampo(medico, campo, valor),
+      ),
     );
   }
 
-  actualizarMedico(id, payload) {
-    const medicoExistente = this.medicos.get(id);
-    if (!medicoExistente) {
-      throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
-    }
+  async actualizarMedico(id, payload) {
+    const medicoExistente = await this.obtenerEntidadMedicoPorId(id);
 
-    medicoExistente.usuario = this.#obtenerValor(payload, "usuario", medicoExistente.usuario);
-    medicoExistente.matricula = this.#obtenerValor(payload, "matricula", medicoExistente.matricula);
-    medicoExistente.nombre = this.#obtenerValor(payload, "nombre", medicoExistente.nombre);
+    const datosActualizados = {
+      usuario: this.#obtenerValor(
+        payload,
+        "usuario",
+        medicoExistente.usuario,
+      ),
+      matricula: this.#obtenerValor(
+        payload,
+        "matricula",
+        medicoExistente.matricula,
+      ),
+      nombre: this.#obtenerValor(
+        payload,
+        "nombre",
+        medicoExistente.nombre,
+      ),
+    };
 
     if (Object.hasOwn(payload, "especialidades")) {
-      medicoExistente.especialidades = [];
-      for (const especialidad of payload.especialidades ?? []) {
-        medicoExistente.agregarEspecialidad(this.#crearEspecialidad(especialidad));
-      }
+      datosActualizados.especialidades = payload.especialidades.map(
+        (especialidad) => this.#crearEspecialidad(especialidad),
+      );
     }
 
     if (Object.hasOwn(payload, "practicas")) {
-      medicoExistente.practicas = [];
-      for (const practica of payload.practicas ?? []) {
-        medicoExistente.agregarPractica(this.#crearPractica(practica));
-      }
+      datosActualizados.practicas = payload.practicas.map(
+        (practica) => this.#crearPractica(practica),
+      );
     }
 
     if (Object.hasOwn(payload, "sedes")) {
-      medicoExistente.sedes = [];
-      for (const sede of payload.sedes ?? []) {
-        medicoExistente.agregarSede(this.#crearSede(sede));
-      }
+      datosActualizados.sedes = payload.sedes.map(
+        (sede) => this.#crearSede(sede),
+      );
     }
 
-    return this.#serializar(medicoExistente);
+    const medicoActualizado = await this.medicoRepository.update(
+      id,
+      datosActualizados,
+    );
+
+    return medicoActualizado;
   }
 
   // especialidades
@@ -100,36 +120,67 @@ export class MedicoService {
     const medico = await this.#obtenerMedicoOFallar(medicoId);
 
     const yaExiste = medico.especialidades.some(
-        (e) => e.nombre.toLowerCase() === datos.nombre.toLowerCase());
-    if (yaExiste) throw new BadRequestError(Errores.ESPECIALIDAD.ENCONTRADO);
+      (e) => e.nombre.toLowerCase() === datos.nombre.toLowerCase(),
+    );
+
+    if (yaExiste) {
+      throw new BadRequestError(Errores.ESPECIALIDAD.ENCONTRADO);
+    }
 
     const especialidad = this.#crearEspecialidad(datos);
 
-    return this.medicoRepository.agregarEspecialidad(medicoId, especialidad);
+    return await this.medicoRepository.agregarEspecialidad(
+      medicoId,
+      especialidad,
+    );
   }
 
   async actualizarEspecialidad(medicoId, especialidadId, datos) {
     const medico = await this.#obtenerMedicoOFallar(medicoId);
 
-    const especialidadExistente = medico.especialidades.find((e) => String(e._id) === String(especialidadId));
+    const especialidadExistente = medico.especialidades.find(
+      (e) => String(e._id) === String(especialidadId),
+    );
 
-    if (!especialidadExistente) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    if (!especialidadExistente) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
 
     const datosActualizados = {
-      duracionTurnoEnMins: this.#obtenerValor(datos, "duracionTurnoEnMins", especialidadExistente.duracionTurnoEnMins),
-      costoConsulta: this.#obtenerValor(datos, "costoConsulta", especialidadExistente.costoConsulta),
+      duracionTurnoEnMins: this.#obtenerValor(
+        datos,
+        "duracionTurnoEnMins",
+        especialidadExistente.duracionTurnoEnMins,
+      ),
+      costoConsulta: this.#obtenerValor(
+        datos,
+        "costoConsulta",
+        especialidadExistente.costoConsulta,
+      ),
     };
-    
-    return this.medicoRepository.actualizarEspecialidad(medicoId, especialidadId, datosActualizados);
+
+    return await this.medicoRepository.actualizarEspecialidad(
+      medicoId,
+      especialidadId,
+      datosActualizados,
+    );
   }
 
   async eliminarEspecialidad(medicoId, especialidadId) {
     const medico = await this.#obtenerMedicoOFallar(medicoId);
 
-    const existe = medico.especialidades.some((e) => String(e._id) === String(especialidadId));
-    if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    const existe = medico.especialidades.some(
+      (e) => String(e._id) === String(especialidadId),
+    );
 
-    return this.medicoRepository.eliminarEspecialidad(medicoId, especialidadId);
+    if (!existe) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
+
+    return await this.medicoRepository.eliminarEspecialidad(
+      medicoId,
+      especialidadId,
+    );
   }
 
   // practicas
@@ -142,38 +193,73 @@ export class MedicoService {
   async agregarPractica(medicoId, datos) {
     const medico = await this.#obtenerMedicoOFallar(medicoId);
 
-    const yaExiste = medico.practicas.some((p) => p.codigo.toLowerCase() === datos.codigo.toLowerCase());
-    if (yaExiste) throw new BadRequestError(Errores.PRACTICA.ENCONTRADO);
+    const yaExiste = medico.practicas.some(
+      (p) => p.codigo.toLowerCase() === datos.codigo.toLowerCase(),
+    );
+
+    if (yaExiste) {
+      throw new BadRequestError(Errores.PRACTICA.ENCONTRADO);
+    }
 
     const practica = this.#crearPractica(datos);
 
-    return this.medicoRepository.agregarPractica(medicoId, practica);
+    return await this.medicoRepository.agregarPractica(
+      medicoId,
+      practica,
+    );
   }
 
   async actualizarPractica(medicoId, practicaId, datos) {
     const medico = await this.#obtenerMedicoOFallar(medicoId);
 
-    const practicaExistente = medico.practicas.find((p) => String(p._id) === String(practicaId));
-    if (!practicaExistente) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    const practicaExistente = medico.practicas.find(
+      (p) => String(p._id) === String(practicaId),
+    );
+
+    if (!practicaExistente) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
 
     const datosActualizados = {
-      duracionTurnoEnMins: this.#obtenerValor(datos, "duracionTurnoEnMins", practicaExistente.duracionTurnoEnMins),
-      costo: this.#obtenerValor(datos, "costo", practicaExistente.costo),
+      duracionTurnoEnMins: this.#obtenerValor(
+        datos,
+        "duracionTurnoEnMins",
+        practicaExistente.duracionTurnoEnMins,
+      ),
+      costo: this.#obtenerValor(
+        datos,
+        "costo",
+        practicaExistente.costo,
+      ),
     };
-    
-    return this.medicoRepository.actualizarPractica(medicoId, practicaId, datosActualizados);
+
+    return await this.medicoRepository.actualizarPractica(
+      medicoId,
+      practicaId,
+      datosActualizados,
+    );
   }
 
   async eliminarPractica(medicoId, practicaId) {
-    const medico = await this.#obtenerMedicoOFallar(medicoId);
-    const existe = medico.practicas.some((p) => String(p._id) === String(practicaId));
-    if (!existe) throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    const medico = await this.obtenerEntidadMedicoPorId(medicoId);
 
-    return this.medicoRepository.eliminarPractica(medicoId, practicaId);
+    const existe = medico.practicas.some(
+      (p) => String(p._id) === String(practicaId),
+    );
+
+    if (!existe) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
+
+    return await this.medicoRepository.eliminarPractica(
+      medicoId,
+      practicaId,
+    );
   }
 
   #crearEntidadMedico(payload) {
     const { usuario, matricula, nombre } = payload;
+
     if (!usuario || !matricula || !nombre) {
       throw new BadRequestError(Errores.MEDICO.CAMPO_REQUERIDO);
     }
@@ -181,44 +267,69 @@ export class MedicoService {
     const medico = new Medico(usuario, matricula, nombre);
 
     for (const especialidad of payload.especialidades ?? []) {
-      medico.agregarEspecialidad(this.#crearEspecialidad(especialidad));
+      medico.agregarEspecialidad(
+        this.#crearEspecialidad(especialidad),
+      );
     }
 
     for (const practica of payload.practicas ?? []) {
-      medico.agregarPractica(this.#crearPractica(practica));
+      medico.agregarPractica(
+        this.#crearPractica(practica),
+      );
     }
 
     for (const sede of payload.sedes ?? []) {
-      medico.agregarSede(this.#crearSede(sede));
+      medico.agregarSede(
+        this.#crearSede(sede),
+      );
     }
 
     return medico;
   }
 
   #crearEspecialidad(data) {
-    return new Especialidad(data.nombre, data.duracionTurnoEnMins, data.costoConsulta);
+    return new Especialidad(
+      data.nombre,
+      data.duracionTurnoEnMins,
+      data.costoConsulta,
+    );
   }
 
   #crearPractica(data) {
-    return new Practica(data.codigo, data.nombre, data.duracionTurnoEnMins, data.costo);
+    return new Practica(
+      data.codigo,
+      data.nombre,
+      data.duracionTurnoEnMins,
+      data.costo,
+    );
   }
 
   #crearSede(data) {
-    return new Sede(data.nombre, data.direccion);
+    return new Sede(
+      data.nombre,
+      data.direccion,
+    );
   }
 
   #obtenerValor(payload, key, valorActual) {
     if (Object.hasOwn(payload, key)) {
       return payload[key];
     }
+
     return valorActual;
   }
 
   #coincideCampo(medico, campo, valorEsperado) {
     const valorNormalizado = String(valorEsperado).toLowerCase();
-    const valores = this.#obtenerValoresPorRuta(medico, campo.split("."));
 
-    return valores.some((valor) => String(valor).toLowerCase().includes(valorNormalizado));
+    const valores = this.#obtenerValoresPorRuta(
+      medico,
+      campo.split("."),
+    );
+
+    return valores.some((valor) =>
+      String(valor).toLowerCase().includes(valorNormalizado),
+    );
   }
 
   #obtenerValoresPorRuta(origen, ruta) {
@@ -228,11 +339,15 @@ export class MedicoService {
 
     if (ruta.length === 0) {
       if (Array.isArray(origen)) {
-        return origen.flatMap((item) => this.#obtenerValoresPorRuta(item, []));
+        return origen.flatMap((item) =>
+          this.#obtenerValoresPorRuta(item, []),
+        );
       }
 
       if (typeof origen === "object") {
-        return Object.values(origen).flatMap((valor) => this.#obtenerValoresPorRuta(valor, []));
+        return Object.values(origen).flatMap((valor) =>
+          this.#obtenerValoresPorRuta(valor, []),
+        );
       }
 
       return [origen];
@@ -241,11 +356,16 @@ export class MedicoService {
     const [segmentoActual, ...restoRuta] = ruta;
 
     if (Array.isArray(origen)) {
-      return origen.flatMap((item) => this.#obtenerValoresPorRuta(item, ruta));
+      return origen.flatMap((item) =>
+        this.#obtenerValoresPorRuta(item, ruta),
+      );
     }
 
     if (typeof origen === "object") {
-      return this.#obtenerValoresPorRuta(origen[segmentoActual], restoRuta);
+      return this.#obtenerValoresPorRuta(
+        origen[segmentoActual],
+        restoRuta,
+      );
     }
 
     return [];
@@ -272,4 +392,8 @@ export class MedicoService {
   }
 }
 
+<<<<<<< HEAD
 export default new MedicoService({ medicoRepository });
+=======
+export default new MedicoService();
+>>>>>>> c8fa468 (Se implementa la persistancia de medicos)
