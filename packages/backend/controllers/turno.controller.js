@@ -165,12 +165,12 @@ export class TurnoController {
         return valor.trim()
     }
 
-    reservar = (req, res, next) => {
+    reservar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
             const { pacienteId, servicio } = req.body
 
-            const resultado = this.turnoService.reservarTurno(turnoId, pacienteId, servicio)
+            const resultado = await this.turnoService.reservarTurno(turnoId, pacienteId, servicio)
 
             return res.status(200).json(resultado)
         } catch (error) {
@@ -178,12 +178,12 @@ export class TurnoController {
         }
     };
 
-    cancelar = (req, res, next) => {
+    cancelar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
             const { usuarioId, motivo } = req.body
 
-            const resultado = this.turnoService.cancelarTurno(turnoId, usuarioId, motivo)
+            const resultado = await this.turnoService.cancelarTurno(turnoId, usuarioId, motivo)
 
             return res.status(200).json(resultado)
         } catch (error) {

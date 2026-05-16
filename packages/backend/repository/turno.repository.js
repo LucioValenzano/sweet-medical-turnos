@@ -2,11 +2,74 @@ import EstadoTurno from "../domain/enums/EstadoTurno.js";
 import { TurnoModel } from "../models/turno.model.js";
 
 export class TurnoRepository {
+    constructor({ model = TurnoModel } = {}) {
+        this.model = model;
+    }
+
     async obtenerTodos() {
-        return TurnoModel.find({ estado: EstadoTurno.DISPONIBLE }).lean();
+        return this.model.find({ estado: EstadoTurno.DISPONIBLE }).lean();
     }
 
     async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+        const query = this.#crearQueryDisponibles(filtros);
+        const sort = this.#crearOrdenamiento(filtros);
+        const skip = (numeroPagina - 1) * limitePorPagina;
+
+        const [turnos, totalTurnos] = await Promise.all([
+            this.model.find(query).sort(sort).skip(skip).limit(limitePorPagina).lean(),
+            this.model.countDocuments(query),
+        ]);
+
+        return { turnos, totalTurnos };
+    }
+
+    async guardarMuchos(turnos = []) {
+        if (turnos.length === 0) {
+            return [];
+        }
+
+        const documentos = turnos.map((turno) => this.#mapearTurnoADocumento(turno));
+
+        try {
+            return await this.model.insertMany(documentos, { ordered: false });
+        } catch (error) {
+            if (error?.code === 11000 || error?.writeErrors) {
+                return [];
+            }
+
+            throw error;
+        }
+    }
+
+    async obtenerPorId(turnoId) {
+        return this.model.findById(turnoId).lean();
+    }
+
+    async actualizar(turnoId, datos) {
+        return this.model.findByIdAndUpdate(turnoId, { $set: datos }, { new: true }).lean();
+    }
+
+    async actualizarEstado(turnoId, estado, cambioEstado = null) {
+        const update = {
+            $set: { estado },
+        };
+
+        if (cambioEstado) {
+            update.$push = { historialEstados: cambioEstado };
+        }
+
+        return this.model.findByIdAndUpdate(turnoId, update, { new: true }).lean();
+    }
+
+    async eliminarDisponiblesFuturosPorMedico(medicoId, fechaDesde = new Date()) {
+        return this.model.deleteMany({
+            "medico.id": String(medicoId),
+            estado: EstadoTurno.DISPONIBLE,
+            fechaHora: { $gt: fechaDesde },
+        });
+    }
+
+    #crearQueryDisponibles(filtros) {
         const query = {
             estado: EstadoTurno.DISPONIBLE,
         };
@@ -24,7 +87,7 @@ export class TurnoRepository {
         }
 
         if (filtros.sede !== undefined) {
-        query["sede.nombre"] = new RegExp(`^${filtros.sede}$`, "i");
+            query["sede.nombre"] = new RegExp(`^${filtros.sede}$`, "i");
         }
 
         if (filtros.fechaHoraDesde || filtros.fechaHoraHasta) {
@@ -51,57 +114,7 @@ export class TurnoRepository {
             }
         }
 
-        const sort = this.#crearOrdenamiento(filtros);
-
-        const skip = (numeroPagina - 1) * limitePorPagina;
-
-        const [turnos, totalTurnos] = await Promise.all([
-            TurnoModel.find(query)
-                .sort(sort)
-                .skip(skip)
-                .limit(limitePorPagina)
-                .lean(),
-            TurnoModel.countDocuments(query),
-        ]);
-
-        return { turnos, totalTurnos };
-    }
-
-    async guardarMuchos(turnos = []) {
-        if (turnos.length === 0) return [];
-
-        const documentos = turnos.map((turno) => this.#mapearTurnoADocumento(turno));
-
-        try {
-            return await TurnoModel.insertMany(documentos, { ordered: false });
-        } catch (error) {
-            if (error.code === 11000 || error.writeErrors) return [];
-            throw error;
-        }
-    }
-
-    async obtenerPorId(turnoId) {
-        return TurnoModel.findById(turnoId).lean();
-    }
-
-    async actualizarEstado(turnoId, estado, cambioEstado = null) {
-        const update = {
-            $set: { estado },
-        };
-
-        if (cambioEstado) {
-            update.$push = { historialEstados: cambioEstado };
-        }
-
-        return TurnoModel.findByIdAndUpdate(turnoId, update, {new: true,}).lean();
-    }
-
-    async eliminarDisponiblesFuturosPorMedico(medicoId, fechaDesde = new Date()) {
-        return TurnoModel.deleteMany({
-            "medico.id": String(medicoId),
-            estado: EstadoTurno.DISPONIBLE,
-            fechaHora: { $gt: fechaDesde },
-        });
+        return query;
     }
 
     #crearOrdenamiento(filtros) {

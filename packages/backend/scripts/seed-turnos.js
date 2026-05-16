@@ -1,0 +1,193 @@
+import "dotenv/config";
+import { MongoDBClient } from "../config/database.js";
+import EstadoTurno from "../domain/enums/EstadoTurno.js";
+import "../models/obraSocial.model.js";
+import { PacienteModel } from "../models/paciente.model.js";
+import "../models/plan.model.js";
+import { TurnoModel } from "../models/turno.model.js";
+
+const demoMedicos = [
+  {
+    id: "medico-demo-1",
+    nombre: "Dra. Ana Lopez",
+    matricula: "MN12345",
+    sede: {
+      id: "sede-demo-centro",
+      nombre: "Clinica Centro",
+      direccion: "Av. Siempre Viva 123",
+    },
+    especialidad: {
+      id: "esp-demo-cardio",
+      nombre: "Cardiologia",
+      duracionTurnoEnMins: 30,
+      costoConsulta: 5000,
+    },
+  },
+  {
+    id: "medico-demo-2",
+    nombre: "Dr. Martin Perez",
+    matricula: "MN67890",
+    sede: {
+      id: "sede-demo-norte",
+      nombre: "Centro Medico Norte",
+      direccion: "Av. Cabildo 456",
+    },
+    practica: {
+      id: "prac-demo-eco",
+      codigo: "ECO-DOP",
+      nombre: "Ecografia Doppler",
+      duracionTurnoEnMins: 45,
+      costo: 8500,
+    },
+  },
+];
+
+function crearFechaRelativa(diasDesdeHoy, hora, minutos = 0) {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() + diasDesdeHoy);
+  fecha.setHours(hora, minutos, 0, 0);
+  return fecha;
+}
+
+async function obtenerPacientesDemo() {
+  const pacientes = await PacienteModel.find({
+    dni: { $in: ["DEMO-DNI-0001", "DEMO-DNI-0002", "DEMO-DNI-0003"] },
+  })
+    .populate("obraSocial")
+    .populate("plan")
+    .lean();
+
+  if (pacientes.length < 3) {
+    throw new Error("Faltan pacientes demo. Corre primero npm run seed:health --workspace=backend");
+  }
+
+  return new Map(pacientes.map((paciente) => [paciente.dni, paciente]));
+}
+
+function mapearPacienteTurno(paciente) {
+  return {
+    id: String(paciente._id),
+    usuario: paciente.usuario,
+    nombre: paciente.nombre,
+    dni: paciente.dni,
+    obraSocial: {
+      id: String(paciente.obraSocial?._id ?? paciente.obraSocial),
+      nombre: paciente.obraSocial?.nombre,
+    },
+    plan: {
+      id: String(paciente.plan?._id ?? paciente.plan),
+      nombre: paciente.plan?.nombre,
+    },
+  };
+}
+
+async function seedTurnos() {
+  await MongoDBClient.connect();
+
+  const pacientes = await obtenerPacientesDemo();
+  const pacienteUno = mapearPacienteTurno(pacientes.get("DEMO-DNI-0001"));
+  const pacienteDos = mapearPacienteTurno(pacientes.get("DEMO-DNI-0002"));
+
+  const turnosDemo = [
+    {
+      medico: {
+        id: demoMedicos[0].id,
+        nombre: demoMedicos[0].nombre,
+        matricula: demoMedicos[0].matricula,
+      },
+      paciente: null,
+      fechaHora: crearFechaRelativa(1, 9, 0),
+      sede: demoMedicos[0].sede,
+      especialidad: demoMedicos[0].especialidad,
+      practica: null,
+      estado: EstadoTurno.DISPONIBLE,
+      historialEstados: [],
+      costo: demoMedicos[0].especialidad.costoConsulta,
+    },
+    {
+      medico: {
+        id: demoMedicos[0].id,
+        nombre: demoMedicos[0].nombre,
+        matricula: demoMedicos[0].matricula,
+      },
+      paciente: pacienteUno,
+      fechaHora: crearFechaRelativa(1, 9, 30),
+      sede: demoMedicos[0].sede,
+      especialidad: demoMedicos[0].especialidad,
+      practica: null,
+      estado: EstadoTurno.RESERVADO,
+      historialEstados: [
+        {
+          fechaHoraIngreso: new Date(),
+          estado: EstadoTurno.RESERVADO,
+          usuario: pacienteUno,
+          motivo: "Reserva demo",
+        },
+      ],
+      costo: demoMedicos[0].especialidad.costoConsulta,
+    },
+    {
+      medico: {
+        id: demoMedicos[1].id,
+        nombre: demoMedicos[1].nombre,
+        matricula: demoMedicos[1].matricula,
+      },
+      paciente: null,
+      fechaHora: crearFechaRelativa(2, 11, 0),
+      sede: demoMedicos[1].sede,
+      especialidad: null,
+      practica: demoMedicos[1].practica,
+      estado: EstadoTurno.DISPONIBLE,
+      historialEstados: [],
+      costo: demoMedicos[1].practica.costo,
+    },
+    {
+      medico: {
+        id: demoMedicos[1].id,
+        nombre: demoMedicos[1].nombre,
+        matricula: demoMedicos[1].matricula,
+      },
+      paciente: pacienteDos,
+      fechaHora: crearFechaRelativa(3, 15, 0),
+      sede: demoMedicos[1].sede,
+      especialidad: null,
+      practica: demoMedicos[1].practica,
+      estado: EstadoTurno.CANCELADO,
+      historialEstados: [
+        {
+          fechaHoraIngreso: new Date(),
+          estado: EstadoTurno.RESERVADO,
+          usuario: pacienteDos,
+          motivo: "Reserva demo",
+        },
+        {
+          fechaHoraIngreso: new Date(),
+          estado: EstadoTurno.CANCELADO,
+          usuario: pacienteDos,
+          motivo: "Cancelacion demo",
+        },
+      ],
+      costo: demoMedicos[1].practica.costo,
+    },
+  ];
+
+  await TurnoModel.deleteMany({
+    "medico.id": { $in: demoMedicos.map((medico) => medico.id) },
+  });
+
+  await TurnoModel.insertMany(turnosDemo);
+
+  console.log("Turnos demo insertados:");
+  console.log("- Disponibles: 2");
+  console.log("- Reservados: 1");
+  console.log("- Cancelados: 1");
+}
+
+seedTurnos()
+  .catch((error) => {
+    console.error("Error al cargar turnos demo:", error.message);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await TurnoModel.db.close();
+  });

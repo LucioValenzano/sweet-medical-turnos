@@ -1,13 +1,14 @@
-import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import mongoose from "mongoose";
-import { TurnoRepository } from "../repository/turno.repository.js";
-import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
-import { PlanService } from "./plan.service.js";
 import Agenda from "../domain/services/Agenda.js";
-import medicoService from "./medico.service.js";
-import { Errores } from "../domain/enums/Messages.js";
-import { notificacionService } from "./notificacion.service.js";
 import EstadoTurno from "../domain/enums/EstadoTurno.js";
+import { Turno } from "../domain/entities/Turno.js";
+import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
+import { Errores } from "../domain/enums/Messages.js";
+import { BadRequestError, NotFoundError } from "../errors/AppError.js";
+import { TurnoRepository } from "../repository/turno.repository.js";
+import medicoService from "./medico.service.js";
+import { notificacionService } from "./notificacion.service.js";
+import { PlanService } from "./plan.service.js";
 
 export class TurnoService {
     constructor({
@@ -24,6 +25,7 @@ export class TurnoService {
     async buscarDisponibles({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
         numeroPagina = Number(numeroPagina);
         limitePorPagina = Number(limitePorPagina);
+
         this.#validarPaginacion(numeroPagina, limitePorPagina);
         this.#validarFiltros(filtros);
 
@@ -33,15 +35,17 @@ export class TurnoService {
             filtros,
         );
 
-        const turnosConCobertura = await Promise.all(turnos.map(async (turno) => {
-            const cobertura = await this.#calcularCoberturaDelTurno(turno, filtros);
+        const turnosConCobertura = await Promise.all(
+            turnos.map(async (turno) => {
+                const cobertura = await this.#calcularCoberturaDelTurno(turno, filtros);
 
-            return this.#toResponse({
-                ...turno,
-                cobertura: cobertura.tipo,
-                montoPaciente: cobertura.montoPaciente,
-            });
-        }));
+                return this.#toResponse({
+                    ...turno,
+                    cobertura: cobertura.tipo,
+                    montoPaciente: cobertura.montoPaciente,
+                });
+            }),
+        );
 
         const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
 
@@ -54,8 +58,127 @@ export class TurnoService {
         };
     }
 
-    #toResponse(turnosConCobertura) {
-        return new TurnoDisponibleDTO(turnosConCobertura);
+    async reservarTurno(turnoId, paciente, servicio = null) {
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+
+        if (paciente !== undefined) {
+            turno.paciente = paciente;
+        }
+
+        if (servicio) {
+            turno.practica = servicio.codigo ? servicio : null;
+            turno.especialidad = servicio.codigo ? null : servicio;
+            turno.costo = servicio.costo ?? servicio.costoConsulta ?? turno.costo;
+        }
+
+        const motivo = "Reserva de turno por parte del paciente";
+        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo);
+
+        const actualizado = await this.turnoRepository.actualizar(turnoId, {
+            paciente: turno.paciente,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
+            costo: turno.costo,
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) => this.#serializarCambioEstado(cambio)),
+        });
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        return this.#serializarDocumento(actualizado);
+    }
+
+    async cancelarTurno(turnoId, quien, motivo) {
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+        const notification = turno.actualizarEstado(EstadoTurno.CANCELADO, quien, motivo);
+
+        const actualizado = await this.turnoRepository.actualizar(turnoId, {
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) => this.#serializarCambioEstado(cambio)),
+        });
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        return this.#serializarDocumento(actualizado);
+    }
+
+    async actualizarEstado(turnoId, estado, quien, motivo) {
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+        const notification = turno.actualizarEstado(estado, quien, motivo);
+
+        const actualizado = await this.turnoRepository.actualizar(turnoId, {
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) => this.#serializarCambioEstado(cambio)),
+        });
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        return this.#serializarDocumento(actualizado);
+    }
+
+    generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
+        setImmediate(async () => {
+            try {
+                await this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+            } catch (error) {
+                console.error("Error generando turnos:", error.message);
+            }
+        });
+
+        return {
+            message: "La generacion de turnos fue iniciada correctamente",
+            medicoId,
+            cantidadDias,
+            duracion,
+        };
+    }
+
+    async generarTurnosDisponibles(medicoId, cantidadDias, duracion) {
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+        const turnos = this.agenda.generarTurnosPara(medico, cantidadDias, duracion);
+
+        await this.turnoRepository.guardarMuchos(turnos);
+
+        return turnos.map((turno) => this.#serializarTurno(turno));
+    }
+
+    regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
+        setImmediate(async () => {
+            try {
+                await this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
+            } catch (error) {
+                console.error("Error regenerando turnos:", error.message);
+            }
+        });
+
+        return {
+            message: "La regeneracion de turnos por cambio de disponibilidad fue iniciada correctamente",
+            medicoId,
+            cantidadDias,
+            duracion,
+        };
+    }
+
+    async regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
+        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+        await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
+        this.agenda.refrescarTurnosSegunDisponibilidad(medico);
+
+        return this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+    }
+
+    #toResponse(turnoConCobertura) {
+        return new TurnoDisponibleDTO(turnoConCobertura);
     }
 
     async #calcularCoberturaDelTurno(turno, filtros) {
@@ -84,119 +207,43 @@ export class TurnoService {
         };
     }
 
-    async reservarTurno(turnoId, paciente, servicio) {
-        const turno = this.#obtenerEntidadTurnoPorId(turnoId);
-
-        const { practica, especialidad, costo } = this.#resolverServicio(turno.medico, servicio);
-
-        turno.practica = practica;
-        turno.especialidad = especialidad;
-        turno.costo = costo;
-
-        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo = "Reserva de turno por parte del paciente");
-
-        if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
-        }
-
-        return this.#serializar(turno);
-    }
-
-    async cancelarTurno(turnoId, quien, motivo) {
-        const turno = this.#obtenerEntidadTurnoPorId(turnoId);
-        
-        const notification = turno.actualizarEstado(EstadoTurno.CANCELADO, quien, motivo);
-
-        if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
-        }
-
-        return this.#serializar(turno);
-    }
-
-    #resolverServicio(medico, servicio) {
-        const esEspecialidad = medico.especialidades.includes(servicio);
-        const esPractica = medico.practicas.includes(servicio);
-
-        if (!esEspecialidad && !esPractica) {
-            throw new UnprocessableEntityError(Errores.AGENDA.MEDICO_NO_HABILITADO);
-        }
-
-        return {
-            practica: esPractica ? servicio : null,
-            especialidad: esEspecialidad ? servicio : null,
-            costo: esEspecialidad ? servicio.costoConsulta : servicio.costo,
-        };
-    }
-
-    generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
-        setImmediate(async () => {
-            try {
-                await this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
-            } catch (error) {
-                console.error("Error generando turnos:", error.message);
-            }
-        });
-
-        return {
-            message: "La generacion de turnos fue iniciada correctamente",
-            medicoId,
-            cantidadDias,
-            duracion,
-        };
-    }
-
-    async generarTurnosDisponibles(medicoId, cantidadDias, duracion) {
-        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
-
-        const turnos = this.agenda.generarTurnosPara(
-            medico,
-            cantidadDias,
-            duracion
-        );
-
-        await this.turnoRepository.guardarMuchos(turnos);
-
-        return turnos.map((turno) => this.#serializar(turno));
-    }
-
-    regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
-        setImmediate(async () => {
-            try {
-                await this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
-            } catch (error) {
-                console.error("Error regenerando turnos:", error.message);
-            }
-        });
-
-        return {
-            message: "La regeneracion de turnos por cambio de disponibilidad fue iniciada correctamente",
-            medicoId,
-            cantidadDias,
-            duracion,
-        };
-    }
-
-    async regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
-        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
-
-        await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
-
-        this.agenda.refrescarTurnosSegunDisponibilidad(medico);
-
-        return this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
-    }
-
-    #obtenerEntidadTurnoPorId(turnoId) {
+    async #obtenerTurnoPersistidoPorId(turnoId) {
         this.#validarTurnoId(turnoId);
 
-        const turno = this.agenda.historialTurnos.find((item) => item.id === turnoId);
+        const turno = await this.turnoRepository.obtenerPorId(turnoId);
 
         if (!turno) {
             throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
         }
 
         return turno;
+    }
+
+    #reconstruirTurno(turnoPersistido) {
+        const turno = new Turno(
+            turnoPersistido.medico,
+            new Date(turnoPersistido.fechaHora),
+            turnoPersistido.sede,
+        );
+
+        turno.id = String(turnoPersistido._id);
+        turno.paciente = turnoPersistido.paciente ?? null;
+        turno.practica = turnoPersistido.practica ?? null;
+        turno.especialidad = turnoPersistido.especialidad ?? null;
+        turno.estado = turnoPersistido.estado;
+        turno.costo = turnoPersistido.costo ?? null;
+        turno.historialEstados = turnoPersistido.historialEstados ?? [];
+
+        return turno;
+    }
+
+    #serializarCambioEstado(cambio) {
+        return {
+            fechaHoraIngreso: cambio.fechaHoraIngreso,
+            estado: cambio.estado,
+            usuario: cambio.usuario,
+            motivo: cambio.motivo,
+        };
     }
 
     #mapearNotificacion(notification) {
@@ -231,7 +278,7 @@ export class TurnoService {
         };
     }
 
-    #serializar(turno) {
+    #serializarTurno(turno) {
         return {
             id: turno.id,
             medico: {
@@ -251,6 +298,21 @@ export class TurnoService {
         };
     }
 
+    #serializarDocumento(turno) {
+        return {
+            id: String(turno._id),
+            medico: turno.medico,
+            paciente: turno.paciente,
+            fechaHora: turno.fechaHora,
+            sede: turno.sede,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
+            estado: turno.estado,
+            costo: turno.costo,
+            historialEstados: turno.historialEstados ?? [],
+        };
+    }
+
     #validarPaginacion(numeroPagina, limitePorPagina) {
         if (!Number.isInteger(numeroPagina) || numeroPagina < 1) {
             throw new BadRequestError(Errores.TIPO.PAGINA_INVALIDA);
@@ -262,7 +324,7 @@ export class TurnoService {
     }
 
     #validarTurnoId(turnoId) {
-        if (typeof turnoId !== "string" || turnoId.trim() === "") {
+        if (typeof turnoId !== "string" || turnoId.trim() === "" || !mongoose.isValidObjectId(turnoId)) {
             throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
     }
@@ -283,12 +345,12 @@ export class TurnoService {
             throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
 
-        if (filtros.costoMin !== undefined && isNaN(Number(filtros.costoMin))) {
-            throw new BadRequestError(Errores.TIPO.COSTO_MIN_INVALIDO);
+        if (filtros.costoMin !== undefined && Number.isNaN(Number(filtros.costoMin))) {
+            throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
         }
 
-        if (filtros.costoMax !== undefined && isNaN(Number(filtros.costoMax))) {
-            throw new BadRequestError(Errores.TIPO.COSTO_MAX_INVALIDO);
+        if (filtros.costoMax !== undefined && Number.isNaN(Number(filtros.costoMax))) {
+            throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
         }
 
         if (
@@ -296,7 +358,7 @@ export class TurnoService {
             filtros.costoMax !== undefined &&
             Number(filtros.costoMin) > Number(filtros.costoMax)
         ) {
-            throw new BadRequestError(Errores.TIPO.RANGO_COSTOS_INVALIDO);
+            throw new BadRequestError(Errores.TIPO.RANGO_COSTO_INVALIDO);
         }
 
         if (filtros.costoMin !== undefined) {
