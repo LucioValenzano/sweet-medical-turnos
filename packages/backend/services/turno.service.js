@@ -148,9 +148,12 @@ export class TurnoService {
     }
 
     generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
-
-        setImmediate(() => {
-            this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+        setImmediate(async () => {
+            try {
+                await this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+            } catch (error) {
+                console.error("Error generando turnos:", error.message);
+            }
         });
 
         return {
@@ -161,7 +164,7 @@ export class TurnoService {
         };
     }
 
-    generarTurnosDisponibles(medicoId, cantidadDias, duracion) {
+    async generarTurnosDisponibles(medicoId, cantidadDias, duracion) {
         const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
 
         const turnos = this.agenda.generarTurnosPara(
@@ -170,13 +173,18 @@ export class TurnoService {
             duracion
         );
 
+        await this.turnoRepository.guardarMuchos(turnos);
+
         return turnos.map((turno) => this.#serializar(turno));
     }
 
     regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
-        
-        setImmediate(() => {
-            this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
+        setImmediate(async () => {
+            try {
+                await this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
+            } catch (error) {
+                console.error("Error regenerando turnos:", error.message);
+            }
         });
 
         return {
@@ -187,8 +195,10 @@ export class TurnoService {
         };
     }
 
-    regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
+    async regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
         const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+
+        await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
 
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
 
