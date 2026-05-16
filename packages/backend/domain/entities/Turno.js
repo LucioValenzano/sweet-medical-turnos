@@ -5,20 +5,20 @@ import { Errores } from "../enums/Messages.js";
 import { BadRequestError, ConflictError} from "../../errors/AppError.js";
 
 export class Turno {
-    constructor(medico, paciente, fechaHora, sede, practica, especialidad, costo) {
+    constructor(medico, fechaHora, sede) {
         this.id = ""; // Generar valor unico
         this.medico = medico;
-        this.paciente = paciente;
+        this.paciente = null;
         this.fechaHora = fechaHora;
         this.sede = sede;
-        this.practica = practica;
-        this.especialidad = especialidad;
+        this.practica = null;
+        this.especialidad = null;
         this.estado = EstadoTurno.DISPONIBLE;
         this.historialEstados = [];
-        this.costo = costo;
+        this.costo = null;
     }
 
-    agregarCambioEstadoTurno(cambioEstadoTurno) {
+    #agregarCambioEstadoTurno(cambioEstadoTurno) {
         if (!(cambioEstadoTurno instanceof CambioEstadoTurno)) {
             throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO);
         }
@@ -30,7 +30,7 @@ export class Turno {
         this.historialEstados.push(cambioEstadoTurno);
     }
 
-    validarEstado(nuevoEstado) {
+    #validarEstado(nuevoEstado) {
         if (nuevoEstado === this.estado) {
             throw new ConflictError(Errores.TURNO.MISMO_ESTADO);
         }
@@ -55,10 +55,10 @@ export class Turno {
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {
-        this.validarEstado(nuevoEstado);
+        this.#validarEstado(nuevoEstado);
         this.estado = nuevoEstado;
 
-        this.agregarCambioEstadoTurno(
+        this.#agregarCambioEstadoTurno(
             new CambioEstadoTurno(nuevoEstado, this, quien, motivo),
         );
 

@@ -9,8 +9,8 @@ export class TurnoController {
 
     buscarDisponibles = async (req, res, next) => {
         try {
-            const paginacion = this.extraerPaginacion(req.query)
-            const filtros = this.extraerFiltros(req.query)
+            const paginacion = this.#extraerPaginacion(req.query)
+            const filtros = this.#extraerFiltros(req.query)
             const resultado = await this.turnoService.buscarDisponibles({ ...paginacion, filtros })
             return res.status(200).json({
                 status: "success",
@@ -27,7 +27,7 @@ export class TurnoController {
         }
     }
 
-    extraerPaginacion(query = {}) {
+    #extraerPaginacion(query = {}) {
         const numeroPagina = query.numeroPagina !== undefined ? Number.parseInt(query.numeroPagina, 10) : 1
         const limitePorPagina = query.limitePorPagina !== undefined ? Number.parseInt(query.limitePorPagina, 10) : 10
 
@@ -46,7 +46,7 @@ export class TurnoController {
         return { numeroPagina, limitePorPagina }
     }
 
-    extraerFiltros(query = {}) {
+    #extraerFiltros(query = {}) {
         const filtros = {}
     
         if (!query.obraSocialId || !query.planId) {
@@ -84,19 +84,19 @@ export class TurnoController {
         }
     
         if (query.especialidad !== undefined) {
-            filtros.especialidad = this.validarString(query.especialidad, "especialidad")
+            filtros.especialidad = this.#validarString(query.especialidad, "especialidad")
         }
     
         if (query.practica !== undefined) {
-            filtros.practica = this.validarString(query.practica, "practica")
+            filtros.practica = this.#validarString(query.practica, "practica")
         }
     
         if (query.sede !== undefined) {
-            filtros.sede = this.validarString(query.sede, "sede")
+            filtros.sede = this.#validarString(query.sede, "sede")
         }
     
         if (query.medico !== undefined) {
-            filtros.medico = this.validarString(query.medico, "medico")
+            filtros.medico = this.#validarString(query.medico, "medico")
         }
     
         if (query.pacienteId !== undefined) {
@@ -157,7 +157,7 @@ export class TurnoController {
         return filtros
     }
 
-    validarString(valor, nombreCampo) {
+    #validarString(valor, nombreCampo) {
         if (typeof valor !== "string" || valor.trim() === "") {
             throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
         }
@@ -179,11 +179,12 @@ export class TurnoController {
 
     generarDisponibles = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias } = req.body
+            const { medicoId, cantidadDias, duracion } = req.body
 
             const resultado = this.turnoService.generarTurnosDisponiblesAsync(
                 medicoId,
-                cantidadDias
+                cantidadDias,
+                duracion
             )
 
             return res.status(202).json(resultado)
@@ -194,11 +195,12 @@ export class TurnoController {
 
     regenerarPorCambioDisponibilidad = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias } = req.body
+            const { medicoId, cantidadDias, duracion } = req.body
         
             const resultado = this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(
                 medicoId,
-                cantidadDias
+                cantidadDias,
+                duracion
             )
         
             return res.status(202).json(resultado)

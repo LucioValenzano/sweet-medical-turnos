@@ -24,10 +24,7 @@ class Agenda {
         return turno;
     }
 
-    generarTurnosPara(esp_o_prac, medico, cantidadDias) {
-        const { practica, especialidad, costo, duracion } =
-            this.#resolverServicio(esp_o_prac, medico);
-
+    generarTurnosPara(medico, cantidadDias, duracion) {
         const fechas = this.#generarFechasDesdeHoy(cantidadDias);
         const turnos = [];
 
@@ -35,9 +32,6 @@ class Agenda {
             const turnosDelDia = this.#generarTurnosParaFecha(
                 medico,
                 fecha,
-                practica,
-                especialidad,
-                costo,
                 duracion
             );
 
@@ -59,22 +53,6 @@ class Agenda {
         });
     }
 
-    #resolverServicio(esp_o_prac, medico) {
-        const esEspecialidad = medico.especialidades.includes(esp_o_prac);
-        const esPractica = medico.practicas.includes(esp_o_prac);
-
-        if (!esEspecialidad && !esPractica) {
-        throw new UnprocessableEntityError(Errores.AGENDA.MEDICO_NO_HABILITADO);
-        }
-
-        return {
-        practica: esPractica ? esp_o_prac : null,
-        especialidad: esEspecialidad ? esp_o_prac : null,
-        costo: esEspecialidad ? esp_o_prac.costoConsulta : esp_o_prac.costo,
-        duracion: esp_o_prac.duracionTurnoEnMins,
-        };
-    }
-
     #generarFechasDesdeHoy(cantidadDias) {
         const fechas = [];
         const hoy = new Date();
@@ -88,7 +66,7 @@ class Agenda {
         return fechas;
     }
 
-    #generarTurnosParaFecha(medico, fecha, practica, especialidad, costo, duracion) {
+    #generarTurnosParaFecha(medico, fecha, duracion) {
         const disponibilidades = this.#obtenerDisponibilidadesPorDiaSemana(
             medico,
             fecha
@@ -101,9 +79,6 @@ class Agenda {
                 medico,
                 fecha,
                 disponibilidad,
-                practica,
-                especialidad,
-                costo,
                 duracion
             );
 
@@ -135,9 +110,6 @@ class Agenda {
         medico,
         fecha,
         disponibilidad,
-        practica,
-        especialidad,
-        costo,
         duracion
     ) {
         const modulos = this.#generarModulosDeFecha(fecha, disponibilidad, duracion);
@@ -151,16 +123,14 @@ class Agenda {
         */
 
         for (const modulo of modulos) {
-            if (this.#medicoTieneTurnoOcupadoEnFecha(medico, modulo)) {
+            if (this.#medicoTieneTurnoEnFecha(medico, modulo)) {
                 continue; // Salta al siguiente elemento del ciclo, no genera turno para este modulo.
             }
 
             const turno = this.#crearTurno(
                 medico,
                 modulo,
-                practica,
-                especialidad,
-                costo
+                duracion
             );
 
             turnos.push(this.agregarHistorialTurnos(turno));
@@ -169,16 +139,16 @@ class Agenda {
         return turnos;
     }
 
-    #medicoTieneTurnoOcupadoEnFecha(medico, fechaHora) {
+    #medicoTieneTurnoEnFecha(medico, fechaHora) {
         return this.historialTurnos.some((turno) => {
             const esDelMedico = turno.medico.id === medico.id;
 
             const mismaFechaHora =
                 new Date(turno.fechaHora).getTime() === new Date(fechaHora).getTime();
 
-            const estaOcupado =
-                turno.estado === EstadoTurno.RESERVADO ||
-                turno.estado === EstadoTurno.CONFIRMADO;
+            // const estaOcupado =
+            //     turno.estado === EstadoTurno.RESERVADO ||
+            //     turno.estado === EstadoTurno.CONFIRMADO;
             
             /* 
                 Habria que validar el caso de turnos cancelados,
@@ -188,7 +158,7 @@ class Agenda {
             */
 
 
-            return esDelMedico && mismaFechaHora && estaOcupado;
+            return esDelMedico && mismaFechaHora; // && estaOcupado;
         }); // Si encuentra uno es true, sino encuentra es false
     }
 
@@ -199,15 +169,11 @@ class Agenda {
         return this.#generarModulosEntre(inicio, fin, duracion);
     }
 
-    #crearTurno(medico, fechaHora, practica, especialidad, costo) {
+    #crearTurno(medico, fechaHora, duracion) {
         const turno = new Turno(
             medico,
-            null,
             fechaHora,
             medico.sedes[0],
-            practica,
-            especialidad,
-            costo
         );
 
         // Todavia no genero ID único para el turno, porque no hay nada definido.
