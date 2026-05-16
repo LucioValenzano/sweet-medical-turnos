@@ -373,10 +373,22 @@ class MedicoService {
 
   // este metodo es solo para correr los test, cuando integremos vuela
   async #obtenerMedicoOFallar(medicoId) {
-    const medico = await this.medicoRepository.findById(medicoId);
-    if (!medico) throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
-    return medico;
+    const medicoPersistido = await this.medicoRepository.findById(medicoId);
+    if (!medicoPersistido) throw new NotFoundError(Errores.MEDICO.NO_ENCONTRADO);
+    return this.#reconstruirEntidadMedico(medicoPersistido);
   }
+
+  #reconstruirEntidadMedico(medicoPersistido) {
+    const medico = new Medico(
+        medicoPersistido.usuario,
+        medicoPersistido.matricula,
+        medicoPersistido.nombre,
+      );
+   
+    medico.id = String(medicoPersistido._id);
+    medico._id = medicoPersistido._;
+    return medico;
+}
 
   #serializar(medico) {
     return {
