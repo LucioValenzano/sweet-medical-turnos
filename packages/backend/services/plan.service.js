@@ -24,7 +24,7 @@ export class PlanService {
             return null;
         }
 
-        return plan;
+        return this.#reconstruirEntidadPlan(plan);
     }
 
     async obtenerEntidadPorId(id) {
@@ -79,6 +79,18 @@ export class PlanService {
             nombre: plan.nombre,
             obraSocialId: String(plan.obraSocial?._id ?? plan.obraSocial),
         };
+    }
+
+    #reconstruirEntidadPlan(planPersistido) {
+        const plan = new Plan(
+            planPersistido.nombre,
+            String(planPersistido.obraSocial?._id ?? planPersistido.obraSocial),
+        );
+
+        plan.id = String(planPersistido._id);
+        plan._id = planPersistido._id;
+
+        return plan;
     }
 }
 
