@@ -8,7 +8,7 @@ export class MedicoController {
 
   buscar = async (req, res, next) => {
     try {
-      const medicos = this.medicoService.buscarMedicos(req.query);
+      const medicos = await this.medicoService.buscarMedicos(req.query);
       res.json(medicos);
     } catch (error) {
       next(error);
@@ -28,7 +28,7 @@ export class MedicoController {
 
   crear = async (req, res, next) => {
     try {
-      const medico = this.medicoService.crearMedico(req.body);
+      const medico = await this.medicoService.crearMedico(req.body);
       res.status(201).json(medico);
     } catch (error) {
       next(error);
@@ -37,7 +37,7 @@ export class MedicoController {
 
   actualizar = async (req, res, next) => {
     try {
-      const medico = this.medicoService.actualizarMedico(req.params.medicoId, req.body);
+      const medico = await this.medicoService.actualizarMedico(req.params.medicoId, req.body);
       res.json(medico);
     } catch (error) {
         next(error);

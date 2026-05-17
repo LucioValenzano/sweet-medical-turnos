@@ -181,7 +181,7 @@ export class TurnoService {
             try {
                 await this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
             } catch (error) {
-                console.error("Error generando turnos:", error.message);
+                console.error("Error generando turnos:", error);
             }
         });
 
@@ -195,11 +195,30 @@ export class TurnoService {
 
     async generarTurnosDisponibles(medicoId, cantidadDias, duracion) {
         const medico = await medicoService.obtenerEntidadMedicoPorId(medicoId);
-        const turnos = this.agenda.generarTurnosPara(medico, cantidadDias, duracion);
+        // TODO: Validar dias y duracion
+        const dias = Number(cantidadDias) > 0 ? Number(cantidadDias) : 30;
+        const duracionMinutos = Number(duracion) > 0 ? Number(duracion) : 30;
 
-        await this.turnoRepository.guardarMuchos(turnos);
+        await this.#sincronizarAgendaConPersistencia(medicoId, medico);
 
-        return turnos.map((turno) => this.#serializar(turno));
+        const turnos = this.agenda.generarTurnosPara(medico, dias, duracionMinutos);
+
+        if (turnos.length === 0) {
+            return [];
+        }
+
+        try {
+            const guardados = await this.turnoRepository.guardarMuchos(turnos);
+
+            if (guardados.length === 0) {
+                this.#revertirTurnosEnAgenda(turnos);
+            }
+
+            return turnos.map((turno) => this.#serializar(turno));
+        } catch (error) {
+            this.#revertirTurnosEnAgenda(turnos);
+            throw error;
+        }
     }
 
     regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
@@ -207,7 +226,7 @@ export class TurnoService {
             try {
                 await this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
             } catch (error) {
-                console.error("Error regenerando turnos:", error.message);
+                console.error("Error regenerando turnos:", error);
             }
         });
 
@@ -238,6 +257,28 @@ export class TurnoService {
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
 
         return this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+    }
+
+    async #sincronizarAgendaConPersistencia(medicoId, medico) {
+        this.agenda.refrescarTurnosSegunDisponibilidad(medico);
+
+        const turnosPersistidos =
+            await this.turnoRepository.obtenerDisponiblesFuturosPorMedico(medicoId);
+
+        for (const documento of turnosPersistidos) {
+            const turno = new Turno(medico, documento.fechaHora, documento.sede);
+            turno.id = documento._id?.toString?.() ?? documento.id;
+            turno.estado = documento.estado;
+            this.agenda.registrarTurnoPersistido(turno);
+        }
+    }
+
+    #revertirTurnosEnAgenda(turnosGenerados) {
+        const idsGenerados = new Set(turnosGenerados.map((turno) => turno.id));
+
+        this.agenda.historialTurnos = this.agenda.historialTurnos.filter(
+            (turno) => !idsGenerados.has(turno.id),
+        );
     }
 
     #toResponse(turnoConCobertura) {

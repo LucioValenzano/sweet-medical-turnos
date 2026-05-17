@@ -63,7 +63,17 @@ export class TurnoRepository {
         try {
             return await this.model.insertMany(documentos, { ordered: false });
         } catch (error) {
+            if (error?.insertedDocs?.length > 0) {
+                return error.insertedDocs;
+            }
+
             if (error?.code === 11000 || error?.writeErrors) {
+                const insertados = error?.insertedDocs ?? [];
+
+                if (insertados.length > 0) {
+                    return insertados;
+                }
+
                 return [];
             }
 
@@ -97,6 +107,16 @@ export class TurnoRepository {
             estado: EstadoTurno.DISPONIBLE,
             fechaHora: { $gt: fechaDesde },
         });
+    }
+
+    async obtenerDisponiblesFuturosPorMedico(medicoId, fechaDesde = new Date()) {
+        return this.model
+            .find({
+                "medico.id": String(medicoId),
+                estado: EstadoTurno.DISPONIBLE,
+                fechaHora: { $gte: fechaDesde },
+            })
+            .lean();
     }
 
     #crearQueryDisponibles(filtros) {
@@ -169,6 +189,26 @@ export class TurnoRepository {
         return medico.usuario?.nombreUsuario ?? medico.usuario?.id ?? undefined;
     }
 
+    #normalizarSede(sede) {
+        if (sede == null) {
+            return undefined;
+        }
+
+        if (typeof sede === "string") {
+            return { nombre: sede };
+        }
+
+        if (typeof sede === "object") {
+            return {
+                id: sede.id,
+                nombre: sede.nombre ?? String(sede),
+                direccion: sede.direccion,
+            };
+        }
+
+        return undefined;
+    }
+
     #mapearTurnoADocumento(turno) {
         return {
             medico: {
@@ -179,7 +219,7 @@ export class TurnoRepository {
             },
             paciente: turno.paciente ?? null,
             fechaHora: turno.fechaHora,
-            sede: turno.sede,
+            sede: this.#normalizarSede(turno.sede),
             practica: turno.practica ?? null,
             especialidad: turno.especialidad ?? null,
             estado: turno.estado,

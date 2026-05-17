@@ -465,8 +465,4 @@ class MedicoService {
   }
 }
 
-<<<<<<< HEAD
-export default new MedicoService({ medicoRepository });
-=======
 export default new MedicoService();
->>>>>>> c8fa468 (Se implementa la persistancia de medicos)

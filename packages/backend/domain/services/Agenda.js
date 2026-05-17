@@ -24,6 +24,26 @@ class Agenda {
         return turno;
     }
 
+    registrarTurnoPersistido(turno) {
+        if (!(turno instanceof Turno)) {
+            throw new BadRequestError(Errores.TIPO.OBJETO_INVALIDO);
+        }
+
+        const yaExiste = this.historialTurnos.some((existente) => {
+            const esDelMedico = existente.medico.id === turno.medico.id;
+            const mismaFechaHora =
+                new Date(existente.fechaHora).getTime() === new Date(turno.fechaHora).getTime();
+
+            return esDelMedico && mismaFechaHora;
+        });
+
+        if (!yaExiste) {
+            this.historialTurnos.push(turno);
+        }
+
+        return turno;
+    }
+
     generarTurnosPara(medico, cantidadDias, duracion) {
         const fechas = this.#generarFechasDesdeHoy(cantidadDias);
         const turnos = [];

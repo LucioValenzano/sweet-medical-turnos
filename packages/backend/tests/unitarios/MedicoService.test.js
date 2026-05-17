@@ -51,7 +51,7 @@ describe("MedicoService - Unitarios", () => {
         actualizarPractica: jest.fn(),
         eliminarPractica: jest.fn(),
       };    
-      service = new MedicoService({ medicoRepository });
+      service = new MedicoService({ medicoRepositoryInstance: medicoRepository });
     });
 
 // crear medico

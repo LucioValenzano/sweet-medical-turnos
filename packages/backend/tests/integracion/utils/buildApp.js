@@ -36,7 +36,7 @@ export function buildTestApp(turnoRepository) {
 }
 
 export function buildMedicoTestApp(medicoRepository) {
-  const medicoService = new MedicoService({ medicoRepository });
+  const medicoService = new MedicoService({ medicoRepositoryInstance: medicoRepository });
   const medicoController = new MedicoController({ medicoService });
   const app = express();
 
