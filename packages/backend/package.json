@@ -8,8 +8,8 @@
     "seed:health": "node scripts/seed-health-data.js",
     "seed:notifications": "node scripts/seed-notifications.js",
     "seed:turnos": "node scripts/seed-turnos.js",
-    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
-    "test:watch": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
     "cron:turnos": "node jobs/generarTurnos.js"
   },
   "keywords": [],

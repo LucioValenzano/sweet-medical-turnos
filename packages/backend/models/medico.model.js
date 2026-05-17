@@ -83,6 +83,11 @@ const disponibilidadSchema = new Schema(
             required: true,
             trim: true,
         },
+        sede: {
+            type: String,
+            required: true,
+            trim: true,
+        },
     },
     { _id: false }
 );

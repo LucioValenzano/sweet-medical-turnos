@@ -6,6 +6,7 @@ const { Schema, model } = mongoose;
 const usuarioBasicoSchema = new Schema(
     {
         id: String,
+        usuario: String,
         nombre: String,
         matricula: String,
     },

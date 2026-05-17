@@ -9,7 +9,7 @@ import planRouter from "./plan.routes.js"
 const router = express.Router()
 
 router.use('/v1/turnos', turnosRouter);
-router.use("/v1/medicos", buildMedicoRouter);
+router.use("/v1/medicos", buildMedicoRouter());
 router.use("/v1/pacientes", pacienteRouter);
 router.use("/v1/notificaciones", notificacionRouter);
 router.use("/v1/obras-sociales", obraSocialRouter);

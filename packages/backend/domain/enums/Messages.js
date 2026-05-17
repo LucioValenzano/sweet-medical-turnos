@@ -12,6 +12,8 @@ export const Errores = ({
     NO_CANCELABLE: "No se puede cancelar un turno no reservado o no confirmado",
     MISMO_ESTADO: "El turno ya se encuentra en el estado solicitado",
     NO_MODIFICABLE: "No se puede modificar un turno que ya fue realizado",
+    ANTICIPACION_INSUFICIENTE: "Solo se puede cancelar un turno con al menos 1 hora de anticipacion.",
+    YA_PASADO: "No se puede reservar un turno cuya fecha y hora ya pasaron.",
   },
   MEDICO: {
     NO_ENCONTRADO: "El médico buscado no fue encontrado.",

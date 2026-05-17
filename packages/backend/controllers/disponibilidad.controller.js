@@ -2,9 +2,9 @@ import disponibilidadService from "../services/disponibilidad.service.js";
 import { Errores } from "../domain/enums/Messages.js";
 
 class DisponibilidadController {
-  obtener = (req, res, next) => {
+  obtener = async (req, res, next) => {
     try {
-      const disponibilidades = disponibilidadService.obtenerDisponibilidades(
+      const disponibilidades = await disponibilidadService.obtenerDisponibilidades(
         req.params.medicoId,
       );
 
@@ -15,9 +15,9 @@ class DisponibilidadController {
     }
   };
 
-  agregar = (req, res, next) => {
+  agregar = async (req, res, next) => {
     try {
-      const disponibilidades = disponibilidadService.agregarDisponibilidad(
+      const disponibilidades = await disponibilidadService.agregarDisponibilidad(
         req.params.medicoId,
         req.body,
       );
@@ -29,9 +29,9 @@ class DisponibilidadController {
     }
   };
 
-  reemplazar = (req, res, next) => {
+  reemplazar = async (req, res, next) => {
     try {
-      const disponibilidades = disponibilidadService.reemplazarDisponibilidades(
+      const disponibilidades = await disponibilidadService.reemplazarDisponibilidades(
         req.params.medicoId,
         req.body.disponibilidades,
       );

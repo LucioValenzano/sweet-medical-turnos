@@ -1,5 +1,6 @@
 export class TurnoDisponibleDTO {
     constructor(turnoConCobertura) {
+        this.id = String(turnoConCobertura._id ?? turnoConCobertura.id ?? "");  
         this.profesional = turnoConCobertura.medico?.nombre
         this.especialidad = turnoConCobertura.especialidad?.nombre ?? null
         this.practica = turnoConCobertura.practica?.nombre ?? null

@@ -104,7 +104,7 @@ describe("Medicos API - Integración", () => {
       });
 
       expect(response.status).toBe(201);
-      expect(response.body._id).toBe("medico-123");
+      expect(response.body.id).toBe("medico-123");
     });
 
     test("debe retornar 400 si faltan campos obligatorios", async () => {

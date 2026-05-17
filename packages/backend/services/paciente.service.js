@@ -175,7 +175,11 @@ class PacienteService {
   async #resolverPlan(planId, obraSocialId) {
     const plan = await this.planService.obtenerEntidadPorId(planId);
 
-    if (String(plan.obraSocial?._id ?? plan.obraSocial) !== obraSocialId) {
+    const planObraSocialId = String(
+      plan.obraSocialId ?? plan.obraSocial?._id ?? plan.obraSocial ?? "",
+    ).trim();
+
+    if (planObraSocialId !== String(obraSocialId).trim()) {
       throw new BadRequestError("El plan no pertenece a la obra social indicada");
     }
 

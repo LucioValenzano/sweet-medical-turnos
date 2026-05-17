@@ -10,6 +10,7 @@ const turnoService = new TurnoService({ turnoRepository })
 const turnoController = new TurnoController({ turnoService })
 
 router.get("/disponibles", turnoController.buscarDisponibles);
+router.get("/historial", turnoController.historialPaciente);
 router.patch("/:turnoId/reservar", turnoController.reservar);
 router.patch("/:turnoId/cancelar", turnoController.cancelar);
 router.post("/generar-disponibles", turnoController.generarDisponibles);

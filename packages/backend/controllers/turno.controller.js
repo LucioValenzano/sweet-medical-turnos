@@ -2,6 +2,7 @@ import { turnoService } from "../services/turno.service.js";
 import mongoose from "mongoose";
 import { BadRequestError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
+import EstadoTurno from "../domain/enums/EstadoTurno.js";
 
 export class TurnoController {
     constructor({ turnoService: service = turnoService } = {}) {
@@ -27,6 +28,31 @@ export class TurnoController {
             return next(error)
         }
     }
+
+    historialPaciente = async (req, res, next) => {
+        try {
+            const pacienteId = this.validarObjectId(req.query.pacienteId, "pacienteId");
+            const paginacion = this.#extraerPaginacion(req.query);
+            const filtros = this.#extraerFiltrosHistorial(req.query);
+            const resultado = await this.turnoService.obtenerHistorialPorPaciente(pacienteId, {
+                ...paginacion,
+                filtros,
+            });
+
+            return res.status(200).json({
+                status: "success",
+                data: resultado.turnos,
+                paginacion: {
+                    numeroPagina: resultado.numeroPagina,
+                    limitePorPagina: resultado.limitePorPagina,
+                    totalPaginas: resultado.totalPaginas,
+                    totalTurnos: resultado.totalTurnos,
+                },
+            });
+        } catch (error) {
+            return next(error);
+        }
+    };
 
     #extraerPaginacion(query = {}) {
         const numeroPagina = query.numeroPagina !== undefined ? Number.parseInt(query.numeroPagina, 10) : 1
@@ -89,7 +115,11 @@ export class TurnoController {
         }
     
         if (query.medico !== undefined) {
-            filtros.medico = this.#validarString(query.medico, "medico")
+            filtros.medicoId = this.validarObjectId(query.medico, "medico")
+        }
+
+        if (query.medicoId !== undefined) {
+            filtros.medicoId = this.validarObjectId(query.medicoId, "medicoId")
         }
     
         if (query.pacienteId !== undefined) {
@@ -99,22 +129,8 @@ export class TurnoController {
             }
             filtros.pacienteId = pacienteId
         }
-    
-        if (query.fechaHoraDesde !== undefined) {
-            const fecha = new Date(query.fechaHoraDesde)
-            if (Number.isNaN(fecha.getTime())) {
-                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
-            }
-            filtros.fechaHoraDesde = fecha
-        }
-    
-        if (query.fechaHoraHasta !== undefined) {
-            const fecha = new Date(query.fechaHoraHasta)
-            if (Number.isNaN(fecha.getTime())) {
-                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA)
-            }
-            filtros.fechaHoraHasta = fecha
-        }
+
+        this.#aplicarFiltrosFecha(filtros, query);
     
         if (query.ordenarPor !== undefined) {
             const camposValidos = ["fecha", "costo"]
@@ -141,13 +157,71 @@ export class TurnoController {
             }
         }
     
+        this.#validarRangoFechas(filtros);
+
+        return filtros
+    }
+
+    #extraerFiltrosHistorial(query = {}) {
+        const filtros = {};
+
+        if (query.estado !== undefined) {
+            const estadosValidos = Object.values(EstadoTurno);
+
+            if (!estadosValidos.includes(query.estado)) {
+                throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("estado"));
+            }
+
+            filtros.estado = query.estado;
+        }
+
+        this.#aplicarFiltrosFecha(filtros, query);
+
+        if (query.direccion !== undefined) {
+            const direccionesValidas = ["asc", "desc"];
+
+            if (!direccionesValidas.includes(query.direccion)) {
+                throw new BadRequestError(Errores.TIPO.DIRECCION_INVALIDA);
+            }
+
+            filtros.direccion = query.direccion;
+        }
+
+        filtros.direccion = filtros.direccion ?? "desc";
+
+        this.#validarRangoFechas(filtros);
+
+        return filtros;
+    }
+
+    #aplicarFiltrosFecha(filtros, query) {
+        if (query.fechaHoraDesde !== undefined) {
+            const fecha = new Date(query.fechaHoraDesde);
+
+            if (Number.isNaN(fecha.getTime())) {
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA);
+            }
+
+            filtros.fechaHoraDesde = fecha;
+        }
+
+        if (query.fechaHoraHasta !== undefined) {
+            const fecha = new Date(query.fechaHoraHasta);
+
+            if (Number.isNaN(fecha.getTime())) {
+                throw new BadRequestError(Errores.TIPO.FECHA_INVALIDA);
+            }
+
+            filtros.fechaHoraHasta = fecha;
+        }
+    }
+
+    #validarRangoFechas(filtros) {
         if (filtros.fechaHoraDesde && filtros.fechaHoraHasta) {
             if (filtros.fechaHoraDesde > filtros.fechaHoraHasta) {
-                throw new BadRequestError(Errores.TIPO.RANGO_FECHA_INVALIDO)
+                throw new BadRequestError(Errores.TIPO.RANGO_FECHA_INVALIDO);
             }
         }
-    
-        return filtros
     }
 
     #validarString(valor, nombreCampo) {
@@ -181,9 +255,9 @@ export class TurnoController {
     cancelar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
-            const { usuarioId, motivo } = req.body
+            const { pacienteId, motivo } = req.body
 
-            const resultado = await this.turnoService.cancelarTurno(turnoId, usuarioId, motivo)
+            const resultado = await this.turnoService.cancelarTurno(turnoId, pacienteId, motivo)
 
             return res.status(200).json(resultado)
         } catch (error) {

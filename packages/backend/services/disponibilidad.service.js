@@ -12,13 +12,13 @@ export class DisponibilidadService {
     this.turnoService = turnoService;
   }
 
-  obtenerDisponibilidades(medicoId) {
-    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+  async obtenerDisponibilidades(medicoId) {
+    const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
     return medico.disponibilidades;
   }
 
-  agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
-    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+  async agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
+    const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     this.#validarDatosDisponibilidad(nuevaDisponibilidad);
     this.validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad);
@@ -33,13 +33,18 @@ export class DisponibilidadService {
 
     medico.definirDisponibilidad(disponibilidad);
 
+    await this.medicoService.guardarDisponibilidades(
+      medicoId,
+      medico.disponibilidades,
+    );
+
     this.turnoService.generarTurnosDisponiblesAsync(medicoId);
 
     return medico.disponibilidades;
   }
 
-  reemplazarDisponibilidades(medicoId, disponibilidades = []) {
-    const medico = this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+  async reemplazarDisponibilidades(medicoId, disponibilidades = []) {
+    const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     for(const data of disponibilidades) { //valido cada una de las disponibilidades que me trajeron en el payload
       this.#validarDatosDisponibilidad(data);
@@ -58,6 +63,11 @@ export class DisponibilidadService {
       this.validarSolapamientoDisponibilidades(medico, disponibilidad);
       medico.definirDisponibilidad(disponibilidad);
     }
+
+    await this.medicoService.guardarDisponibilidades(
+      medicoId,
+      medico.disponibilidades,
+    );
 
     this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(medicoId);
 
@@ -80,7 +90,7 @@ export class DisponibilidadService {
   }
 
   validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad) {
-    for (const disponibilidad of medico.disponibilidades) {
+    for (const disponibilidad of medico.disponibilidades ?? []) {
       if (disponibilidad.diaSemana === nuevaDisponibilidad.diaSemana) {
         if ((nuevaDisponibilidad.horaDesde < disponibilidad.horaHasta && nuevaDisponibilidad.horaHasta > disponibilidad.horaDesde))
           {

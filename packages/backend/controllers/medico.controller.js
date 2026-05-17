@@ -17,7 +17,9 @@ export class MedicoController {
 
   obtenerPorId = async (req, res, next) => {
     try {
-      const medico = this.medicoService.obtenerMedicoPorId(req.params.medicoId);
+      const medico = await this.medicoService.obtenerMedicoPorId(
+        req.params.medicoId,
+      );
       res.json(medico);
     } catch (error) {
         next(error);

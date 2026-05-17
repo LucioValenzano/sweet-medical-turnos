@@ -3,14 +3,18 @@ import Agenda from "../domain/services/Agenda.js";
 import EstadoTurno from "../domain/enums/EstadoTurno.js";
 import { Turno } from "../domain/entities/Turno.js";
 import { TurnoDisponibleDTO } from "../dto/TurnoDisponibleDTO.js";
+import { TurnoHistorialDTO } from "../dto/TurnoHistorialDTO.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import { TurnoRepository } from "../repository/turno.repository.js";
 import medicoService from "./medico.service.js";
+import pacienteService from "./paciente.service.js";
 import { notificacionService } from "./notificacion.service.js";
 import { PlanService } from "./plan.service.js";
 
 export class TurnoService {
+    static MINIMO_MS_CANCELACION = 60 * 60 * 1000;
+
     constructor({
         turnoRepository = new TurnoRepository(),
         notificationService = notificacionService,
@@ -58,27 +62,61 @@ export class TurnoService {
         };
     }
 
-    async reservarTurno(turnoId, paciente, servicio) {
+    async obtenerHistorialPorPaciente(pacienteId, { numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+        numeroPagina = Number(numeroPagina);
+        limitePorPagina = Number(limitePorPagina);
+
+        this.#validarPaginacion(numeroPagina, limitePorPagina);
+        await this.#resolverPacienteParaTurno(pacienteId);
+
+        const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorPaciente(
+            pacienteId,
+            { numeroPagina, limitePorPagina, filtros },
+        );
+
+        const turnosHistorial = turnos.map((turno) => new TurnoHistorialDTO(turno));
+        const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
+
+        return {
+            turnos: turnosHistorial,
+            numeroPagina,
+            limitePorPagina,
+            totalPaginas,
+            totalTurnos,
+        };
+    }
+
+    async reservarTurno(turnoId, pacienteId, servicio = null) {
         const turno = await this.#obtenerEntidadTurnoPorId(turnoId);
+
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId); // Buscar metodo en commits viejos
+        const turno = this.#reconstruirTurno(turnoPersistido); // Buscar metodo en commits viejos
+        const paciente = await this.#resolverPacienteParaTurno(pacienteId);
+        turno.paciente = paciente;
+
+        // TODO: validar en otro metodo
+        if (new Date(turnoPersistido.fechaHora).getTime() <= Date.now()) {
+            throw new BadRequestError(Errores.TURNO.YA_PASADO);
+        }
 
         const { practica, especialidad, costo } = this.#resolverServicio(turno.medico, servicio);
 
-        turno.practica = practica;
-        turno.especialidad = especialidad;
-        turno.costo = costo;
-        
-        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo = "Reserva de turno por parte del paciente");
-
+        const motivo = "Reserva de turno por parte del paciente";
+        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo);
         if (notification) {
             await this.notificationService.save(this.#mapearNotificacion(notification));
         }
 
-        const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
+        const actualizado = await this.turnoRepository.actualizar(turnoId, {
+            paciente: turno.paciente,
+            practica: turno.practica,
+            especialidad: turno.especialidad,
+            costo: turno.costo,
             estado: turno.estado,
             historialEstados: turno.historialEstados.map((cambio) => this.#serializarCambioEstado(cambio)),
         });
 
-        return this.#serializar(turnoActualizado);
+        return this.#serializar(actualizado);
     }
 
     #resolverServicio(medico, servicio) {
@@ -96,10 +134,35 @@ export class TurnoService {
         };
     }
 
-    async cancelarTurno(turnoId, quien, motivo) {
-        const turno = await this.#obtenerEntidadTurnoPorId(turnoId);
-        
-        const notification = turno.actualizarEstado(EstadoTurno.CANCELADO, quien, motivo);
+    async cancelarTurno(turnoId, pacienteId, motivo) {
+        if (typeof motivo !== "string" || motivo.trim() === "") {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("motivo"));
+        }
+
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId); // Buscar metodo en commits viejos
+        const turno = this.#reconstruirTurno(turnoPersistido); // Buscar metodo en commits viejos
+        const paciente = await this.#resolverPacienteParaTurno(pacienteId);
+
+        // TODO: validar en otro metodo
+        const msFaltantes = new Date(turnoPersistido.fechaHora).getTime() - Date.now();
+
+        if (msFaltantes < TurnoService.MINIMO_MS_CANCELACION) {
+            throw new BadRequestError(Errores.TURNO.ANTICIPACION_INSUFICIENTE);
+        }
+
+        if (
+            turno.estado === EstadoTurno.RESERVADO &&
+            turno.paciente?.id &&
+            String(turno.paciente.id) !== String(paciente.id)
+        ) {
+            throw new BadRequestError("Solo el paciente que reservó el turno puede cancelarlo");
+        }
+
+        const notification = turno.actualizarEstado(
+            EstadoTurno.CANCELADO,
+            paciente,
+            motivo.trim(),
+        );
 
         if (notification) {
             await this.notificationService.save(this.#mapearNotificacion(notification));
@@ -156,12 +219,6 @@ export class TurnoService {
         };
     }
 
-    #validarTurnoId(turnoId) {
-        if (typeof turnoId !== "string" || turnoId.trim() === "") {
-            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
-        }
-    }
-
     async #obtenerEntidadTurnoPorId(turnoId) {
         this.#validarTurnoId(turnoId);
 
@@ -175,7 +232,7 @@ export class TurnoService {
     }
 
     async regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
-        const medico = medicoService.obtenerEntidadMedicoPorId(medicoId);
+        const medico = await medicoService.obtenerEntidadMedicoPorId(medicoId);
 
         await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
         this.agenda.refrescarTurnosSegunDisponibilidad(medico);
@@ -226,6 +283,7 @@ export class TurnoService {
 
     #mapearUsuarioNotificacion(usuario) {
         const candidatos = [
+            typeof usuario?.usuario === "string" ? usuario.usuario : usuario?.usuario?.id,
             usuario?.usuario?.id,
             usuario?.id,
             usuario?.email,
@@ -283,6 +341,31 @@ export class TurnoService {
         if (!Number.isInteger(limitePorPagina) || limitePorPagina < 1) {
             throw new BadRequestError(Errores.TIPO.LIMITE_INVALIDO);
         }
+    }
+
+    #validarTurnoId(turnoId) {
+        if (typeof turnoId !== "string" || turnoId.trim() === "" || !mongoose.isValidObjectId(turnoId)) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
+        }
+    }
+
+    async #resolverPacienteParaTurno(pacienteId) {
+        if (
+            typeof pacienteId !== "string" ||
+            pacienteId.trim() === "" ||
+            !mongoose.isValidObjectId(pacienteId)
+        ) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
+        }
+
+        const paciente = await pacienteService.obtenerPacientePorId(pacienteId.trim());
+
+        return {
+            id: paciente.id,
+            usuario: paciente.usuario,
+            nombre: paciente.nombre,
+            dni: paciente.dni,
+        };
     }
 
     #validarFiltros(filtros) {

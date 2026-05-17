@@ -23,6 +23,36 @@ export class TurnoRepository {
         return { turnos, totalTurnos };
     }
 
+    async obtenerPorPaciente(pacienteId, { numeroPagina, limitePorPagina, filtros = {} }) {
+        const query = { "paciente.id": String(pacienteId) };
+
+        if (filtros.estado) {
+            query.estado = filtros.estado;
+        }
+
+        if (filtros.fechaHoraDesde || filtros.fechaHoraHasta) {
+            query.fechaHora = {};
+
+            if (filtros.fechaHoraDesde) {
+                query.fechaHora.$gte = filtros.fechaHoraDesde;
+            }
+
+            if (filtros.fechaHoraHasta) {
+                query.fechaHora.$lte = filtros.fechaHoraHasta;
+            }
+        }
+
+        const sort = { fechaHora: filtros.direccion === "asc" ? 1 : -1 };
+        const skip = (numeroPagina - 1) * limitePorPagina;
+
+        const [turnos, totalTurnos] = await Promise.all([
+            this.model.find(query).sort(sort).skip(skip).limit(limitePorPagina).lean(),
+            this.model.countDocuments(query),
+        ]);
+
+        return { turnos, totalTurnos };
+    }
+
     async guardarMuchos(turnos = []) {
         if (turnos.length === 0) {
             return [];
@@ -127,10 +157,23 @@ export class TurnoRepository {
         return { fechaHora: direccion };
     }
 
+    #resolverUsuarioMedico(medico) {
+        if (!medico) {
+            return undefined;
+        }
+
+        if (typeof medico.usuario === "string") {
+            return medico.usuario;
+        }
+
+        return medico.usuario?.nombreUsuario ?? medico.usuario?.id ?? undefined;
+    }
+
     #mapearTurnoADocumento(turno) {
         return {
             medico: {
                 id: turno.medico?.id,
+                usuario: this.#resolverUsuarioMedico(turno.medico),
                 nombre: turno.medico?.nombre,
                 matricula: turno.medico?.matricula,
             },

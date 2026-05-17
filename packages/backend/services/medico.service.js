@@ -35,13 +35,23 @@ class MedicoService {
   }
 
   async obtenerEntidadMedicoPorId(id) {
-    const medico = await this.medicoRepository.findById(id);
+    const medicoPersistido = await this.medicoRepository.findById(id);
 
-    if (!medico) {
+    if (!medicoPersistido) {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
 
-    return medico;
+    return this.#reconstruirEntidadMedico(medicoPersistido);
+  }
+
+  async guardarDisponibilidades(medicoId, disponibilidades) {
+    const disponibilidadesPersistidas = (disponibilidades ?? []).map((d) =>
+      this.#serializarDisponibilidad(d),
+    );
+
+    return await this.medicoRepository.update(medicoId, {
+      disponibilidades: disponibilidadesPersistidas,
+    });
   }
 
   async buscarMedicos(filtros = {}) {
@@ -386,9 +396,15 @@ class MedicoService {
       );
    
     medico.id = String(medicoPersistido._id);
-    medico._id = medicoPersistido._;
+    medico.disponibilidades = (medicoPersistido.disponibilidades ?? []).map(
+      (disponibilidad) => ({
+        ...disponibilidad,
+        diaSemana: this.#diaSemanaDesdePersistencia(disponibilidad.diaSemana),
+      }),
+    );
+
     return medico;
-}
+  }
 
   #serializar(medico) {
     return {
@@ -401,6 +417,51 @@ class MedicoService {
       sedes: medico.sedes,
       disponibilidades: medico.disponibilidades,
     };
+  }
+
+  #serializarDisponibilidad(disponibilidad) {
+    return {
+      diaSemana: this.#diaSemanaAPersistencia(disponibilidad.diaSemana),
+      horaDesde: disponibilidad.horaDesde,
+      horaHasta: disponibilidad.horaHasta,
+      sede: disponibilidad.sede,
+    };
+  }
+
+  #diaSemanaAPersistencia(diaSemana) {
+    if (typeof diaSemana === "number") {
+      return diaSemana;
+    }
+
+    const mapa = {
+      DOMINGO: 0,
+      LUNES: 1,
+      MARTES: 2,
+      MIERCOLES: 3,
+      JUEVES: 4,
+      VIERNES: 5,
+      SABADO: 6,
+    };
+
+    return mapa[diaSemana];
+  }
+
+  #diaSemanaDesdePersistencia(diaSemana) {
+    if (typeof diaSemana === "string") {
+      return diaSemana;
+    }
+
+    const mapa = [
+      "DOMINGO",
+      "LUNES",
+      "MARTES",
+      "MIERCOLES",
+      "JUEVES",
+      "VIERNES",
+      "SABADO",
+    ];
+
+    return mapa[diaSemana];
   }
 }
 
