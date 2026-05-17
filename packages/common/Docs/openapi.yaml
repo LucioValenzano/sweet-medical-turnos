@@ -2,24 +2,25 @@ openapi: 3.1.0
 
 info:
   title: Sweet Medical - Plataforma de Seguro de la Salud
-  description: API REST para administrar pacientes, médicos, disponibilidades horarias y generación/listado de turnos.
+  description: API REST para administrar pacientes, médicos, disponibilidades horarias, obras sociales, planes, notificaciones y turnos.
   version: 1.0.0
 
 tags:
-  - name: Médicos
-    description: Operaciones relacionadas con médicos
-  - name: Disponibilidades
-    description: Gestión de disponibilidad horaria de médicos
-  - name: Turnos
-    description: Generación y consulta de turnos médicos
   - name: Healthcheck
-    description: Verificación de estado de la API
+  - name: Médicos
+  - name: Disponibilidades
+  - name: Especialidades
+  - name: Prácticas
+  - name: Pacientes
+  - name: Obras Sociales
+  - name: Planes
+  - name: Turnos
+  - name: Notificaciones
 
 paths:
   /v1/healthcheck:
     get:
-      tags:
-        - Healthcheck
+      tags: [Healthcheck]
       summary: Verificar estado de la API
       operationId: healthcheck
       responses:
@@ -31,11 +32,49 @@ paths:
                 $ref: "#/components/schemas/HealthcheckResponse"
 
   /v1/medicos:
+    get:
+      tags: [Médicos]
+      summary: Buscar médicos
+      operationId: buscarMedicos
+      parameters:
+        - name: nombre
+          in: query
+          schema:
+            type: string
+          example: Perez
+        - name: matricula
+          in: query
+          schema:
+            type: string
+          example: MN12345
+        - name: usuario
+          in: query
+          schema:
+            type: string
+          example: jperez
+        - name: especialidades.nombre
+          in: query
+          schema:
+            type: string
+          example: Cardiologia
+        - name: sedes.nombre
+          in: query
+          schema:
+            type: string
+          example: Sede Centro
+      responses:
+        "200":
+          description: Lista de médicos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medico"
+
     post:
-      tags:
-        - Médicos
+      tags: [Médicos]
       summary: Crear médico
-      description: Crea un nuevo médico con especialidades, prácticas, sedes y disponibilidades.
       operationId: crearMedico
       requestBody:
         required: true
@@ -51,63 +90,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/Medico"
         "400":
-          description: Faltan campos obligatorios o el body es inválido
+          description: Datos inválidos
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
 
-    get:
-      tags:
-        - Médicos
-      summary: Buscar médicos
-      description: Devuelve todos los médicos o permite filtrarlos mediante query params.
-      operationId: buscarMedicos
-      parameters:
-        - name: nombre
-          in: query
-          required: false
-          schema:
-            type: string
-          example: López
-        - name: matricula
-          in: query
-          required: false
-          schema:
-            type: string
-          example: MN12345
-        - name: usuario
-          in: query
-          required: false
-          schema:
-            type: string
-          example: usuario-dr-lopez
-        - name: especialidades.nombre
-          in: query
-          required: false
-          schema:
-            type: string
-          example: Cardiología
-        - name: sedes.nombre
-          in: query
-          required: false
-          schema:
-            type: string
-          example: Clínica Centro
-      responses:
-        "200":
-          description: Lista de médicos encontrados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Medico"
-
   /v1/medicos/{medicoId}:
     get:
-      tags:
-        - Médicos
+      tags: [Médicos]
       summary: Obtener médico por ID
       operationId: obtenerMedicoPorId
       parameters:
@@ -127,10 +118,8 @@ paths:
                 $ref: "#/components/schemas/Error"
 
     put:
-      tags:
-        - Médicos
+      tags: [Médicos]
       summary: Actualizar médico
-      description: Actualiza parcial o totalmente los datos de un médico.
       operationId: actualizarMedico
       parameters:
         - $ref: "#/components/parameters/MedicoId"
@@ -142,7 +131,7 @@ paths:
               $ref: "#/components/schemas/MedicoUpdateRequest"
       responses:
         "200":
-          description: Médico actualizado correctamente
+          description: Médico actualizado
           content:
             application/json:
               schema:
@@ -156,31 +145,23 @@ paths:
 
   /v1/medicos/{medicoId}/disponibilidades:
     get:
-      tags:
-        - Disponibilidades
+      tags: [Disponibilidades]
       summary: Obtener disponibilidades de un médico
       operationId: obtenerDisponibilidades
       parameters:
         - $ref: "#/components/parameters/MedicoId"
       responses:
         "200":
-          description: Lista de disponibilidades
+          description: Disponibilidades del médico
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/Disponibilidad"
-        "404":
-          description: Médico no encontrado
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
 
     post:
-      tags:
-        - Disponibilidades
+      tags: [Disponibilidades]
       summary: Agregar disponibilidad
       operationId: agregarDisponibilidad
       parameters:
@@ -193,31 +174,17 @@ paths:
               $ref: "#/components/schemas/DisponibilidadRequest"
       responses:
         "200":
-          description: Disponibilidad agregada correctamente
+          description: Disponibilidad agregada
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/Disponibilidad"
-        "400":
-          description: Datos inválidos
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: Horario inválido o disponibilidad solapada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
 
     put:
-      tags:
-        - Disponibilidades
+      tags: [Disponibilidades]
       summary: Reemplazar disponibilidades
-      description: Borra las disponibilidades anteriores del médico y carga una nueva lista.
       operationId: reemplazarDisponibilidades
       parameters:
         - $ref: "#/components/parameters/MedicoId"
@@ -226,71 +193,463 @@ paths:
         content:
           application/json:
             schema:
-              type: array
-              items:
-                $ref: "#/components/schemas/DisponibilidadRequest"
+              type: object
+              properties:
+                disponibilidades:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/DisponibilidadRequest"
       responses:
         "200":
-          description: Disponibilidades reemplazadas correctamente
+          description: Disponibilidades reemplazadas
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/Disponibilidad"
-        "400":
-          description: Datos inválidos
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "422":
-          description: Horario inválido o disponibilidad solapada
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
 
-  /v1/turnos:
+  /v1/medicos/{medicoId}/especialidades:
     get:
-      tags:
-        - Turnos
-      summary: Listar turnos generados
-      operationId: listarTurnos
+      tags: [Especialidades]
+      summary: Listar especialidades de un médico
       parameters:
-        - name: medicoId
-          in: query
-          required: false
-          schema:
-            type: string
-            format: uuid
-          example: 719f1272-eae7-4389-a6a1-6962bbcb36a2
-        - name: practica
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: especialidad
-          in: query
-          required: false
-          schema:
-            type: string
+        - $ref: "#/components/parameters/MedicoId"
       responses:
         "200":
-          description: Lista de turnos
+          description: Especialidades
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Turno"
+                  $ref: "#/components/schemas/Especialidad"
+
+    post:
+      tags: [Especialidades]
+      summary: Agregar especialidad
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EspecialidadRequest"
+      responses:
+        "201":
+          description: Especialidad agregada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+  /v1/medicos/{medicoId}/especialidades/{especialidadId}:
+    put:
+      tags: [Especialidades]
+      summary: Actualizar especialidad
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+        - $ref: "#/components/parameters/EspecialidadId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EspecialidadUpdateRequest"
+      responses:
+        "200":
+          description: Especialidad actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+    delete:
+      tags: [Especialidades]
+      summary: Eliminar especialidad
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+        - $ref: "#/components/parameters/EspecialidadId"
+      responses:
+        "200":
+          description: Especialidad eliminada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+  /v1/medicos/{medicoId}/practicas:
+    get:
+      tags: [Prácticas]
+      summary: Listar prácticas de un médico
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+      responses:
+        "200":
+          description: Prácticas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Practica"
+
+    post:
+      tags: [Prácticas]
+      summary: Agregar práctica
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticaRequest"
+      responses:
+        "201":
+          description: Práctica agregada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+  /v1/medicos/{medicoId}/practicas/{practicaId}:
+    put:
+      tags: [Prácticas]
+      summary: Actualizar práctica
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+        - $ref: "#/components/parameters/PracticaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PracticaUpdateRequest"
+      responses:
+        "200":
+          description: Práctica actualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+    delete:
+      tags: [Prácticas]
+      summary: Eliminar práctica
+      parameters:
+        - $ref: "#/components/parameters/MedicoId"
+        - $ref: "#/components/parameters/PracticaId"
+      responses:
+        "200":
+          description: Práctica eliminada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medico"
+
+  /v1/pacientes:
+    get:
+      tags: [Pacientes]
+      summary: Buscar pacientes
+      operationId: buscarPacientes
+      parameters:
+        - name: nombre
+          in: query
+          schema:
+            type: string
+        - name: dni
+          in: query
+          schema:
+            type: string
+        - name: usuario
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de pacientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Paciente"
+
+    post:
+      tags: [Pacientes]
+      summary: Crear paciente
+      operationId: crearPaciente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PacienteCreateRequest"
+      responses:
+        "201":
+          description: Paciente creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paciente"
+
+  /v1/pacientes/{pacienteId}:
+    get:
+      tags: [Pacientes]
+      summary: Obtener paciente por ID
+      parameters:
+        - $ref: "#/components/parameters/PacienteId"
+      responses:
+        "200":
+          description: Paciente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paciente"
+
+    put:
+      tags: [Pacientes]
+      summary: Actualizar paciente
+      parameters:
+        - $ref: "#/components/parameters/PacienteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PacienteUpdateRequest"
+      responses:
+        "200":
+          description: Paciente actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Paciente"
+
+  /v1/obras-sociales:
+    get:
+      tags: [Obras Sociales]
+      summary: Listar obras sociales
+      responses:
+        "200":
+          description: Obras sociales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ObraSocial"
+
+    post:
+      tags: [Obras Sociales]
+      summary: Crear obra social
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObraSocialCreateRequest"
+      responses:
+        "201":
+          description: Obra social creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObraSocialResponse"
+
+  /v1/obras-sociales/{obraSocialId}:
+    get:
+      tags: [Obras Sociales]
+      summary: Obtener obra social por ID
+      parameters:
+        - $ref: "#/components/parameters/ObraSocialId"
+      responses:
+        "200":
+          description: Obra social encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObraSocial"
+
+  /v1/planes:
+    get:
+      tags: [Planes]
+      summary: Listar planes
+      responses:
+        "200":
+          description: Planes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+    post:
+      tags: [Planes]
+      summary: Crear plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanCreateRequest"
+      responses:
+        "201":
+          description: Plan creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanResponse"
+
+  /v1/planes/{planId}:
+    get:
+      tags: [Planes]
+      summary: Obtener plan por ID
+      parameters:
+        - $ref: "#/components/parameters/PlanId"
+      responses:
+        "200":
+          description: Plan encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /v1/turnos/disponibles:
+    get:
+      tags: [Turnos]
+      summary: Buscar turnos disponibles
+      operationId: buscarTurnosDisponibles
+      parameters:
+        - name: obraSocialId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: 6817a0010000000000000001
+        - name: planId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: 6817a0010000000000000011
+        - name: numeroPagina
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limitePorPagina
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: especialidad
+          in: query
+          schema:
+            type: string
+          example: Cardiologia
+        - name: practica
+          in: query
+          schema:
+            type: string
+          example: Ecografia
+        - name: sede
+          in: query
+          schema:
+            type: string
+          example: Clinica Centro
+        - name: costoMin
+          in: query
+          schema:
+            type: number
+        - name: costoMax
+          in: query
+          schema:
+            type: number
+        - name: fechaHoraDesde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: fechaHoraHasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: ordenarPor
+          in: query
+          schema:
+            type: string
+            enum: [fecha, costo]
+        - name: direccion
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        "200":
+          description: Turnos disponibles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TurnosResponse"
+
+  /v1/turnos/historial:
+    get:
+      tags: [Turnos]
+      summary: Historial de turnos del paciente
+      operationId: historialPaciente
+      parameters:
+        - name: pacienteId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: numeroPagina
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limitePorPagina
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: estado
+          in: query
+          schema:
+            type: string
+            enum: [DISPONIBLE, RESERVADO, CONFIRMADO, CANCELADO, REALIZADO]
+        - name: fechaHoraDesde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: fechaHoraHasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: direccion
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        "200":
+          description: Historial del paciente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TurnosResponse"
 
   /v1/turnos/generar-disponibles:
     post:
-      tags:
-        - Turnos
+      tags: [Turnos]
       summary: Generar turnos disponibles
-      description: Inicia la generación de turnos disponibles para un médico.
       operationId: generarTurnosDisponibles
       requestBody:
         required: true
@@ -299,31 +658,17 @@ paths:
             schema:
               $ref: "#/components/schemas/GenerarTurnosRequest"
       responses:
-        "200":
-          description: Generación iniciada correctamente
+        "202":
+          description: Generación iniciada
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/GenerarTurnosResponse"
-        "400":
-          description: Médico no habilitado o datos inválidos
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Médico no encontrado
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
 
   /v1/turnos/generar-nuevos-disponibles:
     post:
-      tags:
-        - Turnos
-      summary: Regenerar turnos disponibles
-      description: Elimina turnos futuros disponibles del médico y genera nuevos según la disponibilidad actual.
+      tags: [Turnos]
+      summary: Regenerar turnos por cambio de disponibilidad
       operationId: regenerarTurnosDisponibles
       requestBody:
         required: true
@@ -332,24 +677,101 @@ paths:
             schema:
               $ref: "#/components/schemas/GenerarTurnosRequest"
       responses:
-        "200":
-          description: Regeneración iniciada correctamente
+        "202":
+          description: Regeneración iniciada
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegenerarTurnosResponse"
-        "400":
-          description: Médico no habilitado o datos inválidos
+
+  /v1/turnos/{turnoId}/reservar:
+    patch:
+      tags: [Turnos]
+      summary: Reservar turno
+      operationId: reservarTurno
+      parameters:
+        - $ref: "#/components/parameters/TurnoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservarTurnoRequest"
+      responses:
+        "200":
+          description: Turno reservado
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: Médico no encontrado
+                $ref: "#/components/schemas/Turno"
+
+  /v1/turnos/{turnoId}/cancelar:
+    patch:
+      tags: [Turnos]
+      summary: Cancelar turno
+      operationId: cancelarTurno
+      parameters:
+        - $ref: "#/components/parameters/TurnoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelarTurnoRequest"
+      responses:
+        "200":
+          description: Turno cancelado
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Turno"
+
+  /v1/notificaciones/{userId}/notificacionesSinLeer:
+    get:
+      tags: [Notificaciones]
+      summary: Obtener notificaciones sin leer
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Notificaciones sin leer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notificacion"
+
+  /v1/notificaciones/{userId}/notificacionesLeidas:
+    get:
+      tags: [Notificaciones]
+      summary: Obtener notificaciones leídas
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Notificaciones leídas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notificacion"
+
+  /v1/notificaciones/{userId}/{notificationId}/leida:
+    patch:
+      tags: [Notificaciones]
+      summary: Marcar notificación como leída
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/NotificationId"
+      responses:
+        "200":
+          description: Notificación marcada como leída
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notificacion"
 
 components:
   parameters:
@@ -357,11 +779,71 @@ components:
       name: medicoId
       in: path
       required: true
-      description: ID único del médico.
       schema:
         type: string
-        format: uuid
-      example: fcab1d98-75b8-482b-a83d-a8a7d9aa726f
+      example: 68276f1cc7c1d29ac20e9c41
+
+    PacienteId:
+      name: pacienteId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: 68276f1cc7c1d29ac20e9c42
+
+    TurnoId:
+      name: turnoId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: 6a08e0b1c4ffa12d1156294c
+
+    ObraSocialId:
+      name: obraSocialId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: 6817a0010000000000000001
+
+    PlanId:
+      name: planId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: 6817a0010000000000000011
+
+    EspecialidadId:
+      name: especialidadId
+      in: path
+      required: true
+      schema:
+        type: string
+
+    PracticaId:
+      name: practicaId
+      in: path
+      required: true
+      schema:
+        type: string
+
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: demo-user-1
+
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: "1"
 
   schemas:
     HealthcheckResponse:
@@ -373,20 +855,17 @@ components:
 
     MedicoCreateRequest:
       type: object
-      required:
-        - usuario
-        - matricula
-        - nombre
+      required: [usuario, matricula, nombre]
       properties:
         usuario:
           type: string
-          example: usuario-dr-lopez
+          example: jperez
         matricula:
           type: string
           example: MN12345
         nombre:
           type: string
-          example: Dr. López
+          example: Juan Perez
         especialidades:
           type: array
           items:
@@ -399,23 +878,16 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SedeRequest"
-        disponibilidades:
-          type: array
-          items:
-            $ref: "#/components/schemas/DisponibilidadRequest"
 
     MedicoUpdateRequest:
       type: object
       properties:
         usuario:
           type: string
-          example: usuario-dr-lopez
         matricula:
           type: string
-          example: MN12345
         nombre:
           type: string
-          example: Dr. López
         especialidades:
           type: array
           items:
@@ -434,17 +906,14 @@ components:
       properties:
         id:
           type: string
-          format: uuid
-          example: 55ee56d5-daa7-4d19-9fd3-7322b90eb66b
+        _id:
+          type: string
         usuario:
           type: string
-          example: usuario-dr-lopez
         matricula:
           type: string
-          example: MN12345
         nombre:
           type: string
-          example: Dr. López
         especialidades:
           type: array
           items:
@@ -464,86 +933,92 @@ components:
 
     EspecialidadRequest:
       type: object
-      required:
-        - nombre
-        - duracionTurnoEnMins
-        - costoConsulta
+      required: [nombre, duracionTurnoEnMins, costoConsulta]
       properties:
         nombre:
           type: string
-          example: Cardiología
+          example: Cardiologia
         duracionTurnoEnMins:
           type: integer
           example: 30
         costoConsulta:
           type: number
-          example: 5000
+          example: 15000
+
+    EspecialidadUpdateRequest:
+      type: object
+      properties:
+        duracionTurnoEnMins:
+          type: integer
+          example: 30
+        costoConsulta:
+          type: number
+          example: 14000
 
     Especialidad:
       type: object
       properties:
         id:
           type: string
-          example: ""
+        _id:
+          type: string
         nombre:
           type: string
-          example: Cardiología
         duracionTurnoEnMins:
           type: integer
-          example: 30
         costoConsulta:
           type: number
-          example: 5000
 
     PracticaRequest:
       type: object
-      required:
-        - codigo
-        - nombre
-        - duracionTurnoEnMins
-        - costo
+      required: [codigo, nombre, duracionTurnoEnMins, costo]
       properties:
         codigo:
           type: string
-          example: ECG001
+          example: ECO001
         nombre:
           type: string
-          example: Electrocardiograma
+          example: Ecografia
+        duracionTurnoEnMins:
+          type: integer
+          example: 45
+        costo:
+          type: number
+          example: 22000
+
+    PracticaUpdateRequest:
+      type: object
+      properties:
         duracionTurnoEnMins:
           type: integer
           example: 20
         costo:
           type: number
-          example: 7000
+          example: 9500
 
     Practica:
       type: object
       properties:
         id:
           type: string
-          example: ""
+        _id:
+          type: string
         codigo:
           type: string
-          example: ECG001
         nombre:
           type: string
-          example: Electrocardiograma
         duracionTurnoEnMins:
           type: integer
-          example: 20
         costo:
           type: number
-          example: 7000
 
     SedeRequest:
       type: object
-      required:
-        - nombre
-        - direccion
+      required: [nombre, direccion]
       properties:
         nombre:
           type: string
-          example: Clínica Centro
+          example: Sede Centro
         direccion:
           type: string
           example: Av. Siempre Viva 123
@@ -553,38 +1028,30 @@ components:
       properties:
         id:
           type: string
-          example: ""
+        _id:
+          type: string
         nombre:
           type: string
-          example: Clínica Centro
         direccion:
           type: string
-          example: Av. Siempre Viva 123
 
     DisponibilidadRequest:
       type: object
-      required:
-        - diaSemana
-        - horaDesde
-        - horaHasta
+      required: [diaSemana, horaDesde, horaHasta]
       properties:
         diaSemana:
           type: string
+          enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO]
           example: LUNES
-          enum:
-            - LUNES
-            - MARTES
-            - MIERCOLES
-            - JUEVES
-            - VIERNES
-            - SABADO
-            - DOMINGO
         horaDesde:
           type: string
-          example: "11:00"
+          example: "09:00"
         horaHasta:
           type: string
-          example: "18:00"
+          example: "13:00"
+        sede:
+          type: string
+          example: Clinica Centro
 
     Disponibilidad:
       type: object
@@ -594,109 +1061,311 @@ components:
           example: LUNES
         horaDesde:
           type: string
-          example: "11:00"
+          example: "09:00"
         horaHasta:
           type: string
-          example: "18:00"
+          example: "13:00"
+        sede:
+          type: string
+          example: Clinica Centro
+
+    PacienteCreateRequest:
+      type: object
+      required: [usuario, dni, nombre, obraSocialId, planId]
+      properties:
+        usuario:
+          type: string
+          example: mgarcia
+        dni:
+          type: string
+          example: "30123456"
+        nombre:
+          type: string
+          example: Maria Garcia
+        obraSocialId:
+          type: string
+          example: 6817a0010000000000000001
+        planId:
+          type: string
+          example: 6817a0010000000000000011
+
+    PacienteUpdateRequest:
+      type: object
+      properties:
+        usuario:
+          type: string
+        dni:
+          type: string
+        nombre:
+          type: string
+        obraSocialId:
+          type: string
+        planId:
+          type: string
+
+    Paciente:
+      type: object
+      properties:
+        id:
+          type: string
+        _id:
+          type: string
+        usuario:
+          type: string
+        dni:
+          type: string
+        nombre:
+          type: string
+        obraSocial:
+          type: string
+        plan:
+          type: string
+
+    ObraSocialCreateRequest:
+      type: object
+      required: [nombre]
+      properties:
+        nombre:
+          type: string
+          example: OSDE
+
+    ObraSocial:
+      type: object
+      properties:
+        id:
+          type: string
+        _id:
+          type: string
+        nombre:
+          type: string
+          example: OSDE
+        planes:
+          type: array
+          items:
+            type: string
+
+    ObraSocialResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          $ref: "#/components/schemas/ObraSocial"
+
+    PlanCreateRequest:
+      type: object
+      required: [nombre, obraSocialId]
+      properties:
+        nombre:
+          type: string
+          example: "210"
+        obraSocialId:
+          type: string
+          example: 6817a0010000000000000001
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+        _id:
+          type: string
+        nombre:
+          type: string
+        obraSocial:
+          type: string
+
+    PlanResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          $ref: "#/components/schemas/Plan"
 
     GenerarTurnosRequest:
       type: object
-      required:
-        - medicoId
+      required: [medicoId]
       properties:
         medicoId:
           type: string
-          format: uuid
-          example: 719f1272-eae7-4389-a6a1-6962bbcb36a2
+          example: 68276f1cc7c1d29ac20e9c41
         cantidadDias:
           type: integer
           default: 30
-          example: 7
+          example: 30
+        duracion:
+          type: integer
+          default: 30
+          example: 30
 
     GenerarTurnosResponse:
       type: object
       properties:
         message:
           type: string
-          example: La generación de turnos fue iniciada correctamente
+          example: La generacion de turnos fue iniciada correctamente
         medicoId:
           type: string
-          format: uuid
-          example: 719f1272-eae7-4389-a6a1-6962bbcb36a2
         cantidadDias:
           type: integer
-          example: 7
+        duracion:
+          type: integer
 
     RegenerarTurnosResponse:
       type: object
       properties:
         message:
           type: string
-          example: La regeneración de turnos por cambio de disponibilidad fue iniciada correctamente
+          example: La regeneracion de turnos por cambio de disponibilidad fue iniciada correctamente
         medicoId:
           type: string
-          format: uuid
-          example: fcab1d98-75b8-482b-a83d-a8a7d9aa726f
         cantidadDias:
           type: integer
-          example: 7
+        duracion:
+          type: integer
+
+    ReservarTurnoRequest:
+      type: object
+      required: [pacienteId, servicio]
+      properties:
+        pacienteId:
+          type: string
+          example: 68276f1cc7c1d29ac20e9c42
+        servicio:
+          oneOf:
+            - $ref: "#/components/schemas/EspecialidadRequest"
+            - $ref: "#/components/schemas/PracticaRequest"
+
+    CancelarTurnoRequest:
+      type: object
+      required: [pacienteId, motivo]
+      properties:
+        pacienteId:
+          type: string
+          example: 68276f1cc7c1d29ac20e9c42
+        motivo:
+          type: string
+          example: Cancelacion de prueba
+
+    TurnosResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Turno"
+        paginacion:
+          type: object
+          properties:
+            numeroPagina:
+              type: integer
+            limitePorPagina:
+              type: integer
+            totalPaginas:
+              type: integer
+            totalTurnos:
+              type: integer
 
     Turno:
       type: object
       properties:
         id:
           type: string
-          example: ""
+          example: 6a08e0b1c4ffa12d1156294c
         medico:
           type: object
           properties:
             id:
               type: string
-              format: uuid
-              example: 719f1272-eae7-4389-a6a1-6962bbcb36a2
             nombre:
               type: string
-              example: Dr. López
             matricula:
               type: string
-              example: MN12345
         paciente:
-          type:
-            - object
-            - "null"
-          example: null
+          oneOf:
+            - type: string
+            - type: object
+            - type: "null"
         fechaHora:
           type: string
-          example: "13/5/2026, 11:00:00"
+          example: "16/5/2026, 09:00:00"
         sede:
-          $ref: "#/components/schemas/Sede"
+          oneOf:
+            - type: string
+            - $ref: "#/components/schemas/Sede"
         practica:
-          anyOf:
+          oneOf:
             - $ref: "#/components/schemas/Practica"
             - type: "null"
         especialidad:
-          anyOf:
+          oneOf:
             - $ref: "#/components/schemas/Especialidad"
             - type: "null"
         estado:
           type: string
+          enum: [DISPONIBLE, RESERVADO, CONFIRMADO, CANCELADO, REALIZADO]
           example: DISPONIBLE
-          enum:
-            - DISPONIBLE
-            - RESERVADO
-            - CONFIRMADO
-            - CANCELADO
-            - REALIZADO
         costo:
-          type: number
-          example: 5000
+          type:
+            - number
+            - "null"
+        historialEstados:
+          type: array
+          items:
+            $ref: "#/components/schemas/CambioEstadoTurno"
+
+    CambioEstadoTurno:
+      type: object
+      properties:
+        fechaHoraIngreso:
+          type: string
+          format: date-time
+        estado:
+          type: string
+        usuario:
+          oneOf:
+            - type: string
+            - type: object
+        motivo:
+          type: string
+
+    Notificacion:
+      type: object
+      properties:
+        id:
+          type: integer
+        destinatario:
+          type: string
+        remitente:
+          type: string
+        mensaje:
+          type: string
+        fechaHoraCreacion:
+          type: string
+          format: date-time
+        fechaHoraLeida:
+          type:
+            - string
+            - "null"
+          format: date-time
+        leida:
+          type: boolean
 
     Error:
       type: object
       properties:
+        status:
+          type: string
+          example: fail
         message:
           type: string
-          example: Médico no encontrado
+          example: El elemento buscado no fue encontrado.
         error:
           type: string
           example: NotFoundError
