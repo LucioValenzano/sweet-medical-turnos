@@ -111,7 +111,7 @@ export class TurnoService {
         const motivo = "Reserva de turno por parte del paciente";
         const notification = this.actualizarEstado(turno, EstadoTurno.RESERVADO, paciente, motivo);
         if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
+            await this.#guardarNotificacionSiCorresponde(notification);
         }
 
         const actualizado = await this.turnoRepository.actualizar(turnoId, {
@@ -230,38 +230,32 @@ export class TurnoService {
         }
     }
 
-    async cancelarTurno(turnoId, pacienteId, motivo) {
+    async cancelarTurno(turnoId, { pacienteId, medicoId, motivo } = {}) {
         if (typeof motivo !== "string" || motivo.trim() === "") {
             throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("motivo"));
         }
 
-        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId); // Buscar metodo en commits viejos
-        const turno = this.#reconstruirTurno(turnoPersistido); // Buscar metodo en commits viejos
-        const paciente = await this.#resolverPacienteParaTurno(pacienteId);
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+        const quienCancela = await this.#resolverQuienCancela(turno, turnoPersistido, {
+            pacienteId,
+            medicoId,
+        });
 
-        // TODO: validar en otro metodo
         const msFaltantes = new Date(turnoPersistido.fechaHora).getTime() - Date.now();
 
         if (msFaltantes < TurnoService.MINIMO_MS_CANCELACION) {
             throw new BadRequestError(Errores.TURNO.ANTICIPACION_INSUFICIENTE);
         }
 
-        if (
-            turno.estado === EstadoTurno.RESERVADO &&
-            turno.paciente?.id &&
-            String(turno.paciente.id) !== String(paciente.id)
-        ) {
-            throw new BadRequestError("Solo el paciente que reservó el turno puede cancelarlo");
-        }
-
         const notification = turno.actualizarEstado(
             EstadoTurno.CANCELADO,
-            paciente,
+            quienCancela,
             motivo.trim(),
         );
 
         if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
+            await this.#guardarNotificacionSiCorresponde(notification);
         }
 
         const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
@@ -270,6 +264,14 @@ export class TurnoService {
         });
 
         return this.#serializar(turnoActualizado);
+    }
+
+    async #guardarNotificacionSiCorresponde(notification) {
+        if (!notification?.destinatario) {
+            return;
+        }
+
+        await this.notificationService.save(this.#mapearNotificacion(notification));
     }
 
     async marcarTurnoComoRealizado(turnoId, medicoId) {
@@ -293,7 +295,7 @@ export class TurnoService {
         );
 
         if (notification) {
-            await this.notificationService.save(this.#mapearNotificacion(notification));
+            await this.#guardarNotificacionSiCorresponde(notification);
         }
 
         const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
@@ -453,24 +455,42 @@ export class TurnoService {
     }
 
     #mapearUsuarioNotificacion(usuario) {
+        if (usuario == null) {
+            throw new BadRequestError("No se pudo resolver el id del usuario de la notificacion");
+        }
+
+        if (typeof usuario === "string" && usuario.trim()) {
+            return {
+                id: usuario.trim(),
+                nombreUsuario: usuario.trim(),
+            };
+        }
+
         const candidatos = [
-            typeof usuario?.usuario === "string" ? usuario.usuario : usuario?.usuario?.id,
+            typeof usuario?.usuario === "string" ? usuario.usuario : null,
             usuario?.usuario?.id,
+            usuario?.usuario?.nombreUsuario,
             usuario?.id,
+            usuario?._id != null ? String(usuario._id) : null,
             usuario?.email,
             usuario?.nombreUsuario,
+            usuario?.nombre,
         ];
         const id = candidatos.find((valor) => typeof valor === "string" && valor.trim() !== "");
-        const nombreUsuario = usuario?.nombreUsuario ?? usuario?.usuario?.nombreUsuario;
+        const nombreUsuario =
+            usuario?.nombreUsuario ??
+            usuario?.usuario?.nombreUsuario ??
+            (typeof usuario?.usuario === "string" ? usuario.usuario : undefined) ??
+            usuario?.nombre;
 
         if (!id) {
             throw new BadRequestError("No se pudo resolver el id del usuario de la notificacion");
         }
 
         return {
-            id: String(id),
+            id: String(id).trim(),
             nombreUsuario,
-            email: usuario?.email,
+            email: usuario?.email ?? usuario?.usuario?.email,
         };
     }
 
@@ -524,6 +544,46 @@ export class TurnoService {
         if (typeof medicoId !== "string" || medicoId.trim() === "" || !mongoose.isValidObjectId(medicoId)) {
             throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
+    }
+
+    async #resolverQuienCancela(turno, turnoPersistido, { pacienteId, medicoId }) {
+        const cancelaPaciente =
+            pacienteId !== undefined && pacienteId !== null && String(pacienteId).trim() !== "";
+        const cancelaMedico =
+            medicoId !== undefined && medicoId !== null && String(medicoId).trim() !== "";
+
+        if (cancelaPaciente === cancelaMedico) {
+            throw new BadRequestError(Errores.TURNO.CANCELACION_ACTOR_INVALIDO);
+        }
+
+        if (cancelaMedico) {
+            this.#validarMedicoId(medicoId);
+
+            if (String(turnoPersistido.medico?.id) !== String(medicoId)) {
+                throw new BadRequestError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+            }
+
+            if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.DISPONIBLE].includes(turno.estado)) {
+                throw new BadRequestError(Errores.TURNO.NO_CANCELABLE);
+            }
+
+            return this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+        }
+
+        const paciente = await this.#resolverPacienteParaTurno(pacienteId);
+
+        if (![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(turno.estado)) {
+            throw new BadRequestError(Errores.TURNO.NO_CANCELABLE);
+        }
+
+        if (
+            turno.paciente?.id &&
+            String(turno.paciente.id) !== String(paciente.id)
+        ) {
+            throw new BadRequestError(Errores.TURNO.PACIENTE_NO_AUTORIZADO);
+        }
+
+        return paciente;
     }
 
     async #resolverPacienteParaTurno(pacienteId) {

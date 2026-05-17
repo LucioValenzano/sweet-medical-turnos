@@ -255,9 +255,13 @@ export class TurnoController {
     cancelar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
-            const { pacienteId, motivo } = req.body
+            const { pacienteId, medicoId, motivo } = req.body ?? {}
 
-            const resultado = await this.turnoService.cancelarTurno(turnoId, pacienteId, motivo)
+            const resultado = await this.turnoService.cancelarTurno(turnoId, {
+                pacienteId,
+                medicoId,
+                motivo,
+            })
 
             return res.status(200).json(resultado)
         } catch (error) {

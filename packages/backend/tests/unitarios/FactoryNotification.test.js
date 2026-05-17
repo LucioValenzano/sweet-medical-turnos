@@ -71,4 +71,47 @@ describe("FactoryNotification - Unitarios", () => {
         expect(notification).not.toBeNull();
         expect(notification.destinatario.id).toBe("user-paciente");
     });
+
+    test("CANCELADO notifica al paciente embebido solo con id cuando cancela el medico", () => {
+        const turno = {
+            ...turnoBase,
+            paciente: {
+                id: pacienteId,
+                nombre: "Juan Paciente",
+                dni: "12345678",
+            },
+            estado: EstadoTurno.CANCELADO,
+            historialEstados: [
+                {
+                    estado: EstadoTurno.CANCELADO,
+                    usuario: turnoBase.medico,
+                    motivo: "Medico no disponible",
+                },
+            ],
+        };
+
+        const notification = FactoryNotification.crearSegunEstadoTurno(turno);
+
+        expect(notification).not.toBeNull();
+        expect(notification.destinatario.id).toBe(pacienteId);
+    });
+
+    test("CANCELADO no crea notificacion si el medico cancela turno sin paciente", () => {
+        const turno = {
+            ...turnoBase,
+            paciente: null,
+            estado: EstadoTurno.CANCELADO,
+            historialEstados: [
+                {
+                    estado: EstadoTurno.CANCELADO,
+                    usuario: turnoBase.medico,
+                    motivo: "Libero el turno",
+                },
+            ],
+        };
+
+        const notification = FactoryNotification.crearSegunEstadoTurno(turno);
+
+        expect(notification).toBeNull();
+    });
 });

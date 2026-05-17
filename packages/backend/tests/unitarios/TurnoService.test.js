@@ -430,14 +430,17 @@ describe("TurnoService - Unitarios", () => {
                 }),
             );
 
-            const resultado = await service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido);
+            const resultado = await service.cancelarTurno(TURNO_ID, {
+                pacienteId: PACIENTE_ID,
+                motivo: motivoValido,
+            });
 
             expect(resultado.estado).toBe(EstadoTurno.CANCELADO);
             expect(turnoRepository.actualizar).toHaveBeenCalled();
         });
 
         test("notifica al medico cuando el paciente cancela", async () => {
-            await service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido);
+            await service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: motivoValido });
 
             expect(notificationService.save).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -459,21 +462,34 @@ describe("TurnoService - Unitarios", () => {
             );
 
             await expect(
-                service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido),
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: motivoValido }),
             ).rejects.toThrow(Errores.TURNO.ANTICIPACION_INSUFICIENTE);
 
             expect(turnoRepository.actualizar).not.toHaveBeenCalled();
         });
 
-        test("lanza ANTICIPACION_INSUFICIENTE aunque el turno este disponible", async () => {
+        test("lanza NO_CANCELABLE si el paciente intenta cancelar turno disponible", async () => {
             turnoRepository.obtenerPorId.mockResolvedValue(
                 crearTurnoPersistido({
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                }),
+            );
+
+            await expect(
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TURNO.NO_CANCELABLE);
+        });
+
+        test("lanza ANTICIPACION_INSUFICIENTE si el medico cancela con menos de 60 minutos", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.DISPONIBLE,
                     fechaHora: new Date(Date.now() + 15 * 60 * 1000),
                 }),
             );
 
             await expect(
-                service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido),
+                service.cancelarTurno(TURNO_ID, { medicoId: MEDICO_ID, motivo: motivoValido }),
             ).rejects.toThrow(Errores.TURNO.ANTICIPACION_INSUFICIENTE);
         });
 
@@ -486,7 +502,9 @@ describe("TurnoService - Unitarios", () => {
                 }),
             );
 
-            await expect(service.cancelarTurno(TURNO_ID, PACIENTE_ID, "   ")).rejects.toThrow(
+            await expect(
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: "   " }),
+            ).rejects.toThrow(
                 BadRequestError,
             );
         });
@@ -500,7 +518,9 @@ describe("TurnoService - Unitarios", () => {
                 }),
             );
 
-            await expect(service.cancelarTurno(TURNO_ID, PACIENTE_ID, null)).rejects.toThrow(
+            await expect(
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: null }),
+            ).rejects.toThrow(
                 BadRequestError,
             );
         });
@@ -515,40 +535,45 @@ describe("TurnoService - Unitarios", () => {
             );
 
             await expect(
-                service.cancelarTurno(TURNO_ID, OTRO_PACIENTE_ID, motivoValido),
-            ).rejects.toThrow("Solo el paciente que reservó el turno puede cancelarlo");
+                service.cancelarTurno(TURNO_ID, { pacienteId: OTRO_PACIENTE_ID, motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TURNO.PACIENTE_NO_AUTORIZADO);
         });
 
         test("lanza NO_CANCELABLE si el turno ya fue realizado", async () => {
             turnoRepository.obtenerPorId.mockResolvedValue(
                 crearTurnoPersistido({
                     estado: EstadoTurno.REALIZADO,
+                    paciente: pacienteMock,
                     fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
                 }),
             );
 
             await expect(
-                service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido),
-            ).rejects.toThrow(Errores.TURNO.NO_MODIFICABLE);
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TURNO.NO_CANCELABLE);
+
+            await expect(
+                service.cancelarTurno(TURNO_ID, { medicoId: MEDICO_ID, motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TURNO.NO_CANCELABLE);
         });
 
         test("lanza NotFoundError si el turno no existe", async () => {
             turnoRepository.obtenerPorId.mockResolvedValue(null);
 
             await expect(
-                service.cancelarTurno(TURNO_ID, PACIENTE_ID, motivoValido),
+                service.cancelarTurno(TURNO_ID, { pacienteId: PACIENTE_ID, motivo: motivoValido }),
             ).rejects.toThrow(NotFoundError);
         });
 
         test("lanza BadRequestError si turnoId es invalido", async () => {
             await expect(
-                service.cancelarTurno("invalido", PACIENTE_ID, motivoValido),
+                service.cancelarTurno("invalido", { pacienteId: PACIENTE_ID, motivo: motivoValido }),
             ).rejects.toThrow(Errores.TIPO.ID_INVALIDO);
         });
 
         test("lanza BadRequestError si pacienteId es invalido", async () => {
             await expect(
-                service.cancelarTurno(TURNO_ID, "invalido", motivoValido),
+                service.cancelarTurno(TURNO_ID, { pacienteId: "invalido", motivo: motivoValido }),
             ).rejects.toThrow(Errores.TIPO.ID_INVALIDO);
         });
 
@@ -562,12 +587,107 @@ describe("TurnoService - Unitarios", () => {
             );
 
             await expect(
-                service.cancelarTurno(
-                    TURNO_ID,
-                    "507f1f77bcf86cd799439099",
-                    motivoValido,
-                ),
+                service.cancelarTurno(TURNO_ID, {
+                    pacienteId: "507f1f77bcf86cd799439099",
+                    motivo: motivoValido,
+                }),
             ).rejects.toThrow(NotFoundError);
+        });
+
+        test("cancela exitosamente cuando actua el medico del turno", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.RESERVADO,
+                    paciente: pacienteMock,
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                }),
+            );
+
+            const resultado = await service.cancelarTurno(TURNO_ID, {
+                medicoId: MEDICO_ID,
+                motivo: motivoValido,
+            });
+
+            expect(resultado.estado).toBe(EstadoTurno.CANCELADO);
+            expect(medicoService.obtenerEntidadMedicoPorId).toHaveBeenCalledWith(MEDICO_ID);
+        });
+
+        test("notifica al paciente cuando el medico cancela", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.CONFIRMADO,
+                    paciente: pacienteMock,
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                }),
+            );
+
+            await service.cancelarTurno(TURNO_ID, { medicoId: MEDICO_ID, motivo: motivoValido });
+
+            expect(notificationService.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    destinatario: expect.objectContaining({
+                        id: expect.stringMatching(/user-paciente|507f1f77bcf86cd799439010/),
+                    }),
+                    mensaje: "El turno fue cancelado",
+                }),
+            );
+        });
+
+        test("cancela sin error si el medico cancela turno disponible sin paciente", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.DISPONIBLE,
+                    paciente: null,
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                }),
+            );
+
+            const resultado = await service.cancelarTurno(TURNO_ID, {
+                medicoId: MEDICO_ID,
+                motivo: motivoValido,
+            });
+
+            expect(resultado.estado).toBe(EstadoTurno.CANCELADO);
+            expect(notificationService.save).not.toHaveBeenCalled();
+        });
+
+        test("lanza MEDICO_NO_AUTORIZADO si otro medico intenta cancelar", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.RESERVADO,
+                    paciente: pacienteMock,
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                }),
+            );
+
+            await expect(
+                service.cancelarTurno(TURNO_ID, {
+                    medicoId: "507f1f77bcf86cd799439099",
+                    motivo: motivoValido,
+                }),
+            ).rejects.toThrow(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+        });
+
+        test("lanza CANCELACION_ACTOR_INVALIDO si envia pacienteId y medicoId", async () => {
+            await expect(
+                service.cancelarTurno(TURNO_ID, {
+                    pacienteId: PACIENTE_ID,
+                    medicoId: MEDICO_ID,
+                    motivo: motivoValido,
+                }),
+            ).rejects.toThrow(Errores.TURNO.CANCELACION_ACTOR_INVALIDO);
+        });
+
+        test("lanza CANCELACION_ACTOR_INVALIDO si no envia actor", async () => {
+            await expect(
+                service.cancelarTurno(TURNO_ID, { motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TURNO.CANCELACION_ACTOR_INVALIDO);
+        });
+
+        test("lanza BadRequestError si medicoId es invalido", async () => {
+            await expect(
+                service.cancelarTurno(TURNO_ID, { medicoId: "no-valido", motivo: motivoValido }),
+            ).rejects.toThrow(Errores.TIPO.ID_INVALIDO);
         });
     });
 

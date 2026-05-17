@@ -1127,7 +1127,7 @@
           "response": []
         },
         {
-          "name": "Cancelar turno",
+          "name": "Cancelar turno (paciente)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1139,6 +1139,40 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"pacienteId\": \"{{pacienteId}}\",\n  \"motivo\": \"Cancelacion de prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/turnos/{{turnoId}}/cancelar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "{{turnoId}}",
+                "cancelar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar turno (medico)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicoId\": \"{{medicoId}}\",\n  \"motivo\": \"Medico no disponible en ese horario\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

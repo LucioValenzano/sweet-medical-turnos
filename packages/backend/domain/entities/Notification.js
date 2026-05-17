@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import {Usuario} from "./Usuario.js";
 
 const usuarioSistema = new Usuario("system@sweetmedical.com");
+usuarioSistema.id = "system@sweetmedical.com";
 
 class Notification {
     constructor(destinatario, mensaje) {

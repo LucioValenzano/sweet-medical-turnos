@@ -16,6 +16,8 @@ export const Errores = ({
     YA_PASADO: "No se puede reservar un turno cuya fecha y hora ya pasaron.",
     NO_REALIZABLE: "Solo se puede marcar como realizado un turno reservado o confirmado.",
     MEDICO_NO_AUTORIZADO: "El turno no pertenece al médico indicado.",
+    PACIENTE_NO_AUTORIZADO: "Solo el paciente que reservó el turno puede cancelarlo.",
+    CANCELACION_ACTOR_INVALIDO: "Debe indicar exclusivamente pacienteId o medicoId.",
   },
   SERVICIO: {
     FILTRO_INVALIDO: "Debe indicar exclusivamente una especialidad o una práctica.",

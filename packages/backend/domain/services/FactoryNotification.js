@@ -41,26 +41,77 @@ class FactoryNotification {
         return actorA === actorB;
     }
 
-    static #obtenerMedicoDestinatario(turno) {
-        const medico = turno?.medico;
-
-        if (!medico) {
+    static #normalizarDestinatario(actor) {
+        if (!actor) {
             return null;
         }
 
-        if (typeof medico.usuario === "string" && medico.usuario.trim()) {
-            return { id: medico.usuario, nombreUsuario: medico.usuario };
+        if (typeof actor === "string" && actor.trim()) {
+            return { id: actor.trim(), nombreUsuario: actor.trim() };
         }
 
-        if (medico.usuario && typeof medico.usuario === "object") {
-            return medico.usuario;
+        if (typeof actor !== "object") {
+            return null;
         }
 
-        if (medico.id) {
-            return medico;
+        if (actor.usuario && typeof actor.usuario === "object") {
+            const id =
+                actor.usuario.id ??
+                actor.usuario.nombreUsuario ??
+                actor.id ??
+                (actor._id != null ? String(actor._id) : null);
+
+            if (!id) {
+                return null;
+            }
+
+            return {
+                id: String(id),
+                nombreUsuario: actor.usuario.nombreUsuario ?? actor.nombre,
+                email: actor.usuario.email ?? actor.email,
+            };
         }
 
-        return null;
+        if (typeof actor.usuario === "string" && actor.usuario.trim()) {
+            return {
+                id: actor.usuario.trim(),
+                nombreUsuario: actor.usuario.trim(),
+                email: actor.email,
+            };
+        }
+
+        const id =
+            actor.id ??
+            (actor._id != null ? String(actor._id) : null) ??
+            actor.email ??
+            actor.nombreUsuario;
+
+        if (!id) {
+            return null;
+        }
+
+        return {
+            id: String(id),
+            nombreUsuario: actor.nombreUsuario ?? actor.nombre ?? String(id),
+            email: actor.email,
+        };
+    }
+
+    static #obtenerMedicoDestinatario(turno) {
+        return this.#normalizarDestinatario(turno?.medico);
+    }
+
+    static #obtenerPacienteDestinatario(turno) {
+        const paciente = turno?.paciente;
+
+        if (!paciente) {
+            return null;
+        }
+
+        return (
+            this.#normalizarDestinatario(paciente.usuario) ??
+            this.#normalizarDestinatario(paciente)
+        );
     }
 
     static obtenerDestinatarioCancelacion(turno) {
@@ -71,7 +122,7 @@ class FactoryNotification {
         }
 
         if (this.#esMismoActor(quienCancelo, turno.medico)) {
-            return turno.paciente?.usuario ?? turno.paciente ?? null;
+            return this.#obtenerPacienteDestinatario(turno);
         }
 
         if (this.#esMismoActor(quienCancelo, turno.paciente)) {
@@ -90,11 +141,13 @@ class FactoryNotification {
                 : null;
         },
 
-        [EstadoTurno.CONFIRMADO]: (turno) =>
-            new Notification(
-                turno.paciente,
-                Messages.TURNO.CONFIRMADO
-            ),
+        [EstadoTurno.CONFIRMADO]: (turno) => {
+            const destinatario = this.#obtenerPacienteDestinatario(turno);
+
+            return destinatario
+                ? new Notification(destinatario, Messages.TURNO.CONFIRMADO)
+                : null;
+        },
 
         [EstadoTurno.CANCELADO]: (turno) => {
             const destinatario = this.obtenerDestinatarioCancelacion(turno);
