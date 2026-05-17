@@ -1,6 +1,6 @@
 // packages/backend/tests/integracion/medico.test.js
 import request from "supertest";
-import { describe, expect, jest, test, beforeEach } from "@jest/globals";
+import { describe, expect, jest, test, beforeEach, afterEach } from "@jest/globals";
 import { buildMedicoTestApp } from "./utils/buildApp.js";
 
 describe("Medicos API - Integración", () => {
@@ -34,6 +34,8 @@ describe("Medicos API - Integración", () => {
     };  
 
     beforeEach(() => {
+        jest.spyOn(console, "error").mockImplementation(() => {});
+
         medicoRepository = {
             findAll: jest.fn(),
             findById: jest.fn(),
@@ -48,6 +50,10 @@ describe("Medicos API - Integración", () => {
       };    
     app = buildMedicoTestApp(medicoRepository);
 });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
 
   describe("GET /v1/medicos", () => {
     test("debe retornar 200 con lista de médicos", async () => {
