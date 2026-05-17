@@ -13,6 +13,7 @@ router.get("/disponibles", turnoController.buscarDisponibles);
 router.get("/historial", turnoController.historialPaciente);
 router.patch("/:turnoId/reservar", turnoController.reservar);
 router.patch("/:turnoId/cancelar", turnoController.cancelar);
+router.patch("/:turnoId/realizar", turnoController.realizar);
 router.post("/generar-disponibles", turnoController.generarDisponibles);
 router.post("/generar-nuevos-disponibles", turnoController.regenerarPorCambioDisponibilidad);
 

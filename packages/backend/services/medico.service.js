@@ -120,6 +120,20 @@ export class MedicoService {
     return medicoActualizado;
   }
 
+  async consultarDisponibilidadPorServicio(medicoId, filtros = {}) {
+    const medico = await this.#obtenerMedicoOFallar(medicoId);
+    const servicio = this.#resolverServicioMedico(medico, filtros);
+
+    return {
+      medicoId: medico.id,
+      nombre: medico.nombre,
+      servicio,
+      disponibilidades: medico.disponibilidades.map((disponibilidad) =>
+        this.#serializarDisponibilidadConsulta(disponibilidad),
+      ),
+    };
+  }
+
   // especialidades
 
   async obtenerEspecialidades(medicoId) {
@@ -497,6 +511,84 @@ export class MedicoService {
       horaDesde: disponibilidad.horaDesde,
       horaHasta: disponibilidad.horaHasta,
       sede: disponibilidad.sede,
+    };
+  }
+
+  #serializarDisponibilidadConsulta(disponibilidad) {
+    const sede =
+      typeof disponibilidad.sede === "object" && disponibilidad.sede !== null
+        ? disponibilidad.sede.nombre
+        : disponibilidad.sede;
+
+    return {
+      diaSemana: disponibilidad.diaSemana,
+      horaDesde: disponibilidad.horaDesde,
+      horaHasta: disponibilidad.horaHasta,
+      sede,
+    };
+  }
+
+  #resolverServicioMedico(medico, filtros) {
+    const especialidad =
+      typeof filtros.especialidad === "string" ? filtros.especialidad.trim() : "";
+    const practica = typeof filtros.practica === "string" ? filtros.practica.trim() : "";
+    const codigoPractica =
+      typeof filtros.codigoPractica === "string" ? filtros.codigoPractica.trim() : "";
+
+    const buscaEspecialidad = especialidad !== "";
+    const buscaPractica = practica !== "" || codigoPractica !== "";
+
+    if (buscaEspecialidad === buscaPractica) {
+      throw new BadRequestError(
+        buscaEspecialidad && buscaPractica
+          ? Errores.SERVICIO.FILTRO_INVALIDO
+          : Errores.SERVICIO.NO_INDICADO,
+      );
+    }
+
+    if (buscaEspecialidad) {
+      const nombreBuscado = especialidad.toLowerCase();
+      const especialidadMedico = medico.especialidades.find(
+        (item) => String(item.nombre ?? "").trim().toLowerCase() === nombreBuscado,
+      );
+
+      if (!especialidadMedico) {
+        throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
+      }
+
+      return {
+        tipo: "ESPECIALIDAD",
+        id: especialidadMedico.id ?? especialidadMedico._id,
+        nombre: especialidadMedico.nombre,
+        duracionTurnoEnMins: especialidadMedico.duracionTurnoEnMins,
+        costoConsulta: especialidadMedico.costoConsulta,
+      };
+    }
+
+    const codigoBuscado = codigoPractica.toLowerCase();
+    const nombrePracticaBuscado = practica.toLowerCase();
+    const practicaMedico = medico.practicas.find((item) => {
+      const coincideCodigo =
+        codigoBuscado !== "" &&
+        String(item.codigo ?? "").trim().toLowerCase() === codigoBuscado;
+      const coincideNombre =
+        nombrePracticaBuscado !== "" &&
+        String(item.nombre ?? "").trim().toLowerCase() === nombrePracticaBuscado;
+
+      return coincideCodigo || coincideNombre;
+    });
+
+    if (!practicaMedico) {
+      throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
+    }
+
+    return {
+      tipo: "PRACTICA",
+      id: practicaMedico.id ?? practicaMedico._id,
+      codigo: practicaMedico.codigo,
+      nombre: practicaMedico.nombre,
+      duracionTurnoEnMins: practicaMedico.duracionTurnoEnMins,
+      costo: practicaMedico.costo,
     };
   }
 

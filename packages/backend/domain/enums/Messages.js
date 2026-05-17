@@ -14,6 +14,12 @@ export const Errores = ({
     NO_MODIFICABLE: "No se puede modificar un turno que ya fue realizado",
     ANTICIPACION_INSUFICIENTE: "Solo se puede cancelar un turno con al menos 1 hora de anticipacion.",
     YA_PASADO: "No se puede reservar un turno cuya fecha y hora ya pasaron.",
+    NO_REALIZABLE: "Solo se puede marcar como realizado un turno reservado o confirmado.",
+    MEDICO_NO_AUTORIZADO: "El turno no pertenece al médico indicado.",
+  },
+  SERVICIO: {
+    FILTRO_INVALIDO: "Debe indicar exclusivamente una especialidad o una práctica.",
+    NO_INDICADO: "Debe indicar el nombre de la especialidad o de la práctica.",
   },
   MEDICO: {
     NO_ENCONTRADO: "El médico buscado no fue encontrado.",

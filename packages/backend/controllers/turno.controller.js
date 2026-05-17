@@ -265,6 +265,19 @@ export class TurnoController {
         }
     };
 
+    realizar = async (req, res, next) => {
+        try {
+            const { turnoId } = req.params
+            const { medicoId } = req.body
+
+            const resultado = await this.turnoService.marcarTurnoComoRealizado(turnoId, medicoId)
+
+            return res.status(200).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+
     generarDisponibles = (req, res, next) => {
         try {
             const { medicoId, cantidadDias = 30, duracion = 30 } = req.body ?? {}

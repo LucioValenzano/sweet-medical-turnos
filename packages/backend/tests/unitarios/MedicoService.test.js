@@ -34,6 +34,18 @@ const medicoConEspecialidad = {...medicoMock,especialidades: [especialidadMock],
 
 const medicoConPractica = {...medicoMock,practicas: [practicaMock],};
 
+const medicoConDisponibilidad = {
+    ...medicoConEspecialidad,
+    disponibilidades: [
+        {
+            diaSemana: 1,
+            horaDesde: "09:00",
+            horaHasta: "13:00",
+            sede: "Clinica Centro",
+        },
+    ],
+};
+
 describe("MedicoService - Unitarios", () => {
     let medicoRepository;
     let service;    
@@ -378,6 +390,110 @@ describe("eliminarPractica", () => {
         medicoRepository.findById.mockResolvedValue(null);   
 
         await expect(service.eliminarPractica("id-inexistente", "prac-123")
+        ).rejects.toThrow(NotFoundError);
+    });
+});
+
+describe("consultarDisponibilidadPorServicio", () => {
+    test("retorna disponibilidades y datos de la especialidad", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConDisponibilidad);
+
+        const resultado = await service.consultarDisponibilidadPorServicio("medico-123", {
+            especialidad: "Cardiología",
+        });
+
+        expect(resultado.medicoId).toBe("medico-123");
+        expect(resultado.servicio).toEqual(
+            expect.objectContaining({
+                tipo: "ESPECIALIDAD",
+                nombre: "Cardiología",
+                duracionTurnoEnMins: 30,
+                costoConsulta: 5000,
+            }),
+        );
+        expect(resultado.disponibilidades).toHaveLength(1);
+        expect(resultado.disponibilidades[0]).toEqual(
+            expect.objectContaining({
+                diaSemana: "LUNES",
+                horaDesde: "09:00",
+                horaHasta: "13:00",
+                sede: "Clinica Centro",
+            }),
+        );
+    });
+
+    test("retorna disponibilidades y datos de la practica por codigo", async () => {
+        medicoRepository.findById.mockResolvedValue({
+            ...medicoConPractica,
+            disponibilidades: medicoConDisponibilidad.disponibilidades,
+        });
+
+        const resultado = await service.consultarDisponibilidadPorServicio("medico-123", {
+            codigoPractica: "ECG",
+        });
+
+        expect(resultado.servicio).toEqual(
+            expect.objectContaining({
+                tipo: "PRACTICA",
+                codigo: "ECG",
+                nombre: "Electrocardiograma",
+                duracionTurnoEnMins: 20,
+                costo: 3000,
+            }),
+        );
+        expect(resultado.disponibilidades).toHaveLength(1);
+    });
+
+    test("retorna disponibilidades y datos de la practica por nombre", async () => {
+        medicoRepository.findById.mockResolvedValue({
+            ...medicoConPractica,
+            disponibilidades: medicoConDisponibilidad.disponibilidades,
+        });
+
+        const resultado = await service.consultarDisponibilidadPorServicio("medico-123", {
+            practica: "Electrocardiograma",
+        });
+
+        expect(resultado.servicio.tipo).toBe("PRACTICA");
+        expect(resultado.servicio.nombre).toBe("Electrocardiograma");
+    });
+
+    test("lanza error si no indica especialidad ni practica", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConDisponibilidad);
+
+        await expect(
+            service.consultarDisponibilidadPorServicio("medico-123", {}),
+        ).rejects.toThrow(Errores.SERVICIO.NO_INDICADO);
+    });
+
+    test("lanza error si indica especialidad y practica a la vez", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConDisponibilidad);
+
+        await expect(
+            service.consultarDisponibilidadPorServicio("medico-123", {
+                especialidad: "Cardiología",
+                practica: "Electrocardiograma",
+            }),
+        ).rejects.toThrow(Errores.SERVICIO.FILTRO_INVALIDO);
+    });
+
+    test("lanza error si el medico no tiene la especialidad indicada", async () => {
+        medicoRepository.findById.mockResolvedValue(medicoConDisponibilidad);
+
+        await expect(
+            service.consultarDisponibilidadPorServicio("medico-123", {
+                especialidad: "Dermatologia",
+            }),
+        ).rejects.toThrow(Errores.AGENDA.MEDICO_NO_HABILITADO);
+    });
+
+    test("lanza NotFoundError si el medico no existe", async () => {
+        medicoRepository.findById.mockResolvedValue(null);
+
+        await expect(
+            service.consultarDisponibilidadPorServicio("id-inexistente", {
+                especialidad: "Cardiología",
+            }),
         ).rejects.toThrow(NotFoundError);
     });
 });

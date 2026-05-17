@@ -272,6 +272,40 @@ export class TurnoService {
         return this.#serializar(turnoActualizado);
     }
 
+    async marcarTurnoComoRealizado(turnoId, medicoId) {
+        this.#validarTurnoId(turnoId);
+        this.#validarMedicoId(medicoId);
+
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+
+        if (String(turnoPersistido.medico?.id) !== String(medicoId)) {
+            throw new BadRequestError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+        }
+
+        const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+
+        const motivo = "Turno marcado como realizado por el médico";
+        const notification = turno.actualizarEstado(
+            EstadoTurno.REALIZADO,
+            medico,
+            motivo,
+        );
+
+        if (notification) {
+            await this.notificationService.save(this.#mapearNotificacion(notification));
+        }
+
+        const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) =>
+                this.#serializarCambioEstado(cambio),
+            ),
+        });
+
+        return this.#serializar(turnoActualizado);
+    }
+
     generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
         setImmediate(async () => {
             try {
@@ -482,6 +516,12 @@ export class TurnoService {
 
     #validarTurnoId(turnoId) {
         if (typeof turnoId !== "string" || turnoId.trim() === "" || !mongoose.isValidObjectId(turnoId)) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
+        }
+    }
+
+    #validarMedicoId(medicoId) {
+        if (typeof medicoId !== "string" || medicoId.trim() === "" || !mongoose.isValidObjectId(medicoId)) {
             throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
         }
     }

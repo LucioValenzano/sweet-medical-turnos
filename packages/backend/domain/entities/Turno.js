@@ -52,6 +52,13 @@ export class Turno {
         ) {
             throw new BadRequestError(Errores.TURNO.NO_CANCELABLE);
         }
+
+        if (
+            nuevoEstado === EstadoTurno.REALIZADO &&
+            ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(this.estado)
+        ) {
+            throw new BadRequestError(Errores.TURNO.NO_REALIZABLE);
+        }
     }
 
     actualizarEstado(nuevoEstado, quien, motivo) {

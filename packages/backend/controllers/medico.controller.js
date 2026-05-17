@@ -44,6 +44,18 @@ export class MedicoController {
       }
   };
 
+  consultarDisponibilidadPorServicio = async (req, res, next) => {
+    try {
+      const resultado = await this.medicoService.consultarDisponibilidadPorServicio(
+        req.params.medicoId,
+        req.query,
+      );
+      res.json(resultado);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   // especialidades
 
   obtenerEspecialidades = async (req, res, next) => {

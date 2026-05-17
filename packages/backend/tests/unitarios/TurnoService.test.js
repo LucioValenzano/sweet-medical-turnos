@@ -11,6 +11,7 @@ import { Errores } from "../../domain/enums/Messages.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../../errors/AppError.js";
 
 const TURNO_ID = "507f1f77bcf86cd799439099";
+const MEDICO_ID = "507f1f77bcf86cd799439020";
 const PACIENTE_ID = "507f1f77bcf86cd799439010";
 const OTRO_PACIENTE_ID = "507f1f77bcf86cd799439013";
 const obraSocialId = "507f1f77bcf86cd799439011";
@@ -33,7 +34,7 @@ const otroPacienteMock = {
 function crearTurnoPersistido(overrides = {}) {
     return {
         _id: TURNO_ID,
-        medico: { id: "507f1f77bcf86cd799439020", nombre: "Dr. Test", matricula: "MN1" },
+        medico: { id: MEDICO_ID, nombre: "Dr. Test", matricula: "MN1" },
         fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
         sede: { nombre: "Sede Central" },
         estado: EstadoTurno.DISPONIBLE,
@@ -66,7 +67,10 @@ describe("TurnoService - Unitarios", () => {
 
         medicoService = {
             obtenerEntidadMedicoPorId: jest.fn().mockResolvedValue({
-                id: "507f1f77bcf86cd799439020",
+                id: MEDICO_ID,
+                nombre: "Dr. Test",
+                usuario: "dr.test",
+                matricula: "MN1",
                 especialidades: [{ nombre: "Cardiologia", duracionTurnoEnMins: 30, costoConsulta: 8000 }],
                 practicas: [{ nombre: "ECG", codigo: "ECG-01", duracionTurnoEnMins: 20, costo: 4500 }],
             }),
@@ -564,6 +568,132 @@ describe("TurnoService - Unitarios", () => {
                     motivoValido,
                 ),
             ).rejects.toThrow(NotFoundError);
+        });
+    });
+
+    describe("marcarTurnoComoRealizado", () => {
+        test("marca un turno reservado como realizado", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.RESERVADO,
+                    paciente: pacienteMock,
+                }),
+            );
+            turnoRepository.actualizar.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.REALIZADO,
+                    paciente: pacienteMock,
+                }),
+            );
+
+            const resultado = await service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID);
+
+            expect(turnoRepository.actualizar).toHaveBeenCalledWith(
+                TURNO_ID,
+                expect.objectContaining({
+                    estado: EstadoTurno.REALIZADO,
+                }),
+            );
+            expect(resultado.estado).toBe(EstadoTurno.REALIZADO);
+        });
+
+        test("marca un turno confirmado como realizado", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.CONFIRMADO,
+                    paciente: pacienteMock,
+                }),
+            );
+            turnoRepository.actualizar.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.REALIZADO,
+                    paciente: pacienteMock,
+                }),
+            );
+
+            const resultado = await service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID);
+
+            expect(resultado.estado).toBe(EstadoTurno.REALIZADO);
+        });
+
+        test("lanza MEDICO_NO_AUTORIZADO si el turno es de otro medico", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({
+                    estado: EstadoTurno.RESERVADO,
+                    medico: { id: "507f1f77bcf86cd799439099", nombre: "Otro", matricula: "MN2" },
+                }),
+            );
+
+            await expect(
+                service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID),
+            ).rejects.toThrow(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+
+            expect(turnoRepository.actualizar).not.toHaveBeenCalled();
+        });
+
+        test("lanza NO_REALIZABLE si el turno esta disponible", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(crearTurnoPersistido());
+
+            await expect(
+                service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID),
+            ).rejects.toThrow(Errores.TURNO.NO_REALIZABLE);
+        });
+
+        test("lanza MISMO_ESTADO si el turno ya fue realizado", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({ estado: EstadoTurno.REALIZADO }),
+            );
+
+            await expect(
+                service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID),
+            ).rejects.toThrow(Errores.TURNO.MISMO_ESTADO);
+        });
+
+        test("lanza BadRequestError si medicoId es invalido", async () => {
+            await expect(
+                service.marcarTurnoComoRealizado(TURNO_ID, "no-valido"),
+            ).rejects.toThrow(Errores.TIPO.ID_INVALIDO);
+        });
+
+        test("lanza NotFoundError si el turno no existe", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(null);
+
+            await expect(
+                service.marcarTurnoComoRealizado(TURNO_ID, MEDICO_ID),
+            ).rejects.toThrow(NotFoundError);
+        });
+    });
+
+    describe("Turno (entidad)", () => {
+        const medicoEntidad = { id: "medico-1", nombre: "Dr. Test" };
+        const pacienteEntidad = { id: "paciente-1", nombre: "Juan" };
+
+        test("permite marcar como realizado un turno reservado", () => {
+            const turno = new Turno(medicoEntidad, new Date(), { nombre: "Centro" });
+            turno.estado = EstadoTurno.RESERVADO;
+            turno.paciente = pacienteEntidad;
+
+            turno.actualizarEstado(EstadoTurno.REALIZADO, medicoEntidad, "Atencion finalizada");
+
+            expect(turno.estado).toBe(EstadoTurno.REALIZADO);
+            expect(turno.historialEstados).toHaveLength(1);
+        });
+
+        test("lanza NO_REALIZABLE si el turno esta disponible", () => {
+            const turno = new Turno(medicoEntidad, new Date(), { nombre: "Centro" });
+
+            expect(() =>
+                turno.actualizarEstado(EstadoTurno.REALIZADO, medicoEntidad, "Atencion finalizada"),
+            ).toThrow(Errores.TURNO.NO_REALIZABLE);
+        });
+
+        test("lanza NO_MODIFICABLE si el turno ya fue realizado y se intenta cancelar", () => {
+            const turno = new Turno(medicoEntidad, new Date(), { nombre: "Centro" });
+            turno.estado = EstadoTurno.REALIZADO;
+
+            expect(() =>
+                turno.actualizarEstado(EstadoTurno.CANCELADO, medicoEntidad, "Cancelacion"),
+            ).toThrow(ConflictError);
         });
     });
 

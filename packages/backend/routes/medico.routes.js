@@ -11,6 +11,7 @@ medicoRouter.get("/", medicoController.buscar);
 medicoRouter.get("/:medicoId", medicoController.obtenerPorId);
 medicoRouter.post("/", medicoController.crear);
 medicoRouter.put("/:medicoId", medicoController.actualizar);
+medicoRouter.get("/:medicoId/disponibilidad-servicio", medicoController.consultarDisponibilidadPorServicio);
 medicoRouter.get("/:medicoId/disponibilidades", disponibilidadController.obtener);
 medicoRouter.post("/:medicoId/disponibilidades", disponibilidadController.agregar);
 medicoRouter.put("/:medicoId/disponibilidades", disponibilidadController.reemplazar);
