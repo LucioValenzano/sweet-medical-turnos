@@ -3,11 +3,12 @@ import Medico from "../domain/entities/Medico.js";
 import Especialidad from "../domain/entities/Especialidad.js";
 import Practica from "../domain/entities/Practica.js";
 import Sede from "../domain/entities/Sede.js";
+import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, NotFoundError } from "../errors/AppError.js";
 import medicoRepository from "../repository/medico.repository.js";
 
-class MedicoService {
+export class MedicoService {
   constructor({ medicoRepositoryInstance = medicoRepository } = {}) {
     this.medicoRepository = medicoRepositoryInstance;
   }
@@ -396,14 +397,85 @@ class MedicoService {
       );
    
     medico.id = String(medicoPersistido._id);
-    medico.disponibilidades = (medicoPersistido.disponibilidades ?? []).map(
-      (disponibilidad) => ({
-        ...disponibilidad,
-        diaSemana: this.#diaSemanaDesdePersistencia(disponibilidad.diaSemana),
-      }),
-    );
+
+    for (const especialidadPersistida of medicoPersistido.especialidades ?? []) {
+      medico.agregarEspecialidad(
+        this.#reconstruirEspecialidad(especialidadPersistida),
+      );
+    }
+
+    for (const practicaPersistida of medicoPersistido.practicas ?? []) {
+      medico.agregarPractica(
+        this.#reconstruirPractica(practicaPersistida),
+      );
+    }
+
+    for (const sedePersistida of medicoPersistido.sedes ?? []) {
+      medico.agregarSede(
+        this.#reconstruirSede(sedePersistida),
+      );
+    }
+
+    for (const disponibilidadPersistida of medicoPersistido.disponibilidades ?? []) {
+      medico.definirDisponibilidad(
+        this.#reconstruirDisponibilidad(disponibilidadPersistida, medico.sedes),
+      );
+    }
 
     return medico;
+  }
+
+  #reconstruirEspecialidad(especialidadPersistida) {
+    const especialidad = new Especialidad(
+      especialidadPersistida.nombre,
+      especialidadPersistida.duracionTurnoEnMins,
+      especialidadPersistida.costoConsulta,
+    );
+
+    especialidad.id = String(especialidadPersistida._id ?? "");
+    especialidad._id = especialidadPersistida._id;
+
+    return especialidad;
+  }
+
+  #reconstruirPractica(practicaPersistida) {
+    const practica = new Practica(
+      practicaPersistida.codigo,
+      practicaPersistida.nombre,
+      practicaPersistida.duracionTurnoEnMins,
+      practicaPersistida.costo,
+    );
+
+    practica.id = String(practicaPersistida._id ?? "");
+    practica._id = practicaPersistida._id;
+
+    return practica;
+  }
+
+  #reconstruirSede(sedePersistida) {
+    const sede = new Sede(
+      sedePersistida.nombre,
+      sedePersistida.direccion,
+    );
+
+    sede.id = String(sedePersistida._id ?? "");
+    sede._id = sedePersistida._id;
+
+    return sede;
+  }
+
+  #reconstruirDisponibilidad(disponibilidadPersistida, sedes = []) {
+    const diaSemana = this.#diaSemanaDesdePersistencia(disponibilidadPersistida.diaSemana);
+    const sede = sedes.find(
+      (sedeActual) => sedeActual.nombre === disponibilidadPersistida.sede,
+    ) ?? disponibilidadPersistida.sede;
+
+    return new DisponibilidadHoraria(
+      diaSemana,
+      disponibilidadPersistida.horaDesde,
+      disponibilidadPersistida.horaHasta,
+      sede,
+    );
   }
 
   #serializar(medico) {

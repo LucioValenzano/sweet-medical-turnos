@@ -31,7 +31,7 @@ export class TurnoController {
 
     historialPaciente = async (req, res, next) => {
         try {
-            const pacienteId = this.validarObjectId(req.query.pacienteId, "pacienteId");
+            const pacienteId = this.#validarObjectId(req.query.pacienteId, "pacienteId");
             const paginacion = this.#extraerPaginacion(req.query);
             const filtros = this.#extraerFiltrosHistorial(req.query);
             const resultado = await this.turnoService.obtenerHistorialPorPaciente(pacienteId, {
@@ -115,11 +115,11 @@ export class TurnoController {
         }
     
         if (query.medico !== undefined) {
-            filtros.medicoId = this.validarObjectId(query.medico, "medico")
+            filtros.medicoId = this.#validarObjectId(query.medico, "medico")
         }
 
         if (query.medicoId !== undefined) {
-            filtros.medicoId = this.validarObjectId(query.medicoId, "medicoId")
+            filtros.medicoId = this.#validarObjectId(query.medicoId, "medicoId")
         }
     
         if (query.pacienteId !== undefined) {

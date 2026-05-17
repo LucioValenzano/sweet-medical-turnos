@@ -1,22 +1,11 @@
 {
   "info": {
-    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "_postman_id": "10afabe7-eb7e-4feb-a693-8ba450eb69ad",
     "name": "Sweet Medical - API Completa",
     "description": "Colección generada desde el código del backend (packages/backend).\n\n**Base URL por defecto:** `http://localhost:8000`\n\n**Orden sugerido de prueba:**\n1. Healthcheck\n2. Crear obra social → copia `data.id` a `obraSocialId`\n3. Crear plan → copia `data.id` a `planId`\n4. Crear médico → copia `_id` a `medicoId`\n5. Agregar disponibilidades al médico\n6. Generar turnos disponibles\n7. Crear paciente → copia `id` a `pacienteId`\n8. Generar turnos → esperar unos segundos\n9. Buscar turnos disponibles → guarda `turnoId` del primero\n10. Reservar turno → Cancelar turno\n\nLos requests marcados con script guardan IDs automáticamente en variables de colección.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54127641"
   },
-  "variable": [
-    { "key": "base_url", "value": "http://localhost:8000" },
-    { "key": "medicoId", "value": "" },
-    { "key": "pacienteId", "value": "" },
-    { "key": "turnoId", "value": "" },
-    { "key": "obraSocialId", "value": "" },
-    { "key": "planId", "value": "" },
-    { "key": "userId", "value": "" },
-    { "key": "especialidadId", "value": "" },
-    { "key": "practicaId", "value": "" },
-    { "key": "notificationId", "value": "" }
-  ],
   "item": [
     {
       "name": "General",
@@ -28,8 +17,12 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/hello",
-              "host": ["{{base_url}}"],
-              "path": ["hello"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hello"
+              ]
             }
           },
           "response": []
@@ -41,8 +34,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/healthcheck",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "healthcheck"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "healthcheck"
+              ]
             }
           },
           "response": []
@@ -59,8 +57,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/obras-sociales",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "obras-sociales"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "obras-sociales"
+              ]
             }
           },
           "response": []
@@ -72,8 +75,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/obras-sociales/{{obraSocialId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "obras-sociales", "{{obraSocialId}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "obras-sociales",
+                "{{obraSocialId}}"
+              ]
             }
           },
           "response": []
@@ -97,16 +106,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"OSDE\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/obras-sociales",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "obras-sociales"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "obras-sociales"
+              ]
             }
           },
           "response": []
@@ -123,8 +146,13 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/planes",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "planes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "planes"
+              ]
             }
           },
           "response": []
@@ -136,8 +164,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/planes/{{planId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "planes", "{{planId}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "planes",
+                "{{planId}}"
+              ]
             }
           },
           "response": []
@@ -161,16 +195,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"210\",\n  \"obraSocialId\": \"{{obraSocialId}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/planes",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "planes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "planes"
+              ]
             }
           },
           "response": []
@@ -181,90 +229,6 @@
       "name": "Médicos",
       "item": [
         {
-          "name": "Buscar médicos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/v1/medicos?nombre=Perez",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "medicos"],
-              "query": [
-                { "key": "nombre", "value": "Perez", "disabled": true },
-                { "key": "matricula", "value": "MN12345", "disabled": true },
-                { "key": "usuario", "value": "jperez", "disabled": true },
-                { "key": "especialidades.nombre", "value": "Cardiologia", "disabled": true },
-                { "key": "sedes.nombre", "value": "Sede Centro", "disabled": true }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Crear médico",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  const json = pm.response.json();",
-                  "  const id = json._id || json.id;",
-                  "  if (id) pm.collectionVariables.set('medicoId', String(id));",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"usuario\": \"jperez\",\n  \"matricula\": \"MN12345\",\n  \"nombre\": \"Juan Perez\",\n  \"especialidades\": [\n    {\n      \"nombre\": \"Cardiologia\",\n      \"duracionTurnoEnMins\": 30,\n      \"costoConsulta\": 15000\n    }\n  ],\n  \"practicas\": [\n    {\n      \"codigo\": \"ECO001\",\n      \"nombre\": \"Ecografia\",\n      \"duracionTurnoEnMins\": 45,\n      \"costo\": 22000\n    }\n  ],\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede Centro\",\n      \"direccion\": \"Av. Siempre Viva 123\"\n    }\n  ]\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{base_url}}/v1/medicos",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "medicos"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Obtener médico por ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/v1/medicos/{{medicoId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "medicos", "{{medicoId}}"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar médico",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Juan Perez Actualizado\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": {
-              "raw": "{{base_url}}/v1/medicos/{{medicoId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "medicos", "{{medicoId}}"]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Disponibilidades",
           "item": [
             {
@@ -274,8 +238,15 @@
                 "header": [],
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/disponibilidades",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "disponibilidades"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "disponibilidades"
+                  ]
                 }
               },
               "response": []
@@ -284,16 +255,32 @@
               "name": "Agregar disponibilidad",
               "request": {
                 "method": "POST",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"diaSemana\": \"LUNES\",\n  \"horaDesde\": \"09:00\",\n  \"horaHasta\": \"13:00\",\n  \"sede\": \"Clinica Centro\"\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/disponibilidades",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "disponibilidades"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "disponibilidades"
+                  ]
                 }
               },
               "response": []
@@ -302,16 +289,32 @@
               "name": "Reemplazar disponibilidades",
               "request": {
                 "method": "PUT",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"disponibilidades\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaDesde\": \"08:00\",\n      \"horaHasta\": \"12:00\",\n      \"sede\": \"Clinica Centro\"\n    },\n    {\n      \"diaSemana\": \"MIERCOLES\",\n      \"horaDesde\": \"14:00\",\n      \"horaHasta\": \"18:00\",\n      \"sede\": \"Clinica Norte\"\n    }\n  ]\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/disponibilidades",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "disponibilidades"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "disponibilidades"
+                  ]
                 }
               },
               "response": []
@@ -328,8 +331,15 @@
                 "header": [],
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/especialidades",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "especialidades"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "especialidades"
+                  ]
                 }
               },
               "response": []
@@ -354,16 +364,32 @@
               ],
               "request": {
                 "method": "POST",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nombre\": \"Dermatologia\",\n  \"duracionTurnoEnMins\": 25,\n  \"costoConsulta\": 12000\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/especialidades",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "especialidades"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "especialidades"
+                  ]
                 }
               },
               "response": []
@@ -372,16 +398,33 @@
               "name": "Actualizar especialidad",
               "request": {
                 "method": "PUT",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"costoConsulta\": 14000\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/especialidades/{{especialidadId}}",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "especialidades", "{{especialidadId}}"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "especialidades",
+                    "{{especialidadId}}"
+                  ]
                 }
               },
               "response": []
@@ -393,8 +436,16 @@
                 "header": [],
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/especialidades/{{especialidadId}}",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "especialidades", "{{especialidadId}}"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "especialidades",
+                    "{{especialidadId}}"
+                  ]
                 }
               },
               "response": []
@@ -411,8 +462,15 @@
                 "header": [],
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/practicas",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "practicas"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "practicas"
+                  ]
                 }
               },
               "response": []
@@ -437,16 +495,32 @@
               ],
               "request": {
                 "method": "POST",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"codigo\": \"RX001\",\n  \"nombre\": \"Radiografia\",\n  \"duracionTurnoEnMins\": 20,\n  \"costo\": 8000\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/practicas",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "practicas"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "practicas"
+                  ]
                 }
               },
               "response": []
@@ -455,16 +529,33 @@
               "name": "Actualizar práctica",
               "request": {
                 "method": "PUT",
-                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"costo\": 9500\n}",
-                  "options": { "raw": { "language": "json" } }
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/practicas/{{practicaId}}",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "practicas", "{{practicaId}}"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "practicas",
+                    "{{practicaId}}"
+                  ]
                 }
               },
               "response": []
@@ -476,13 +567,165 @@
                 "header": [],
                 "url": {
                   "raw": "{{base_url}}/v1/medicos/{{medicoId}}/practicas/{{practicaId}}",
-                  "host": ["{{base_url}}"],
-                  "path": ["v1", "medicos", "{{medicoId}}", "practicas", "{{practicaId}}"]
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "medicos",
+                    "{{medicoId}}",
+                    "practicas",
+                    "{{practicaId}}"
+                  ]
                 }
               },
               "response": []
             }
           ]
+        },
+        {
+          "name": "Buscar médicos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/medicos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medicos"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "Perez",
+                  "disabled": true
+                },
+                {
+                  "key": "matricula",
+                  "value": "MN12345",
+                  "disabled": true
+                },
+                {
+                  "key": "usuario",
+                  "value": "jperez",
+                  "disabled": true
+                },
+                {
+                  "key": "especialidades.nombre",
+                  "value": "Cardiologia",
+                  "disabled": true
+                },
+                {
+                  "key": "sedes.nombre",
+                  "value": "Sede Centro",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear médico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  const id = json._id || json.id;",
+                  "  if (id) pm.collectionVariables.set('medicoId', String(id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"jperez\",\n  \"matricula\": \"MN12345\",\n  \"nombre\": \"Juan Perez\",\n  \"especialidades\": [\n    {\n      \"nombre\": \"Cardiologia\",\n      \"duracionTurnoEnMins\": 30,\n      \"costoConsulta\": 15000\n    }\n  ],\n  \"practicas\": [\n    {\n      \"codigo\": \"ECO001\",\n      \"nombre\": \"Ecografia\",\n      \"duracionTurnoEnMins\": 45,\n      \"costo\": 22000\n    }\n  ],\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede Centro\",\n      \"direccion\": \"Av. Siempre Viva 123\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/medicos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medicos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener médico por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/medicos/{{medicoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medicos",
+                "{{medicoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar médico",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Perez Actualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/medicos/{{medicoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medicos",
+                "{{medicoId}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -495,13 +738,30 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/v1/pacientes?nombre=Garcia",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "pacientes"],
+              "raw": "{{base_url}}/v1/pacientes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pacientes"
+              ],
               "query": [
-                { "key": "nombre", "value": "Garcia", "disabled": true },
-                { "key": "dni", "value": "30123456", "disabled": true },
-                { "key": "usuario", "value": "mgarcia", "disabled": true }
+                {
+                  "key": "nombre",
+                  "value": "Garcia",
+                  "disabled": true
+                },
+                {
+                  "key": "dni",
+                  "value": "30123456",
+                  "disabled": true
+                },
+                {
+                  "key": "usuario",
+                  "value": "mgarcia",
+                  "disabled": true
+                }
               ]
             }
           },
@@ -526,16 +786,30 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"usuario\": \"mgarcia\",\n  \"dni\": \"30123456\",\n  \"nombre\": \"Maria Garcia\",\n  \"obraSocialId\": \"{{obraSocialId}}\",\n  \"planId\": \"{{planId}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/pacientes",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "pacientes"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pacientes"
+              ]
             }
           },
           "response": []
@@ -547,8 +821,14 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/pacientes/{{pacienteId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "pacientes", "{{pacienteId}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pacientes",
+                "{{pacienteId}}"
+              ]
             }
           },
           "response": []
@@ -557,16 +837,31 @@
           "name": "Actualizar paciente",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"Maria Garcia Actualizada\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/pacientes/{{pacienteId}}",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "pacientes", "{{pacienteId}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "pacientes",
+                "{{pacienteId}}"
+              ]
             }
           },
           "response": []
@@ -598,23 +893,81 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/turnos/disponibles?obraSocialId={{obraSocialId}}&planId={{planId}}&numeroPagina=1&limitePorPagina=10",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "disponibles"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "disponibles"
+              ],
               "query": [
-                { "key": "obraSocialId", "value": "{{obraSocialId}}" },
-                { "key": "planId", "value": "{{planId}}" },
-                { "key": "numeroPagina", "value": "1" },
-                { "key": "limitePorPagina", "value": "10" },
-                { "key": "medico", "value": "{{medicoId}}", "disabled": true },
-                { "key": "especialidad", "value": "Cardiologia", "disabled": true },
-                { "key": "practica", "value": "Ecografia", "disabled": true },
-                { "key": "sede", "value": "Clinica Centro", "disabled": true },
-                { "key": "costoMin", "value": "0", "disabled": true },
-                { "key": "costoMax", "value": "50000", "disabled": true },
-                { "key": "fechaHoraDesde", "value": "2026-05-16T00:00:00.000Z", "disabled": true },
-                { "key": "fechaHoraHasta", "value": "2026-12-31T23:59:59.000Z", "disabled": true },
-                { "key": "ordenarPor", "value": "fecha", "disabled": true },
-                { "key": "direccion", "value": "asc", "disabled": true }
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialId}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planId}}"
+                },
+                {
+                  "key": "numeroPagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limitePorPagina",
+                  "value": "10"
+                },
+                {
+                  "key": "medico",
+                  "value": "{{medicoId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "especialidad",
+                  "value": "Cardiologia",
+                  "disabled": true
+                },
+                {
+                  "key": "practica",
+                  "value": "Ecografia",
+                  "disabled": true
+                },
+                {
+                  "key": "sede",
+                  "value": "Clinica Centro",
+                  "disabled": true
+                },
+                {
+                  "key": "costoMin",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "costoMax",
+                  "value": "50000",
+                  "disabled": true
+                },
+                {
+                  "key": "fechaHoraDesde",
+                  "value": "2026-05-16T00:00:00.000Z",
+                  "disabled": true
+                },
+                {
+                  "key": "fechaHoraHasta",
+                  "value": "2026-12-31T23:59:59.000Z",
+                  "disabled": true
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "fecha",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "asc",
+                  "disabled": true
+                }
               ]
             }
           },
@@ -624,16 +977,31 @@
           "name": "Generar turnos disponibles",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"medicoId\": \"{{medicoId}}\",\n  \"cantidadDias\": 30,\n  \"duracion\": 30\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/turnos/generar-disponibles",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "generar-disponibles"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "generar-disponibles"
+              ]
             }
           },
           "response": []
@@ -642,16 +1010,31 @@
           "name": "Regenerar turnos (cambio disponibilidad)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"medicoId\": \"{{medicoId}}\",\n  \"cantidadDias\": 30,\n  \"duracion\": 30\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/turnos/generar-nuevos-disponibles",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "generar-nuevos-disponibles"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "generar-nuevos-disponibles"
+              ]
             }
           },
           "response": []
@@ -660,16 +1043,32 @@
           "name": "Reservar turno",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"pacienteId\": \"{{pacienteId}}\",\n  \"servicio\": {\n    \"nombre\": \"Cardiologia\",\n    \"duracionTurnoEnMins\": 30,\n    \"costoConsulta\": 15000\n  }\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/turnos/{{turnoId}}/reservar",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "{{turnoId}}", "reservar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "{{turnoId}}",
+                "reservar"
+              ]
             }
           },
           "response": []
@@ -681,16 +1080,47 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/v1/turnos/historial?pacienteId={{pacienteId}}&numeroPagina=1&limitePorPagina=10",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "historial"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "historial"
+              ],
               "query": [
-                { "key": "pacienteId", "value": "{{pacienteId}}" },
-                { "key": "numeroPagina", "value": "1" },
-                { "key": "limitePorPagina", "value": "10" },
-                { "key": "estado", "value": "RESERVADO", "disabled": true },
-                { "key": "fechaHoraDesde", "value": "2026-01-01T00:00:00.000Z", "disabled": true },
-                { "key": "fechaHoraHasta", "value": "2026-12-31T23:59:59.999Z", "disabled": true },
-                { "key": "direccion", "value": "desc", "disabled": true }
+                {
+                  "key": "pacienteId",
+                  "value": "{{pacienteId}}"
+                },
+                {
+                  "key": "numeroPagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limitePorPagina",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": "RESERVADO",
+                  "disabled": true
+                },
+                {
+                  "key": "fechaHoraDesde",
+                  "value": "2026-01-01T00:00:00.000Z",
+                  "disabled": true
+                },
+                {
+                  "key": "fechaHoraHasta",
+                  "value": "2026-12-31T23:59:59.999Z",
+                  "disabled": true
+                },
+                {
+                  "key": "direccion",
+                  "value": "desc",
+                  "disabled": true
+                }
               ]
             }
           },
@@ -700,16 +1130,32 @@
           "name": "Cancelar turno",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"pacienteId\": \"{{pacienteId}}\",\n  \"motivo\": \"Cancelacion de prueba\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/v1/turnos/{{turnoId}}/cancelar",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "turnos", "{{turnoId}}", "cancelar"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "turnos",
+                "{{turnoId}}",
+                "cancelar"
+              ]
             }
           },
           "response": []
@@ -717,48 +1163,637 @@
       ]
     },
     {
-      "name": "Notificaciones",
+      "name": "BusquedaTurnos",
       "item": [
         {
-          "name": "Obtener notificaciones sin leer",
+          "name": "Buscar disponibles - base OSDE 210",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/v1/notificaciones/{{userId}}/notificacionesSinLeer",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "notificaciones", "{{userId}}", "notificacionesSinLeer"]
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                }
+              ]
             }
           },
           "response": []
         },
         {
-          "name": "Obtener notificaciones leídas",
+          "name": "Buscar disponibles - especialidad Cardiologia",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/v1/notificaciones/{{userId}}/notificacionesLeidas",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "notificaciones", "{{userId}}", "notificacionesLeidas"]
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}&especialidad=cardiologia",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                },
+                {
+                  "key": "especialidad",
+                  "value": "cardiologia"
+                }
+              ]
             }
           },
           "response": []
         },
         {
-          "name": "Marcar notificación como leída",
+          "name": "Buscar disponibles - practica Ecografia Doppler",
           "request": {
-            "method": "PATCH",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/v1/notificaciones/{{userId}}/{{notificationId}}/leida",
-              "host": ["{{base_url}}"],
-              "path": ["v1", "notificaciones", "{{userId}}", "{{notificationId}}", "leida"]
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&practica=ecografia%20doppler",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "practica",
+                  "value": "ecografia doppler"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - sede Clinica Centro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}&sede=clinica%20centro",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                },
+                {
+                  "key": "sede",
+                  "value": "clinica centro"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - rango de fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}&fechaHoraDesde={{fechaDesdeDemo}}&fechaHoraHasta={{fechaHastaDemo}}",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                },
+                {
+                  "key": "fechaHoraDesde",
+                  "value": "{{fechaDesdeDemo}}"
+                },
+                {
+                  "key": "fechaHoraHasta",
+                  "value": "{{fechaHastaDemo}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - paginacion pagina 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}&numeroPagina=1&limitePorPagina=1",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                },
+                {
+                  "key": "numeroPagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limitePorPagina",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - paginacion pagina 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&numeroPagina=2&limitePorPagina=1",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "numeroPagina",
+                  "value": "2"
+                },
+                {
+                  "key": "limitePorPagina",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - ordenar por fecha asc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&ordenarPor=fecha&direccion=asc",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "fecha"
+                },
+                {
+                  "key": "direccion",
+                  "value": "asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - ordenar por fecha desc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&ordenarPor=fecha&direccion=desc",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "fecha"
+                },
+                {
+                  "key": "direccion",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - ordenar por costo asc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&ordenarPor=costo&direccion=asc",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "costo"
+                },
+                {
+                  "key": "direccion",
+                  "value": "asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - ordenar por costo desc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&ordenarPor=costo&direccion=desc",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "costo"
+                },
+                {
+                  "key": "direccion",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - costo minimo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdSwiss}}&planId={{planIdSwiss20}}&costoMin=6000",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdSwiss}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdSwiss20}}"
+                },
+                {
+                  "key": "costoMin",
+                  "value": "6000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar disponibles - medico especifico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}turnos/disponibles?obraSocialId={{obraSocialIdOsde}}&planId={{planIdOsde210}}&medico=dra.%20ana%20lopez",
+              "host": [
+                "{{base_url}}turnos"
+              ],
+              "path": [
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "obraSocialId",
+                  "value": "{{obraSocialIdOsde}}"
+                },
+                {
+                  "key": "planId",
+                  "value": "{{planIdOsde210}}"
+                },
+                {
+                  "key": "medico",
+                  "value": "dra. ana lopez"
+                }
+              ]
             }
           },
           "response": []
         }
       ]
+    },
+    {
+      "name": "NotificacionesLeidasYSinLeer",
+      "item": [
+        {
+          "name": "Obtener notificaciones sin leer - demo-user-1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser1}}/notificacionesSinLeer",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser1}}",
+                "notificacionesSinLeer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener notificaciones leidas - demo-user-1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser1}}/notificacionesLeidas",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser1}}",
+                "notificacionesLeidas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar notificacion como leida - demo-user-1 id 1",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser1}}/{{notificationIdUser1Unread}}/leida",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser1}}",
+                "{{notificationIdUser1Unread}}",
+                "leida"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener notificaciones sin leer - demo-user-2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser2}}/notificacionesSinLeer",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser2}}",
+                "notificacionesSinLeer"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener notificaciones leidas - demo-user-2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser2}}/notificacionesLeidas",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser2}}",
+                "notificacionesLeidas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Marcar notificacion como leida - demo-user-2 id 4",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}notificaciones/{{notificationUser2}}/{{notificationIdUser2Unread}}/leida",
+              "host": [
+                "{{base_url}}notificaciones"
+              ],
+              "path": [
+                "{{notificationUser2}}",
+                "{{notificationIdUser2Unread}}",
+                "leida"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "medicoId",
+      "value": ""
+    },
+    {
+      "key": "pacienteId",
+      "value": ""
+    },
+    {
+      "key": "turnoId",
+      "value": ""
+    },
+    {
+      "key": "obraSocialId",
+      "value": ""
+    },
+    {
+      "key": "planId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "especialidadId",
+      "value": ""
+    },
+    {
+      "key": "practicaId",
+      "value": ""
+    },
+    {
+      "key": "notificationId",
+      "value": ""
+    },
+    {
+      "key": "obraSocialIdOsde",
+      "value": "6817a0010000000000000001"
+    },
+    {
+      "key": "obraSocialIdSwiss",
+      "value": "6817a0010000000000000002"
+    },
+    {
+      "key": "planIdOsde210",
+      "value": "6817a0010000000000000011"
+    },
+    {
+      "key": "planIdOsde310",
+      "value": "6817a0010000000000000012"
+    },
+    {
+      "key": "planIdSwiss20",
+      "value": "6817a0010000000000000013"
+    },
+    {
+      "key": "fechaDesdeDemo",
+      "value": "2026-05-18T00:00:00.000Z"
+    },
+    {
+      "key": "fechaHastaDemo",
+      "value": "2026-05-21T23:59:59.999Z"
+    },
+    {
+      "key": "notificationUser1",
+      "value": "demo-user-1"
+    },
+    {
+      "key": "notificationUser2",
+      "value": "demo-user-2"
+    },
+    {
+      "key": "notificationIdUser1Unread",
+      "value": "1"
+    },
+    {
+      "key": "notificationIdUser2Unread",
+      "value": "4"
     }
   ]
 }

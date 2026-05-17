@@ -1,6 +1,7 @@
 import { describe, expect, test, jest, beforeEach, afterEach } from "@jest/globals";
 import { TurnoService } from "../../services/turno.service.js";
 import pacienteService from "../../services/paciente.service.js";
+import { Turno } from "../../domain/entities/Turno.js";
 import Medico from "../../domain/entities/Medico.js";
 import Sede from "../../domain/entities/Sede.js";
 import DisponibilidadHoraria from "../../domain/entities/DisponibilidadHoraria.js";
@@ -48,6 +49,7 @@ function crearTurnoPersistido(overrides = {}) {
 describe("TurnoService - Unitarios", () => {
     let turnoRepository;
     let notificationService;
+    let medicoService;
     let service;
 
     beforeEach(() => {
@@ -62,7 +64,15 @@ describe("TurnoService - Unitarios", () => {
             save: jest.fn().mockResolvedValue(undefined),
         };
 
-        service = new TurnoService({ turnoRepository, notificationService });
+        medicoService = {
+            obtenerEntidadMedicoPorId: jest.fn().mockResolvedValue({
+                id: "507f1f77bcf86cd799439020",
+                especialidades: [{ nombre: "Cardiologia", duracionTurnoEnMins: 30, costoConsulta: 8000 }],
+                practicas: [{ nombre: "ECG", codigo: "ECG-01", duracionTurnoEnMins: 20, costo: 4500 }],
+            }),
+        };
+
+        service = new TurnoService({ turnoRepository, notificationService, medicoServiceInstance: medicoService });
 
         service.planService = {
             obtenerPorId: jest.fn().mockResolvedValue(null),
@@ -258,6 +268,47 @@ describe("TurnoService - Unitarios", () => {
             expect(turnoRepository.actualizar).toHaveBeenCalledWith(
                 TURNO_ID,
                 expect.objectContaining({ costo: 8000 }),
+            );
+        });
+
+        test("valida la especialidad contra las habilitadas del medico y no contra el turno", async () => {
+            turnoRepository.obtenerPorId.mockResolvedValue(
+                crearTurnoPersistido({ especialidad: null }),
+            );
+
+            const servicio = {
+                nombre: "Cardiologia",
+                costoConsulta: 8000,
+                duracionTurnoEnMins: 30,
+            };
+
+            await service.reservarTurno(TURNO_ID, PACIENTE_ID, servicio);
+
+            expect(medicoService.obtenerEntidadMedicoPorId).toHaveBeenCalledWith("507f1f77bcf86cd799439020");
+            expect(turnoRepository.actualizar).toHaveBeenCalledWith(
+                TURNO_ID,
+                expect.objectContaining({
+                    especialidad: expect.objectContaining({ nombre: "Cardiologia" }),
+                    costo: 8000,
+                }),
+            );
+        });
+
+        test("lanza MEDICO_NO_HABILITADO si el medico no tiene la especialidad solicitada", async () => {
+            medicoService.obtenerEntidadMedicoPorId.mockResolvedValue({
+                id: "507f1f77bcf86cd799439020",
+                especialidades: [],
+                practicas: [],
+            });
+
+            const servicio = {
+                nombre: "Cardiologia",
+                costoConsulta: 8000,
+                duracionTurnoEnMins: 30,
+            };
+
+            await expect(service.reservarTurno(TURNO_ID, PACIENTE_ID, servicio)).rejects.toThrow(
+                Errores.AGENDA.MEDICO_NO_HABILITADO,
             );
         });
 
@@ -677,28 +728,25 @@ describe("TurnoService - Unitarios", () => {
     });
 
     describe("actualizarEstado", () => {
-        test("actualiza el estado y guarda una notificacion", async () => {
-            turnoRepository.obtenerPorId.mockResolvedValue(
-                crearTurnoPersistido({
-                    estado: EstadoTurno.RESERVADO,
-                    paciente: pacienteMock,
-                }),
+        test("actualiza el estado y devuelve una notificacion", async () => {
+            const turno = new Turno(
+                { id: "507f1f77bcf86cd799439020", nombre: "Dr. Test", matricula: "MN1" },
+                new Date(Date.now() + 2 * 60 * 60 * 1000),
+                { nombre: "Sede Central" },
             );
-            turnoRepository.actualizar.mockImplementation(async (id, datos) => ({
-                ...crearTurnoPersistido({ paciente: pacienteMock }),
-                _id: id,
-                ...datos,
-            }));
+            turno.id = TURNO_ID;
+            turno.estado = EstadoTurno.RESERVADO;
+            turno.paciente = pacienteMock;
 
             const resultado = await service.actualizarEstado(
-                TURNO_ID,
+                turno,
                 EstadoTurno.CONFIRMADO,
                 pacienteMock,
                 "Confirmacion manual",
             );
 
-            expect(resultado.estado).toBe(EstadoTurno.CONFIRMADO);
-            expect(notificationService.save).toHaveBeenCalledWith(
+            expect(turno.estado).toBe(EstadoTurno.CONFIRMADO);
+            expect(resultado).toEqual(
                 expect.objectContaining({ mensaje: expect.any(String) }),
             );
         });

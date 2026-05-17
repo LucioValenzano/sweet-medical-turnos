@@ -19,10 +19,12 @@ export class TurnoService {
         turnoRepository = new TurnoRepository(),
         notificationService = notificacionService,
         planService = new PlanService(),
+        medicoServiceInstance = medicoService,
     } = {}) {
         this.turnoRepository = turnoRepository;
         this.notificationService = notificationService;
         this.planService = planService;
+        this.medicoService = medicoServiceInstance;
         this.agenda = new Agenda();
     }
 
@@ -87,8 +89,6 @@ export class TurnoService {
     }
 
     async reservarTurno(turnoId, pacienteId, servicio = null) {
-        const turno = await this.#obtenerEntidadTurnoPorId(turnoId);
-
         const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId); // Buscar metodo en commits viejos
         const turno = this.#reconstruirTurno(turnoPersistido); // Buscar metodo en commits viejos
         const paciente = await this.#resolverPacienteParaTurno(pacienteId);
@@ -99,10 +99,17 @@ export class TurnoService {
             throw new BadRequestError(Errores.TURNO.YA_PASADO);
         }
 
-        const { practica, especialidad, costo } = this.#resolverServicio(turno.medico, servicio);
+        if (servicio != null) {
+            this.#validarServicioReserva(servicio);
+            const medico = await this.medicoService.obtenerEntidadMedicoPorId(turnoPersistido.medico.id);
+            const { practica, especialidad, costo } = this.#resolverServicio(medico, turnoPersistido, servicio);
+            turno.practica = practica;
+            turno.especialidad = especialidad;
+            turno.costo = costo;
+        }
 
         const motivo = "Reserva de turno por parte del paciente";
-        const notification = turno.actualizarEstado(EstadoTurno.RESERVADO, paciente, motivo);
+        const notification = this.actualizarEstado(turno, EstadoTurno.RESERVADO, paciente, motivo);
         if (notification) {
             await this.notificationService.save(this.#mapearNotificacion(notification));
         }
@@ -119,19 +126,108 @@ export class TurnoService {
         return this.#serializar(actualizado);
     }
 
-    #resolverServicio(medico, servicio) {
-        const esEspecialidad = medico.especialidades.includes(servicio);
-        const esPractica = medico.practicas.includes(servicio);
+    actualizarEstado(turno, estado, paciente, motivo) {
+        return turno.actualizarEstado(estado, paciente, motivo);
+    }
 
-        if (!esEspecialidad && !esPractica) {
-            throw new UnprocessableEntityError(Errores.AGENDA.MEDICO_NO_HABILITADO);
+    async #obtenerTurnoPersistidoPorId(turnoId) {
+        this.#validarTurnoId(turnoId);
+
+        const turno = await this.turnoRepository.obtenerPorId(turnoId);
+
+        if (!turno) {
+            throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+        }
+
+        return turno;
+    }
+
+    #reconstruirTurno(turnoPersistido) {
+        const turno = new Turno(
+            turnoPersistido.medico,
+            new Date(turnoPersistido.fechaHora),
+            turnoPersistido.sede,
+        );
+
+        turno.id = String(turnoPersistido._id);
+        turno.paciente = turnoPersistido.paciente ?? null;
+        turno.practica = turnoPersistido.practica ?? null;
+        turno.especialidad = turnoPersistido.especialidad ?? null;
+        turno.estado = turnoPersistido.estado;
+        turno.costo = turnoPersistido.costo ?? null;
+        turno.historialEstados = turnoPersistido.historialEstados ?? [];
+
+        return turno;
+    }
+
+
+    #resolverServicio(medico, turnoPersistido, servicio) {
+        const esPractica = typeof servicio?.codigo === "string" && servicio.codigo.trim() !== "";
+
+        if (esPractica) {
+            const codigoServicio = String(servicio.codigo).trim().toLowerCase();
+            const practicaMedico = medico.practicas.find(
+                (practica) => String(practica?.codigo ?? "").trim().toLowerCase() === codigoServicio,
+            );
+
+            if (!codigoServicio || !practicaMedico) {
+                throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
+            }
+
+            return {
+                practica: {
+                    ...practicaMedico,
+                    ...servicio,
+                },
+                especialidad: null,
+                costo: Number(servicio.costo),
+            };
+        }
+
+        const nombreServicio = String(servicio.nombre ?? "").trim().toLowerCase();
+        const especialidadMedico = medico.especialidades.find(
+            (especialidad) => String(especialidad?.nombre ?? "").trim().toLowerCase() === nombreServicio,
+        );
+
+        if (!nombreServicio || !especialidadMedico) {
+            throw new BadRequestError(Errores.AGENDA.MEDICO_NO_HABILITADO);
         }
 
         return {
-            practica: esPractica ? servicio : null,
-            especialidad: esEspecialidad ? servicio : null,
-            costo: esEspecialidad ? servicio.costoConsulta : servicio.costo,
+            practica: null,
+            especialidad: {
+                ...especialidadMedico,
+                ...servicio,
+            },
+            costo: Number(servicio.costoConsulta),
         };
+    }
+
+    #validarServicioReserva(servicio) {
+        if (!servicio || typeof servicio !== "object" || Array.isArray(servicio)) {
+            throw new BadRequestError("servicio es obligatorio");
+        }
+
+        if (typeof servicio.nombre !== "string" || servicio.nombre.trim() === "") {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("servicio.nombre"));
+        }
+
+        if (!Number.isInteger(Number(servicio.duracionTurnoEnMins)) || Number(servicio.duracionTurnoEnMins) <= 0) {
+            throw new BadRequestError(Errores.TIPO.FORMATO_INVALIDO);
+        }
+
+        const esPractica = typeof servicio.codigo === "string" && servicio.codigo.trim() !== "";
+
+        if (esPractica) {
+            if (!Number.isFinite(Number(servicio.costo)) || Number(servicio.costo) < 0) {
+                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
+            }
+            return;
+        }
+
+        if (!Number.isFinite(Number(servicio.costoConsulta)) || Number(servicio.costoConsulta) < 0) {
+            throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
+        }
     }
 
     async cancelarTurno(turnoId, pacienteId, motivo) {
