@@ -54,8 +54,8 @@ export class TurnoController {
             throw new BadRequestError(Errores.ELEMENTO.CAMPOS_REQUERIDOS)
         }
     
-        const obraSocialId = this.validarObjectId(query.obraSocialId, "obraSocialId")
-        const planId = this.validarObjectId(query.planId, "planId")
+        const obraSocialId = this.#validarObjectId(query.obraSocialId, "obraSocialId")
+        const planId = this.#validarObjectId(query.planId, "planId")
     
         filtros.obraSocialId = obraSocialId
         filtros.planId = planId
@@ -157,7 +157,7 @@ export class TurnoController {
         return valor.trim().toLowerCase()
     }
 
-    validarObjectId(valor, nombreCampo) {
+    #validarObjectId(valor, nombreCampo) {
         if (typeof valor !== "string" || !mongoose.isValidObjectId(valor)) {
             throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(nombreCampo))
         }

@@ -19,14 +19,14 @@ class MedicoRepository {
     }
 
     async update(id, datos) {
-        return await this.model.findByIdAndUpdate(id, datos, { new: true });
+        return await this.model.findByIdAndUpdate(id, datos, { returnDocument: "after" });
     }
 
     // especialidades
 
     async agregarEspecialidad(medicoId, especialidad) {
         return await this.model.findByIdAndUpdate( medicoId,
-            { $push: { especialidades: especialidad } }, { new: true });
+            { $push: { especialidades: especialidad } }, { returnDocument: "after" });
     }
 
     async actualizarEspecialidad(medicoId, especialidadId, datos) {
@@ -42,14 +42,14 @@ class MedicoRepository {
 
     async eliminarEspecialidad(medicoId, especialidadId) {
         return await this.model.findByIdAndUpdate( medicoId,
-        { $pull: { especialidades: { _id: especialidadId } } }, { new: true });
+        { $pull: { especialidades: { _id: especialidadId } } }, { returnDocument: "after" });
     }
 
     // practicas
 
     async agregarPractica(medicoId, practica) {
         return await this.model.findByIdAndUpdate( medicoId,
-            { $push: { practicas: practica } }, { new: true });
+            { $push: { practicas: practica } }, { returnDocument: "after" });
     }
 
     async actualizarPractica(medicoId, practicaId, datos) {
@@ -60,12 +60,12 @@ class MedicoRepository {
                 "practicas.$.duracionTurnoEnMins": datos.duracionTurnoEnMins,
                 "practicas.$.costo": datos.costo,
                 },
-            }, { new: true });
+            }, { returnDocument: "after" });
     }
 
     async eliminarPractica(medicoId, practicaId) {
         return await this.model.findByIdAndUpdate( medicoId,
-            { $pull: { practicas: { _id: practicaId } } }, { new: true });
+            { $pull: { practicas: { _id: practicaId } } }, { returnDocument: "after" });
     }
 }
 

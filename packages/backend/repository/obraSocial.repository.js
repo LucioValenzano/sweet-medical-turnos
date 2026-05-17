@@ -25,7 +25,7 @@ export class ObraSocialRepository {
         return await this.model.findByIdAndUpdate(
             obraSocialId,
             { $addToSet: { planes: planId } },
-            { new: true, runValidators: true },
+            { returnDocument: "after", runValidators: true },
         ).populate("planes");
     }
 }

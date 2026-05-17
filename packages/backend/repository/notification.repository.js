@@ -82,7 +82,7 @@ export class NotificationRepository {
 
         await this.userModel.findByIdAndUpdate(id, documento, {
             upsert: true,
-            new: true,
+            returnDocument: "after",
             runValidators: true,
             setDefaultsOnInsert: true,
         });

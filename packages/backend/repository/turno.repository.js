@@ -46,7 +46,7 @@ export class TurnoRepository {
     }
 
     async actualizar(turnoId, datos) {
-        return this.model.findByIdAndUpdate(turnoId, { $set: datos }, { new: true }).lean();
+        return this.model.findByIdAndUpdate(turnoId, { $set: datos }, { returnDocument: "after" }).lean();
     }
 
     async actualizarEstado(turnoId, estado, cambioEstado = null) {
@@ -58,7 +58,7 @@ export class TurnoRepository {
             update.$push = { historialEstados: cambioEstado };
         }
 
-        return this.model.findByIdAndUpdate(turnoId, update, { new: true }).lean();
+        return this.model.findByIdAndUpdate(turnoId, update, { returnDocument: "after" }).lean();
     }
 
     async eliminarDisponiblesFuturosPorMedico(medicoId, fechaDesde = new Date()) {

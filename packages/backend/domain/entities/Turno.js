@@ -66,7 +66,7 @@ export class Turno {
         
         if (notification) {
             console.log(
-                `Notificación creada para ${notification.destinatario} con el siguiente mensaje: ${notification.mensaje}`,
+                `Notificación creada para ${notification.destinatario?.nombreUsuario ?? notification.destinatario?.id ?? "destinatario desconocido"} con el siguiente mensaje: ${notification.mensaje}`
             );
         }
         return notification;

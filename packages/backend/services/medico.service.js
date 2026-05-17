@@ -29,8 +29,8 @@ class MedicoService {
     return this.#serializar(medico);
   }
 
-  obtenerEntidadMedicoPorId(id) {
-    const medico = this.medicos.get(id);
+  async obtenerEntidadMedicoPorId(id) {
+    const medico = await medicoRepository.findById(id);
 
     if (!medico) {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);

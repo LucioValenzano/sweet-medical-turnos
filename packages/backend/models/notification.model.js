@@ -73,7 +73,7 @@ const notificationSchema = new Schema(
 
 notificationSchema.index({ destinatario: 1, leida: 1, fechaHoraCreacion: -1 });
 
-notificationSchema.pre("save", function syncReadTimestamp(next) {
+notificationSchema.pre("save", function syncReadTimestamp() {
   if (this.leida && !this.fechaHoraLeida) {
     this.fechaHoraLeida = new Date();
   }
@@ -81,8 +81,6 @@ notificationSchema.pre("save", function syncReadTimestamp(next) {
   if (!this.leida) {
     this.fechaHoraLeida = null;
   }
-
-  next();
 });
 
 export const NotificationModel =

@@ -32,7 +32,7 @@ export class PacienteRepository {
 
   async actualizar(id, datos) {
     return await this.model
-      .findByIdAndUpdate(id, datos, { new: true, runValidators: true })
+      .findByIdAndUpdate(id, datos, { returnDocument: "after", runValidators: true })
       .populate("obraSocial")
       .populate({
         path: "plan",
