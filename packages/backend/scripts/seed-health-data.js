@@ -1,41 +1,64 @@
 import "dotenv/config";
+import mongoose from "mongoose";
 import { MongoDBClient } from "../config/database.js";
 import { ObraSocialModel } from "../models/obraSocial.model.js";
 import { PacienteModel } from "../models/paciente.model.js";
 import { PlanModel } from "../models/plan.model.js";
 
+const ids = {
+  obraSocialOsde: new mongoose.Types.ObjectId("6817a0010000000000000001"),
+  obraSocialSwiss: new mongoose.Types.ObjectId("6817a0010000000000000002"),
+  planOsde210: new mongoose.Types.ObjectId("6817a0010000000000000011"),
+  planOsde310: new mongoose.Types.ObjectId("6817a0010000000000000012"),
+  planSwiss20: new mongoose.Types.ObjectId("6817a0010000000000000013"),
+  pacienteUno: new mongoose.Types.ObjectId("6817a0010000000000000021"),
+  pacienteDos: new mongoose.Types.ObjectId("6817a0010000000000000022"),
+  pacienteTres: new mongoose.Types.ObjectId("6817a0010000000000000023"),
+};
+
 const demoObrasSociales = [
-  { nombre: "OSDE DEMO" },
-  { nombre: "Swiss Medical DEMO" },
+  {
+    _id: ids.obraSocialOsde,
+    nombre: "OSDE DEMO",
+    planes: [ids.planOsde210, ids.planOsde310],
+  },
+  {
+    _id: ids.obraSocialSwiss,
+    nombre: "Swiss Medical DEMO",
+    planes: [ids.planSwiss20],
+  },
 ];
 
 const demoPlanes = [
-  { nombre: "210 DEMO", obraSocialNombre: "OSDE DEMO" },
-  { nombre: "310 DEMO", obraSocialNombre: "OSDE DEMO" },
-  { nombre: "SMG20 DEMO", obraSocialNombre: "Swiss Medical DEMO" },
+  { _id: ids.planOsde210, nombre: "210 DEMO", obraSocial: ids.obraSocialOsde },
+  { _id: ids.planOsde310, nombre: "310 DEMO", obraSocial: ids.obraSocialOsde },
+  { _id: ids.planSwiss20, nombre: "SMG20 DEMO", obraSocial: ids.obraSocialSwiss },
 ];
 
 const demoPacientes = [
   {
+    _id: ids.pacienteUno,
     usuario: "paciente.demo.1",
     dni: "DEMO-DNI-0001",
     nombre: "Paciente Demo Uno",
-    obraSocialNombre: "OSDE DEMO",
-    planNombre: "210 DEMO",
+    obraSocial: ids.obraSocialOsde,
+    plan: ids.planOsde210,
   },
   {
+    _id: ids.pacienteDos,
     usuario: "paciente.demo.2",
     dni: "DEMO-DNI-0002",
     nombre: "Paciente Demo Dos",
-    obraSocialNombre: "OSDE DEMO",
-    planNombre: "310 DEMO",
+    obraSocial: ids.obraSocialOsde,
+    plan: ids.planOsde310,
   },
   {
+    _id: ids.pacienteTres,
     usuario: "paciente.demo.3",
     dni: "DEMO-DNI-0003",
     nombre: "Paciente Demo Tres",
-    obraSocialNombre: "Swiss Medical DEMO",
-    planNombre: "SMG20 DEMO",
+    obraSocial: ids.obraSocialSwiss,
+    plan: ids.planSwiss20,
   },
 ];
 
@@ -45,63 +68,23 @@ async function seedHealthData() {
   const obraSocialNames = demoObrasSociales.map((obraSocial) => obraSocial.nombre);
   const planNames = demoPlanes.map((plan) => plan.nombre);
   const pacienteDnis = demoPacientes.map((paciente) => paciente.dni);
+  const obraSocialIds = demoObrasSociales.map((obraSocial) => obraSocial._id);
+  const planIds = demoPlanes.map((plan) => plan._id);
+  const pacienteIds = demoPacientes.map((paciente) => paciente._id);
 
-  await PacienteModel.deleteMany({ dni: { $in: pacienteDnis } });
-  await PlanModel.deleteMany({ nombre: { $in: planNames } });
-  await ObraSocialModel.deleteMany({ nombre: { $in: obraSocialNames } });
+  await PacienteModel.deleteMany({
+    $or: [{ dni: { $in: pacienteDnis } }, { _id: { $in: pacienteIds } }],
+  });
+  await PlanModel.deleteMany({
+    $or: [{ nombre: { $in: planNames } }, { _id: { $in: planIds } }],
+  });
+  await ObraSocialModel.deleteMany({
+    $or: [{ nombre: { $in: obraSocialNames } }, { _id: { $in: obraSocialIds } }],
+  });
 
-  const obrasSocialesCreadas = await ObraSocialModel.insertMany(
-    demoObrasSociales.map((obraSocial) => ({
-      ...obraSocial,
-      planes: [],
-    })),
-  );
-
-  const obrasPorNombre = new Map(
-    obrasSocialesCreadas.map((obraSocial) => [obraSocial.nombre, obraSocial]),
-  );
-
-  const planesCreados = [];
-
-  for (const plan of demoPlanes) {
-    const obraSocial = obrasPorNombre.get(plan.obraSocialNombre);
-
-    if (!obraSocial) {
-      throw new Error(`No se encontro la obra social demo ${plan.obraSocialNombre}`);
-    }
-
-    const planCreado = await PlanModel.create({
-      nombre: plan.nombre,
-      obraSocial: obraSocial._id,
-    });
-
-    planesCreados.push(planCreado);
-
-    await ObraSocialModel.findByIdAndUpdate(obraSocial._id, {
-      $addToSet: { planes: planCreado._id },
-    });
-  }
-
-  const planesPorNombre = new Map(
-    planesCreados.map((plan) => [plan.nombre, plan]),
-  );
-
-  for (const paciente of demoPacientes) {
-    const obraSocial = obrasPorNombre.get(paciente.obraSocialNombre);
-    const plan = planesPorNombre.get(paciente.planNombre);
-
-    if (!obraSocial || !plan) {
-      throw new Error(`No se pudo resolver la relacion demo para ${paciente.dni}`);
-    }
-
-    await PacienteModel.create({
-      usuario: paciente.usuario,
-      dni: paciente.dni,
-      nombre: paciente.nombre,
-      obraSocial: obraSocial._id,
-      plan: plan._id,
-    });
-  }
+  const obrasSocialesCreadas = await ObraSocialModel.insertMany(demoObrasSociales);
+  const planesCreados = await PlanModel.insertMany(demoPlanes);
+  await PacienteModel.insertMany(demoPacientes);
 
   console.log("Datos demo de salud insertados:");
   console.log(`- Obras sociales: ${obrasSocialesCreadas.length}`);

@@ -1,10 +1,18 @@
 import "dotenv/config";
+import mongoose from "mongoose";
 import { MongoDBClient } from "../config/database.js";
 import EstadoTurno from "../domain/enums/EstadoTurno.js";
 import "../models/obraSocial.model.js";
 import { PacienteModel } from "../models/paciente.model.js";
 import "../models/plan.model.js";
 import { TurnoModel } from "../models/turno.model.js";
+
+const turnoIds = {
+  disponibleCardiologia: new mongoose.Types.ObjectId("6817a0010000000000000101"),
+  reservadoCardiologia: new mongoose.Types.ObjectId("6817a0010000000000000102"),
+  disponiblePractica: new mongoose.Types.ObjectId("6817a0010000000000000103"),
+  canceladoPractica: new mongoose.Types.ObjectId("6817a0010000000000000104"),
+};
 
 const demoMedicos = [
   {
@@ -90,6 +98,7 @@ async function seedTurnos() {
 
   const turnosDemo = [
     {
+      _id: turnoIds.disponibleCardiologia,
       medico: {
         id: demoMedicos[0].id,
         nombre: demoMedicos[0].nombre,
@@ -105,6 +114,7 @@ async function seedTurnos() {
       costo: demoMedicos[0].especialidad.costoConsulta,
     },
     {
+      _id: turnoIds.reservadoCardiologia,
       medico: {
         id: demoMedicos[0].id,
         nombre: demoMedicos[0].nombre,
@@ -127,6 +137,7 @@ async function seedTurnos() {
       costo: demoMedicos[0].especialidad.costoConsulta,
     },
     {
+      _id: turnoIds.disponiblePractica,
       medico: {
         id: demoMedicos[1].id,
         nombre: demoMedicos[1].nombre,
@@ -142,6 +153,7 @@ async function seedTurnos() {
       costo: demoMedicos[1].practica.costo,
     },
     {
+      _id: turnoIds.canceladoPractica,
       medico: {
         id: demoMedicos[1].id,
         nombre: demoMedicos[1].nombre,
@@ -172,7 +184,10 @@ async function seedTurnos() {
   ];
 
   await TurnoModel.deleteMany({
-    "medico.id": { $in: demoMedicos.map((medico) => medico.id) },
+    $or: [
+      { _id: { $in: Object.values(turnoIds) } },
+      { "medico.id": { $in: demoMedicos.map((medico) => medico.id) } },
+    ],
   });
 
   await TurnoModel.insertMany(turnosDemo);
