@@ -1051,7 +1051,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pacienteId\": \"{{pacienteId}}\",\n  \"servicio\": {\n    \"nombre\": \"Cardiologia\",\n    \"duracionTurnoEnMins\": 30,\n    \"costoConsulta\": 15000\n  }\n}",
+              "raw": "{\n  \"pacienteId\": \"{{pacienteId}}\",\n  \"servicio\": {\n    \"nombre\": \"Cardiologia\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -1227,6 +1227,18 @@ components:
         duracion:
           type: integer
 
+    ReservarServicioRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          description: Nombre de la especialidad del medico (costo y duracion se obtienen del perfil del medico)
+          example: Cardiologia
+        codigo:
+          type: string
+          description: Codigo de la practica del medico (alternativa a nombre de especialidad)
+          example: ECG
+
     ReservarTurnoRequest:
       type: object
       required: [pacienteId, servicio]
@@ -1235,9 +1247,7 @@ components:
           type: string
           example: 68276f1cc7c1d29ac20e9c42
         servicio:
-          oneOf:
-            - $ref: "#/components/schemas/EspecialidadRequest"
-            - $ref: "#/components/schemas/PracticaRequest"
+          $ref: "#/components/schemas/ReservarServicioRequest"
 
     CancelarTurnoRequest:
       type: object

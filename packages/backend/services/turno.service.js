@@ -175,12 +175,9 @@ export class TurnoService {
             }
 
             return {
-                practica: {
-                    ...practicaMedico,
-                    ...servicio,
-                },
+                practica: this.#serializarPracticaTurno(practicaMedico),
                 especialidad: null,
-                costo: Number(servicio.costo),
+                costo: Number(practicaMedico.costo),
             };
         }
 
@@ -195,11 +192,25 @@ export class TurnoService {
 
         return {
             practica: null,
-            especialidad: {
-                ...especialidadMedico,
-                ...servicio,
-            },
-            costo: Number(servicio.costoConsulta),
+            especialidad: this.#serializarEspecialidadTurno(especialidadMedico),
+            costo: Number(especialidadMedico.costoConsulta),
+        };
+    }
+
+    #serializarEspecialidadTurno(especialidad) {
+        return {
+            nombre: especialidad.nombre,
+            duracionTurnoEnMins: especialidad.duracionTurnoEnMins,
+            costoConsulta: especialidad.costoConsulta,
+        };
+    }
+
+    #serializarPracticaTurno(practica) {
+        return {
+            codigo: practica.codigo,
+            nombre: practica.nombre,
+            duracionTurnoEnMins: practica.duracionTurnoEnMins,
+            costo: practica.costo,
         };
     }
 
@@ -208,25 +219,14 @@ export class TurnoService {
             throw new BadRequestError("servicio es obligatorio");
         }
 
-        if (typeof servicio.nombre !== "string" || servicio.nombre.trim() === "") {
-            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("servicio.nombre"));
-        }
-
-        if (!Number.isInteger(Number(servicio.duracionTurnoEnMins)) || Number(servicio.duracionTurnoEnMins) <= 0) {
-            throw new BadRequestError(Errores.TIPO.FORMATO_INVALIDO);
-        }
-
         const esPractica = typeof servicio.codigo === "string" && servicio.codigo.trim() !== "";
 
         if (esPractica) {
-            if (!Number.isFinite(Number(servicio.costo)) || Number(servicio.costo) < 0) {
-                throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
-            }
             return;
         }
 
-        if (!Number.isFinite(Number(servicio.costoConsulta)) || Number(servicio.costoConsulta) < 0) {
-            throw new BadRequestError(Errores.TIPO.COSTO_INVALIDO);
+        if (typeof servicio.nombre !== "string" || servicio.nombre.trim() === "") {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("servicio.nombre"));
         }
     }
 

@@ -260,18 +260,19 @@ describe("TurnoService - Unitarios", () => {
             );
         });
 
-        test("aplica servicio opcional al reservar", async () => {
-            const servicio = {
-                nombre: "Cardiologia",
-                costoConsulta: 8000,
-                duracionTurnoEnMins: 30,
-            };
-
-            await service.reservarTurno(TURNO_ID, PACIENTE_ID, servicio);
+        test("aplica servicio opcional al reservar usando costo del medico", async () => {
+            await service.reservarTurno(TURNO_ID, PACIENTE_ID, { nombre: "Cardiologia" });
 
             expect(turnoRepository.actualizar).toHaveBeenCalledWith(
                 TURNO_ID,
-                expect.objectContaining({ costo: 8000 }),
+                expect.objectContaining({
+                    costo: 8000,
+                    especialidad: expect.objectContaining({
+                        nombre: "Cardiologia",
+                        duracionTurnoEnMins: 30,
+                        costoConsulta: 8000,
+                    }),
+                }),
             );
         });
 
@@ -280,20 +281,37 @@ describe("TurnoService - Unitarios", () => {
                 crearTurnoPersistido({ especialidad: null }),
             );
 
-            const servicio = {
-                nombre: "Cardiologia",
-                costoConsulta: 8000,
-                duracionTurnoEnMins: 30,
-            };
-
-            await service.reservarTurno(TURNO_ID, PACIENTE_ID, servicio);
+            await service.reservarTurno(TURNO_ID, PACIENTE_ID, { nombre: "Cardiologia" });
 
             expect(medicoService.obtenerEntidadMedicoPorId).toHaveBeenCalledWith("507f1f77bcf86cd799439020");
             expect(turnoRepository.actualizar).toHaveBeenCalledWith(
                 TURNO_ID,
                 expect.objectContaining({
-                    especialidad: expect.objectContaining({ nombre: "Cardiologia" }),
+                    especialidad: expect.objectContaining({
+                        nombre: "Cardiologia",
+                        duracionTurnoEnMins: 30,
+                        costoConsulta: 8000,
+                    }),
                     costo: 8000,
+                }),
+            );
+        });
+
+        test("ignora costo y duracion enviados por el paciente si no coinciden con el medico", async () => {
+            await service.reservarTurno(TURNO_ID, PACIENTE_ID, {
+                nombre: "Cardiologia",
+                costoConsulta: 99999,
+                duracionTurnoEnMins: 99,
+            });
+
+            expect(turnoRepository.actualizar).toHaveBeenCalledWith(
+                TURNO_ID,
+                expect.objectContaining({
+                    costo: 8000,
+                    especialidad: expect.objectContaining({
+                        duracionTurnoEnMins: 30,
+                        costoConsulta: 8000,
+                    }),
                 }),
             );
         });
@@ -305,15 +323,9 @@ describe("TurnoService - Unitarios", () => {
                 practicas: [],
             });
 
-            const servicio = {
-                nombre: "Cardiologia",
-                costoConsulta: 8000,
-                duracionTurnoEnMins: 30,
-            };
-
-            await expect(service.reservarTurno(TURNO_ID, PACIENTE_ID, servicio)).rejects.toThrow(
-                Errores.AGENDA.MEDICO_NO_HABILITADO,
-            );
+            await expect(
+                service.reservarTurno(TURNO_ID, PACIENTE_ID, { nombre: "Cardiologia" }),
+            ).rejects.toThrow(Errores.AGENDA.MEDICO_NO_HABILITADO);
         });
 
         test("lanza YA_PASADO si la fecha del turno ya paso", async () => {
