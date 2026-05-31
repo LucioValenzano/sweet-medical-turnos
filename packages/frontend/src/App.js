@@ -1,23 +1,27 @@
-import React, { useState, useEffect } from "react";
-import "./App.css";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import Perfil from "./frontend-medico/pages/perfil";
+import Especialidades from "./frontend-medico/pages/especialidades";
+import Practicas from "./frontend-medico/pages/practicas";
+import Disponibilidades from "./frontend-medico/pages/disponibilidades";
+import Sedes from "./frontend-medico/pages/sedes";
+import Turnos from "./frontend-medico/pages/turnos";
 
 function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    fetch("http://localhost:8000/hello")
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch((error) => console.error("Error cargando mensaje.", error));
-  }, []);
-
+  console.log("APP CON ROUTES");
   return (
-    <div className="App">
-      <header className="App-header">
-        <h1>Monorepo Demo</h1>
-        <p>{message ? message : "Cargando mensaje del backend..."}</p>
-      </header>
-    </div>
+    <Routes>
+      <Route path="/" element={<Navigate to="/perfil" replace />} />
+
+      <Route path="/perfil" element={<Perfil />} />
+      <Route path="/especialidades" element={<Especialidades />} />
+      <Route path="/practicas" element={<Practicas />} />
+      <Route path="/disponibilidades" element={<Disponibilidades />} />
+      <Route path="/sedes" element={<Sedes />} />
+      <Route path="/turnos" element={<Turnos />} />
+
+      <Route path="*" element={<Navigate to="/perfil" replace />} />
+    </Routes>
   );
 }
 

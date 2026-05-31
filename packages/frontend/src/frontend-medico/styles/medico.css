@@ -1,0 +1,96 @@
+.medico-page {
+  padding: 2rem;
+}
+
+.medico-page h1 {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+
+.medico-action {
+  background: var(--color-primary);
+  color: white;
+
+  border: none;
+  border-radius: var(--radius);
+
+  padding: 0.8rem 1.2rem;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+  margin-bottom: 1.5rem;
+}
+
+.medico-action:hover {
+  background: var(--color-primary-hover);
+}
+
+.medico-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background: var(--color-surface);
+
+  border-radius: var(--radius);
+
+  overflow: hidden;
+
+  box-shadow: var(--shadow);
+}
+
+.medico-table thead {
+  background: var(--color-primary);
+  color: white;
+}
+
+.medico-table th,
+.medico-table td {
+  padding: 1rem;
+  text-align: left;
+}
+
+.medico-table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.medico-table tbody tr:hover {
+  background: #f1f5f9;
+}
+
+.filtros {
+  margin-bottom: 1.5rem;
+}
+
+.filtros select {
+  padding: 0.7rem;
+
+  border: 1px solid var(--color-border);
+
+  border-radius: var(--radius);
+
+  min-width: 220px;
+}
+
+.estado {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.estado.disponible {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.estado.reservado {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.estado.cancelado {
+  background: #fee2e2;
+  color: #b91c1c;
+}
