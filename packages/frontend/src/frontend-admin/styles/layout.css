@@ -1,0 +1,25 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+  background: var(--color-background);
+}
+
+.sidebar-desktop {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .sidebar-desktop {
+    display: none;
+  }
+
+  .content {
+    padding: 1.5rem;
+    margin-top: 60px;
+  }
+}

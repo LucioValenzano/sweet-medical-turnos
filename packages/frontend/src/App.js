@@ -7,10 +7,26 @@ import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
 
+import Login from "./frontend-admin/pages/login";
+import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
+import AltaMedico from "./frontend-admin/pages/altaMedico";
+import AdminRoute from "./frontend-admin/components/adminRoute";
+
 function App() {
-  console.log("APP CON ROUTES");
   return (
     <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<RegistroPaciente />} />
+
+      <Route
+        path="/admin/alta-medico"
+        element={
+          <AdminRoute>
+            <AltaMedico />
+          </AdminRoute>
+        }
+      />
+
       <Route path="/" element={<Navigate to="/perfil" replace />} />
 
       <Route path="/perfil" element={<Perfil />} />
