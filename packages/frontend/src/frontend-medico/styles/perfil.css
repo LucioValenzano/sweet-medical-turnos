@@ -7,7 +7,7 @@
 }
 
 .perfil-form {
-  background: white;
+  background: var(--color-white);
 
   max-width: 500px;
 
@@ -32,7 +32,7 @@
 
 .perfil-form button {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-white);
 
   border: none;
 

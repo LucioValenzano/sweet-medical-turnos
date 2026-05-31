@@ -33,13 +33,13 @@
 }
 
 .offcanvas-body a:hover {
-  background: #f1f5f9;
+  background: var(--color-background);
 }
 
 .offcanvas-body a.active {
   background: var(--color-primary);
 
-  color: white;
+  color: var(--color-white);
 
   font-weight: 600;
 }

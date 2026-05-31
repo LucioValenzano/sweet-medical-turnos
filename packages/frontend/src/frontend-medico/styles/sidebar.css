@@ -4,7 +4,7 @@
 
   background: var(--color-primary);
 
-  color: white;
+  color: var(--color-white);
 
   padding: 2rem 1rem;
 
@@ -27,7 +27,7 @@
 }
 
 .sidebar nav a {
-  color: white;
+  color: var(--color-white);
 
   text-decoration: none;
 
@@ -39,11 +39,11 @@
 }
 
 .sidebar nav a:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--color-primary-hover);
 }
 
 .sidebar nav a.active {
-  background: white;
+  background: var(--color-white);
   color: var(--color-primary);
 
   font-weight: 600;

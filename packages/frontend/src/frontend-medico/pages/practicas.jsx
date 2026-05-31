@@ -1,38 +1,27 @@
 import Layout from "../components/layout";
+import CrudTable from "../components/crudTable";
 import "../styles/medico.css";
 
 export default function Practicas() {
   return (
     <Layout>
-
-
-      <div className="medico-page">
-        <h1>Prácticas</h1>
-
-        <button className="medico-action">
-          Agregar Práctica
-        </button>
-
-        <table className="medico-table">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Nombre</th>
-              <th>Duración</th>
-              <th>Costo</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td>P001</td>
-              <td>Electrocardiograma</td>
-              <td>20 min</td>
-              <td>$12000</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>      
+      <CrudTable
+        title="Prácticas"
+        buttonText="Agregar Práctica"
+        columns={[
+          { key: "codigo", label: "Código" },
+          { key: "nombre", label: "Nombre" },
+          { key: "duracion", label: "Duración" },
+          { key: "costo", label: "Costo" },
+        ]}
+        inputs={[
+          { name: "codigo", label: "Código", type: "text", required: true },
+          { name: "nombre", label: "Nombre", type: "text", required: true },
+          { name: "duracion", label: "Duración", type: "number", required: true, min: 1 },
+          { name: "costo", label: "Costo", type: "number", required: true, min: 0 },
+        ]}
+        initialData={[]}
+      />
     </Layout>
   );
 }

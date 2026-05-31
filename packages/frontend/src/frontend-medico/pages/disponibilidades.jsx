@@ -1,36 +1,27 @@
 import Layout from "../components/layout";
+import CrudTable from "../components/crudTable";
 import "../styles/medico.css";
 
 export default function Disponibilidades() {
   return (
     <Layout>
-      <div className="medico-page">
-        <h1>Disponibilidades</h1>
-
-        <button className="medico-action">
-          Agregar Disponibilidad
-        </button>
-
-        <table className="medico-table">
-          <thead>
-            <tr>
-              <th>Día</th>
-              <th>Desde</th>
-              <th>Hasta</th>
-              <th>Sede</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td>Lunes</td>
-              <td>08:00</td>
-              <td>12:00</td>
-              <td>Consultorio Central</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <CrudTable
+        title="Disponibilidades"
+        buttonText="Agregar Disponibilidad"
+        columns={[
+          { key: "dia", label: "Día" },
+          { key: "desde", label: "Desde" },
+          { key: "hasta", label: "Hasta" },
+          { key: "sede", label: "Sede" },
+        ]}
+        inputs={[
+          { name: "dia", label: "Día", type: "text", required: true },
+          { name: "desde", label: "Desde", type: "time", required: true },
+          { name: "hasta", label: "Hasta", type: "time", required: true },
+          { name: "sede", label: "Sede", type: "text", required: true },
+        ]}
+        initialData={[]}
+      />
     </Layout>
   );
 }

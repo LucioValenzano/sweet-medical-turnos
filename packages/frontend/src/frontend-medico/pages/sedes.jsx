@@ -1,32 +1,23 @@
 import Layout from "../components/layout";
+import CrudTable from "../components/crudTable";
 import "../styles/medico.css";
 
 export default function Sedes() {
   return (
     <Layout>
-      <div className="medico-page">
-        <h1>Sedes</h1>
-
-        <button className="medico-action">
-          Agregar Sede
-        </button>
-
-        <table className="medico-table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Dirección</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td>Consultorio Central</td>
-              <td>Av. Siempre Viva 123</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <CrudTable
+        title="Sedes"
+        buttonText="Agregar Sede"
+        columns={[
+          { key: "nombre", label: "Nombre" },
+          { key: "direccion", label: "Dirección" },
+        ]}
+        inputs={[
+          { name: "nombre", label: "Nombre", type: "text", required: true },
+          { name: "direccion", label: "Dirección", type: "text", required: true },
+        ]}
+        initialData={[]}
+      />
     </Layout>
   );
 }
