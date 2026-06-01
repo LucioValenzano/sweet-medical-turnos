@@ -66,3 +66,31 @@
 .sidebar-logout:hover {
   background: rgba(255, 255, 255, 0.15);
 }
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: min(260px, 82vw);
+    padding: 1.5rem 0.85rem;
+  }
+
+  .sidebar h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+  }
+
+  .sidebar nav a,
+  .sidebar-logout {
+    padding: 0.8rem 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: min(260px, 86vw);
+    padding: 1.25rem 0.75rem;
+  }
+
+  .sidebar nav {
+    gap: 0.35rem;
+  }
+}

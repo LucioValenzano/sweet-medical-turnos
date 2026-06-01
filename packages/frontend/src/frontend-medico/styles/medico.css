@@ -94,3 +94,48 @@
   background: #fee2e2;
   color: #b91c1c;
 }
+
+@media (max-width: 768px) {
+  .medico-page {
+    padding: 1rem;
+  }
+
+  .medico-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .filtros select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .medico-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .medico-table th,
+  .medico-table td {
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .medico-page {
+    padding: 0.5rem 0;
+  }
+
+  .medico-page h1 {
+    margin-bottom: 1rem;
+    font-size: 1.35rem;
+  }
+
+  .medico-action {
+    width: 100%;
+  }
+
+  .estado {
+    font-size: 0.78rem;
+  }
+}

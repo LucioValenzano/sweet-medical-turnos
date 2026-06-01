@@ -31,6 +31,10 @@ export default function Sidebar() {
           Turnos
         </NavLink>
 
+        <NavLink to="/notificaciones">
+          Notificaciones
+        </NavLink>
+
       </nav>
 
     </aside>

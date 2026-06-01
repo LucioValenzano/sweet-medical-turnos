@@ -6,6 +6,7 @@ import Practicas from "./frontend-medico/pages/practicas";
 import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
+import Notificaciones from "./frontend-medico/pages/notificaciones";
 
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
@@ -35,6 +36,7 @@ function App() {
       <Route path="/disponibilidades" element={<Disponibilidades />} />
       <Route path="/sedes" element={<Sedes />} />
       <Route path="/turnos" element={<Turnos />} />
+      <Route path="/notificaciones" element={<Notificaciones />} />
 
       <Route path="*" element={<Navigate to="/perfil" replace />} />
     </Routes>

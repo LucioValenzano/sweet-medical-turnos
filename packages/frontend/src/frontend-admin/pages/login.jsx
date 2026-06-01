@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import reactLogo from "../../logo.svg";
 import "../styles/login.css";
 
 const ADMIN_USUARIO = "admin";
@@ -27,6 +28,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
+        <img src={reactLogo} alt="React" className="login-logo" />
         <h1>Iniciar sesión</h1>
         <p>Ingresá con tu usuario y contraseña</p>
 

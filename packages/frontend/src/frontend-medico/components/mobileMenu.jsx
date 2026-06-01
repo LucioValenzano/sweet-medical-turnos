@@ -57,6 +57,10 @@ export default function MobileMenu() {
             Turnos
           </NavLink>
 
+          <NavLink to="/notificaciones">
+            Notificaciones
+          </NavLink>
+
         </div>
       </div>
     </>
