@@ -36,3 +36,18 @@
 .medico-secondary-action:hover {
   background: var(--color-background);
 }
+
+@media (max-width: 768px) {
+  .medico-page {
+    padding: 1rem;
+  }
+
+  .medico-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .medico-action,
+  .medico-secondary-action {
+    width: 100%;
+  }
+}

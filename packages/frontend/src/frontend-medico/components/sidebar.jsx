@@ -4,35 +4,33 @@ import "../styles/sidebar.css";
 export default function Sidebar() {
   return (
     <aside className="sidebar">
-
       <h2>Portal Médico</h2>
 
       <nav>
+        <NavLink className="sidebar-link" to="/perfil">
+          Mi Perfil
+        </NavLink>
 
-        <NavLink to="/perfil">Mi Perfil</NavLink>
-
-        <NavLink to="/especialidades">
+        <NavLink className="sidebar-link" to="/especialidades">
           Especialidades
         </NavLink>
 
-        <NavLink to="/practicas">
+        <NavLink className="sidebar-link" to="/practicas">
           Prácticas
         </NavLink>
 
-        <NavLink to="/disponibilidades">
+        <NavLink className="sidebar-link" to="/disponibilidades">
           Disponibilidades
         </NavLink>
 
-        <NavLink to="/sedes">
+        <NavLink className="sidebar-link" to="/sedes">
           Sedes
         </NavLink>
 
-        <NavLink to="/turnos">
+        <NavLink className="sidebar-link" to="/turnos">
           Turnos
         </NavLink>
-
       </nav>
-
     </aside>
   );
 }

@@ -1,64 +1,78 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import "../styles/mobileMenu.css";
 
 export default function MobileMenu() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+  };
+
   return (
     <>
-      <nav className="navbar navbar-dark bg-primary d-md-none">
+      <header className="mobile-menu-header">
+        <button
+          type="button"
+          className="mobile-menu-button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Abrir menú"
+        >
+          ☰
+        </button>
 
-        <div className="container-fluid">
+        <h2>Portal Médico</h2>
+      </header>
+
+      {isOpen && (
+        <div
+          className="mobile-menu-overlay"
+          onClick={closeMenu}
+        />
+      )}
+
+      <aside
+        className={`mobile-menu-drawer ${isOpen ? "open" : ""}`}
+      >
+        <div className="mobile-menu-top">
+          <h3>Portal Médico</h3>
 
           <button
-            className="navbar-toggler"
             type="button"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#menuMedico"
+            className="mobile-menu-close"
+            onClick={closeMenu}
+            aria-label="Cerrar menú"
           >
-            <span className="navbar-toggler-icon"></span>
+            ✕
           </button>
-
-          <span className="navbar-brand">
-            Portal Médico
-          </span>
-
         </div>
 
-      </nav>
+        <nav className="mobile-menu-nav">
+          <NavLink className="mobile-menu-link" to="/perfil" onClick={closeMenu}>
+            Mi Perfil
+          </NavLink>
 
-      <div
-        className="offcanvas offcanvas-start"
-        id="menuMedico"
-      >
-        <div className="offcanvas-header">
-          <h5>Portal Médico</h5>
-        </div>
-
-        <div className="offcanvas-body">
-
-          <NavLink to="/perfil">Mi Perfil</NavLink>
-          
-          <NavLink to="/especialidades">
+          <NavLink className="mobile-menu-link" to="/especialidades" onClick={closeMenu}>
             Especialidades
           </NavLink>
-          
-          <NavLink to="/practicas">
+
+          <NavLink className="mobile-menu-link" to="/practicas" onClick={closeMenu}>
             Prácticas
           </NavLink>
-          
-          <NavLink to="/disponibilidades">
+
+          <NavLink className="mobile-menu-link" to="/disponibilidades" onClick={closeMenu}>
             Disponibilidades
           </NavLink>
-          
-          <NavLink to="/sedes">
+
+          <NavLink className="mobile-menu-link" to="/sedes" onClick={closeMenu}>
             Sedes
           </NavLink>
-          
-          <NavLink to="/turnos">
+
+          <NavLink className="mobile-menu-link" to="/turnos" onClick={closeMenu}>
             Turnos
           </NavLink>
-
-        </div>
-      </div>
+        </nav>
+      </aside>
     </>
   );
 }

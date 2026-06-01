@@ -4,20 +4,16 @@ import "../styles/layout.css";
 
 export default function Layout({ children }) {
   return (
-    <>
+    <div className="layout">
+      <div className="sidebar-desktop">
+        <Sidebar />
+      </div>
+
       <MobileMenu />
 
-      <div className="layout">
-
-        <div className="sidebar-desktop">
-          <Sidebar />
-        </div>
-
-        <main className="content">
-          {children}
-        </main>
-
-      </div>
-    </>
+      <main className="content">
+        {children}
+      </main>
+    </div>
   );
 }
