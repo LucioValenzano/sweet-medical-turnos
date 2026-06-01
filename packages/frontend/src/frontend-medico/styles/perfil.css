@@ -9,7 +9,6 @@
 .perfil-form {
   background: var(--color-white);
 
-  max-width: 500px;
 
   padding: 2rem;
 
@@ -45,4 +44,14 @@
 
 .perfil-form button:hover {
   background: var(--color-primary-hover);
+}
+
+.perfil-form input:disabled {
+  background-color: #f3f4f6;
+  color: #555;
+  cursor: not-allowed;
+}
+
+.perfil-form input:disabled::placeholder {
+  color: #777;
 }

@@ -1,55 +1,79 @@
 import "../styles/crudForm.css";
 
 export default function CrudForm({
-    title,
-    buttonText,
-    isEditing,
-    inputs,
-    formData,
-    errors,
-    onChange,
-    onSubmit,
-    onCancel,
+  title,
+  buttonText,
+  isEditing,
+  inputs,
+  formData,
+  errors,
+  onChange,
+  onSubmit,
+  onCancel,
 }) {
-    return (
-        <form onSubmit={onSubmit} className="medico-form">
-        <h2>{isEditing ? `Editar ${title}` : buttonText}</h2>
+  return (
+    <form className="medico-form" onSubmit={onSubmit}>
+      <h2>{isEditing ? `Editar ${title}` : buttonText}</h2>
 
-        <div className="medico-form-grid">
-            {inputs.map((input) => (
-            <div className="medico-form-group" key={input.name}>
-                <label>{input.label}</label>
+      <div className="medico-form-grid">
+        {inputs.map((input) => (
+          <div className="medico-form-group" key={input.name}>
+            <label>{input.label}</label>
 
-                <input
+            {input.type === "select" ? (
+              <select
                 name={input.name}
-                type={input.type || "text"}
-                placeholder={input.label}
                 value={formData[input.name] || ""}
                 onChange={onChange}
-                />
+                required={input.required}
+              >
+                <option value="">
+                  Seleccionar {input.label}
+                </option>
 
-                {errors[input.name] && (
-                <span className="medico-error">
-                    {errors[input.name]}
-                </span>
-                )}
-            </div>
-            ))}
-        </div>
+                {input.options?.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type={input.type}
+                name={input.name}
+                value={formData[input.name] || ""}
+                onChange={onChange}
+                required={input.required}
+                min={input.min}
+                max={input.max}
+                placeholder={input.label}
+              />
+            )}
 
-        <div className="medico-form-actions">
-            <button type="submit" className="medico-action medico-form-submit">
-            {isEditing ? "Guardar cambios" : "Guardar"}
-            </button>
+            {errors[input.name] && (
+              <p className="medico-error">{errors[input.name]}</p>
+            )}
+          </div>
+        ))}
+      </div>
+      
+      <div className="medico-form-actions">
+        <button
+            type="submit"
+            className="medico-form-submit"
+        >
+            {isEditing ? "Guardar" : buttonText}
+        </button>
 
-            <button
+        <button
             type="button"
-            className="medico-secondary-action"
             onClick={onCancel}
-            >
+            className="medico-form-cancel"
+        >
             Cancelar
-            </button>
-        </div>
-        </form>
-    );
+        </button>
+    </div>
+    
+    </form>
+  );
 }
