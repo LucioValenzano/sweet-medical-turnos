@@ -1,6 +1,5 @@
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
-import "../styles/medico.css";
 
 export default function Disponibilidades() {
   return (

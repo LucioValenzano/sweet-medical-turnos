@@ -1,5 +1,6 @@
 import Layout from "../components/layout";
 import "../styles/medico.css";
+import "../styles/estados.css";
 
 export default function Turnos() {
   return (

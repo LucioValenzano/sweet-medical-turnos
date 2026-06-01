@@ -1,0 +1,60 @@
+.medico-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.medico-table thead {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.medico-table th,
+.medico-table td {
+  padding: 1rem;
+  text-align: left;
+}
+
+.medico-table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.medico-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+.medico-table-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.medico-edit-button,
+.medico-delete-button {
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 0.9rem;
+}
+
+.medico-edit-button {
+  background: var(--color-fondo-estado-reservado);
+  color: var(--color-blue);
+}
+
+.medico-edit-button:hover {
+  background: var(--color-hover-editar);
+}
+
+.medico-delete-button {
+  background: var(--color-fondo-estado-cancelado);
+  color: var(--color-red);
+}
+
+.medico-delete-button:hover {
+  background: var(--color-hover-eliminar);
+}

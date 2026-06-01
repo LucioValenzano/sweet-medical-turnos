@@ -1,0 +1,21 @@
+.estado {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.estado.disponible {
+  background: var(--color-fondo-estado-disponible);
+  color: var(--color-green);
+}
+
+.estado.reservado {
+  background: var(--color-fondo-estado-reservado);
+  color: var(--color-blue);
+}
+
+.estado.cancelado {
+  background: var(--color-fondo-estado-cancelado);
+  color: var(--color-red);
+}

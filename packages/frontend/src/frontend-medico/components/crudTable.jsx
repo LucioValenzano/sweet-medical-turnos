@@ -1,4 +1,8 @@
 import { useState } from "react";
+import CrudForm from "./crudForm";
+import CrudDataTable from "./crudDataTable";
+import "../styles/medico.css";
+import "../styles/crudTable.css";
 
 export default function CrudTable({
     title,
@@ -16,6 +20,12 @@ export default function CrudTable({
 
     const isEditing = editingIndex !== null;
 
+    const resetForm = () => {
+        setFormData({});
+        setErrors({});
+        setEditingIndex(null);
+    };
+
     const validateForm = () => {
         const newErrors = {};
 
@@ -27,11 +37,7 @@ export default function CrudTable({
             return;
         }
 
-        if (
-            input.type === "number" &&
-            value !== undefined &&
-            value !== ""
-        ) {
+        if (input.type === "number" && value !== undefined && value !== "") {
             const numericValue = Number(value);
 
             if (Number.isNaN(numericValue)) {
@@ -39,19 +45,13 @@ export default function CrudTable({
             return;
             }
 
-            if (
-            input.min !== undefined &&
-            numericValue < input.min
-            ) {
+            if (input.min !== undefined && numericValue < input.min) {
             newErrors[input.name] =
                 `${input.label} debe ser mayor o igual a ${input.min}`;
             return;
             }
 
-            if (
-            input.max !== undefined &&
-            numericValue > input.max
-            ) {
+            if (input.max !== undefined && numericValue > input.max) {
             newErrors[input.name] =
                 `${input.label} debe ser menor o igual a ${input.max}`;
             }
@@ -59,7 +59,6 @@ export default function CrudTable({
         });
 
         setErrors(newErrors);
-
         return Object.keys(newErrors).length === 0;
     };
 
@@ -92,9 +91,7 @@ export default function CrudTable({
         setItems([...items, formData]);
         }
 
-        setFormData({});
-        setErrors({});
-        setEditingIndex(null);
+        resetForm();
         setShowForm(false);
     };
 
@@ -106,91 +103,44 @@ export default function CrudTable({
     };
 
     const handleDelete = (index) => {
-        const updatedItems = items.filter(
-        (_, itemIndex) => itemIndex !== index
-        );
-
-        setItems(updatedItems);
+        setItems(items.filter((_, itemIndex) => itemIndex !== index));
 
         if (editingIndex === index) {
-        setFormData({});
-        setErrors({});
-        setEditingIndex(null);
+        resetForm();
         setShowForm(false);
         }
     };
 
     const handleCancel = () => {
-        setFormData({});
-        setErrors({});
-        setEditingIndex(null);
+        resetForm();
         setShowForm(false);
+    };
+
+    const handleToggleForm = () => {
+        resetForm();
+        setShowForm(!showForm);
     };
 
     return (
         <div className="medico-page">
         <h1>{title}</h1>
 
-        <button
-            className="medico-action"
-            onClick={() => {
-            setFormData({});
-            setErrors({});
-            setEditingIndex(null);
-            setShowForm(!showForm);
-            }}
-        >
+        <button className="medico-action" onClick={handleToggleForm}>
             {showForm ? "Cancelar" : buttonText}
         </button>
 
         {showForm && (
-            <form onSubmit={handleSubmit} className="medico-form">
-            <h2>{isEditing ? "Editar" : buttonText}</h2>
-
-            <div className="medico-form-grid">
-                {inputs.map((input) => (
-                <div
-                    className="medico-form-group"
-                    key={input.name}
-                >
-                    <label>{input.label}</label>
-
-                    <input
-                    name={input.name}
-                    type={input.type || "text"}
-                    placeholder={input.label}
-                    value={formData[input.name] || ""}
-                    onChange={handleChange}
-                    />
-
-                    {errors[input.name] && (
-                    <span className="medico-error">
-                        {errors[input.name]}
-                    </span>
-                    )}
-                </div>
-                ))}
-            </div>
-
-            <div className="medico-form-actions">
-                <button
-                type="submit"
-                className="medico-action medico-form-submit"
-                >
-                {isEditing
-                    ? "Guardar cambios"
-                    : "Guardar"}
-                </button>
-
-                <button
-                type="button"
-                className="medico-secondary-action"
-                onClick={handleCancel}
-                >
-                Cancelar
-                </button>
-            </div>
-            </form>
+            <CrudForm
+            title={title}
+            buttonText={buttonText}
+            isEditing={isEditing}
+            inputs={inputs}
+            formData={formData}
+            errors={errors}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+            />
         )}
 
         {items.length === 0 ? (
@@ -201,50 +151,12 @@ export default function CrudTable({
             </p>
             </div>
         ) : (
-            <table className="medico-table">
-            <thead>
-                <tr>
-                {columns.map((column) => (
-                    <th key={column.key}>
-                    {column.label}
-                    </th>
-                ))}
-                <th>Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {items.map((item, index) => (
-                <tr key={index}>
-                    {columns.map((column) => (
-                    <td key={column.key}>
-                        {item[column.key]}
-                    </td>
-                    ))}
-
-                    <td>
-                    <div className="medico-table-actions">
-                        <button
-                        type="button"
-                        className="medico-edit-button"
-                        onClick={() => handleEdit(index)}
-                        >
-                        Editar
-                        </button>
-
-                        <button
-                        type="button"
-                        className="medico-delete-button"
-                        onClick={() => handleDelete(index)}
-                        >
-                        Eliminar
-                        </button>
-                    </div>
-                    </td>
-                </tr>
-                ))}
-            </tbody>
-            </table>
+            <CrudDataTable
+            columns={columns}
+            items={items}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            />
         )}
         </div>
     );
