@@ -25,7 +25,6 @@ export default function CrudForm({
                 name={input.name}
                 value={formData[input.name] || ""}
                 onChange={onChange}
-                required={input.required}
               >
                 <option value="">
                   Seleccionar {input.label}
@@ -43,9 +42,6 @@ export default function CrudForm({
                 name={input.name}
                 value={formData[input.name] || ""}
                 onChange={onChange}
-                required={input.required}
-                min={input.min}
-                max={input.max}
                 placeholder={input.label}
               />
             )}
@@ -62,7 +58,7 @@ export default function CrudForm({
             type="submit"
             className="medico-form-submit"
         >
-            {isEditing ? "Guardar" : buttonText}
+            {isEditing ? "Guardar cambios" : "Guardar"}
         </button>
 
         <button
