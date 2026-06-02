@@ -1,9 +1,28 @@
+import { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
 import { disponibilidadesService } from "../services/disponibilidadesService";
+import { sedesService } from "../services/sedesService";
 import { DIAS_SEMANA_OPTIONS } from "../constants/diasSemana";
 
 export default function Disponibilidades() {
+  const [sedesOptions, setSedesOptions] = useState([]);
+
+  useEffect(() => {
+    const cargarSedes = async () => {
+      const sedes = await sedesService.obtener();
+
+      setSedesOptions(
+        sedes.map((sede) => ({
+          value: sede.nombre,
+          label: sede.nombre,
+        }))
+      );
+    };
+
+    cargarSedes();
+  }, []);
+
   return (
     <Layout>
       <CrudTable
@@ -39,8 +58,9 @@ export default function Disponibilidades() {
           {
             name: "sede",
             label: "Sede",
-            type: "text",
+            type: "select",
             required: true,
+            options: sedesOptions,
           },
         ]}
       />
