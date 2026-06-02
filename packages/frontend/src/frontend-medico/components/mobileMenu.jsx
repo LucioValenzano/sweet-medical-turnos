@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import "../styles/mobileMenu.css";
+import "../styles/components/mobileMenu.css";
 
 export default function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);

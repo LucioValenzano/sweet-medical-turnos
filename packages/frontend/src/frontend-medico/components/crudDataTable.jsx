@@ -1,4 +1,4 @@
-import "../styles/crudDataTable.css";
+import "../styles/components/crudDataTable.css";
 
 export default function CrudDataTable({ columns, items, onEdit, onDelete }) {
     return (

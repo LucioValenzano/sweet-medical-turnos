@@ -1,0 +1,29 @@
+.turnos-paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 1rem;
+
+  margin-top: 1.5rem;
+}
+
+.turnos-paginacion span {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.turnos-paginacion button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .turnos-paginacion {
+    flex-direction: column;
+  }
+
+  .turnos-paginacion button {
+    width: 100%;
+  }
+}

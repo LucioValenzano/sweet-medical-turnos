@@ -1,4 +1,4 @@
-import "../styles/loadingSpinner.css";
+import "../styles/components/loadingSpinner.css";
 
 export default function Loading() {
   return (

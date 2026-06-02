@@ -1,0 +1,44 @@
+.turnos-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+
+  margin-bottom: 1.5rem;
+
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+
+  padding: 1.5rem;
+}
+
+.turnos-filtros select {
+  width: 100%;
+
+  padding: 0.85rem 1rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+
+  background: var(--color-white);
+  color: var(--color-text);
+
+  outline: none;
+  transition: 0.2s;
+}
+
+.turnos-filtros select:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.turnos-filtros button {
+  align-self: stretch;
+}
+
+@media (max-width: 768px) {
+  .turnos-filtros {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+}

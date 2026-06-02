@@ -1,4 +1,4 @@
-import "../styles/crudForm.css";
+import "../styles/components/crudForm.css";
 
 export default function CrudForm({
   title,

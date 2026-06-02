@@ -1,58 +1,201 @@
+import { useEffect, useState } from "react";
 import Layout from "../components/layout";
-import "../styles/medico.css";
-import "../styles/estados.css";
+import LoadingSpinner from "../components/loadingSpinner";
+import TurnosFiltros from "../components/turnosFiltros";
+import { turnosService } from "../services/turnosService";
+import { sedesService } from "../services/sedesService";
+import "../styles/pages/medico.css";
+import "../styles/pages/turnos.css";
+import "../styles/pages/estados.css";
 
 export default function Turnos() {
+  const [turnos, setTurnos] = useState([]);
+  const [paginacion, setPaginacion] = useState(null);
+  const [numeroPagina, setNumeroPagina] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [serverError, setServerError] = useState("");
+  const [sedesOptions, setSedesOptions] = useState([]);
+
+  const [filtros, setFiltros] = useState({
+    estado: "",
+    sede: "",
+  });
+
+  useEffect(() => {
+    const cargarSedes = async () => {
+      try {
+        const sedes = await sedesService.obtener();
+        setSedesOptions(sedes);
+      } catch (error) {
+        setServerError(error.message);
+      }
+    };
+
+    cargarSedes();
+  }, []);
+
+  useEffect(() => {
+    const cargarTurnos = async () => {
+      try {
+        setLoading(true);
+        setServerError("");
+
+        const data = await turnosService.obtenerDisponibles({
+          numeroPagina,
+          limitePorPagina: 10,
+          filtros,
+        });
+
+        setTurnos(data.turnos);
+        setPaginacion(data.paginacion);
+      } catch (error) {
+        setServerError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    cargarTurnos();
+  }, [numeroPagina, filtros]);
+
+  useEffect(() => {
+    if (!serverError) return;
+
+    const timer = setTimeout(() => {
+      setServerError("");
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [serverError]);
+
+  const handleFiltroChange = (e) => {
+    const { name, value } = e.target;
+
+    setNumeroPagina(1);
+
+    setFiltros({
+      ...filtros,
+      [name]: value,
+    });
+  };
+
+  const limpiarFiltros = () => {
+    setNumeroPagina(1);
+
+    setFiltros({
+      estado: "",
+      sede: "",
+    });
+  };
+
+  const irPaginaAnterior = () => {
+    if (numeroPagina > 1) {
+      setNumeroPagina(numeroPagina - 1);
+    }
+  };
+
+  const irPaginaSiguiente = () => {
+    if (paginacion && numeroPagina < paginacion.totalPaginas) {
+      setNumeroPagina(numeroPagina + 1);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="medico-page">
+          <h1>Gestión de Turnos</h1>
+          <LoadingSpinner />
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <div className="medico-page">
-
         <h1>Gestión de Turnos</h1>
 
-        <div className="filtros">
-          <select>
-            <option>Todos</option>
-            <option>Disponibles</option>
-            <option>Reservados</option>
-            <option>Cancelados</option>
-          </select>
-        </div>
+        {serverError && (
+          <div className="medico-server-error">
+            {serverError}
+          </div>
+        )}
 
-        <table className="medico-table">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Hora</th>
-              <th>Paciente</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
+        <TurnosFiltros
+          filtros={filtros}
+          sedesOptions={sedesOptions}
+          onChange={handleFiltroChange}
+          onClear={limpiarFiltros}
+        />
 
-          <tbody>
-            <tr>
-              <td>18/06/2026</td>
-              <td>09:00</td>
-              <td>Juan Pérez</td>
-              <td>
-                <span className="estado reservado">
-                  Reservado
+        {turnos.length === 0 ? (
+          <div className="medico-empty">
+            <p>No hay turnos disponibles para mostrar.</p>
+          </div>
+        ) : (
+          <>
+            <div className="medico-table-wrapper">
+              <table className="medico-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Profesional</th>
+                    <th>Servicio</th>
+                    <th>Sede</th>
+                    <th>Costo paciente</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {turnos.map((turno) => (
+                    <tr key={turno.id}>
+                      <td>{turno.fecha}</td>
+                      <td>{turno.hora}</td>
+                      <td>{turno.profesional}</td>
+                      <td>{turno.servicio}</td>
+                      <td>{turno.sede}</td>
+                      <td>{turno.costoPaciente}</td>
+                      <td>
+                        <span className={`estado ${turno.estado.toLowerCase()}`}>
+                          {turno.estado}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {paginacion && (
+              <div className="turnos-paginacion">
+                <button
+                  type="button"
+                  className="medico-secondary-action"
+                  onClick={irPaginaAnterior}
+                  disabled={numeroPagina === 1}
+                >
+                  Anterior
+                </button>
+
+                <span>
+                  Página {paginacion.numeroPagina} de {paginacion.totalPaginas}
                 </span>
-              </td>
-            </tr>
 
-            <tr>
-              <td>19/06/2026</td>
-              <td>10:30</td>
-              <td>-</td>
-              <td>
-                <span className="estado disponible">
-                  Disponible
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
+                <button
+                  type="button"
+                  className="medico-secondary-action"
+                  onClick={irPaginaSiguiente}
+                  disabled={numeroPagina === paginacion.totalPaginas}
+                >
+                  Siguiente
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </Layout>
   );

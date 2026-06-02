@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
-import "../styles/medico.css";
-import "../styles/crudTable.css";
+import "../styles/pages/medico.css";
+import "../styles/components/crudTable.css";
 
 export default function CrudTable({
     title,

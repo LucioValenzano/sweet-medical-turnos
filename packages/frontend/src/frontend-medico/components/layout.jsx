@@ -1,6 +1,6 @@
 import Sidebar from "./sidebar";
 import MobileMenu from "./mobileMenu";
-import "../styles/layout.css";
+import "../styles/components/layout.css";
 
 export default function Layout({ children }) {
   return (

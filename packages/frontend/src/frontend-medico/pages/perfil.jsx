@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import { perfilService } from "../services/perfilService";
-import "../styles/perfil.css";
+import "../styles/pages/perfil.css";
 
 export default function Perfil() {
   const [editando, setEditando] = useState(false);
