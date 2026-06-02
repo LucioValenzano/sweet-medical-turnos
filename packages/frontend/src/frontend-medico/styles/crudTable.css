@@ -22,3 +22,18 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
+
+.medico-server-error {
+  background: var(--color-fondo-estado-cancelado);
+  color: var(--color-red);
+
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius);
+
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+
+  font-weight: 600;
+
+  box-shadow: var(--shadow);
+}

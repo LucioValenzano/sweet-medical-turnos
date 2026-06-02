@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
+import LoadingSpinner from "./loadingSpinner";
 import "../styles/medico.css";
 import "../styles/crudTable.css";
 
@@ -39,6 +40,16 @@ export default function CrudTable({
 
         cargarDatos();
     }, [service]);
+
+    useEffect(() => {
+        if (!serverError) return;
+
+        const timer = setTimeout(() => {
+            setServerError("");
+        }, 5000);
+
+        return () => clearTimeout(timer);
+    }, [serverError]);
 
     const resetForm = () => {
         setFormData({});
@@ -170,6 +181,15 @@ export default function CrudTable({
         setShowForm(!showForm);
     };
 
+    if (loading) {
+        return (
+            <div className="medico-page">
+                <h1>{title}</h1>
+                <LoadingSpinner />
+            </div>
+        );
+    }
+
     return (
         <div className="medico-page">
             <h1>{title}</h1>
@@ -178,10 +198,10 @@ export default function CrudTable({
             {showForm ? "Cancelar" : buttonText}
             </button>
 
-            {loading && <p>Cargando...</p>}
-
             {serverError && (
-            <p className="medico-error">{serverError}</p>
+                <div className="medico-server-error">
+                    {serverError}
+                </div>
             )}
 
             {showForm && (
