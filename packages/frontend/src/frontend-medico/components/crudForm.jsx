@@ -25,6 +25,7 @@ export default function CrudForm({
                 name={input.name}
                 value={formData[input.name] || ""}
                 onChange={onChange}
+                disabled={isEditing && input.disabledOnEdit}
               >
                 <option value="">
                   Seleccionar {input.label}
@@ -43,6 +44,7 @@ export default function CrudForm({
                 value={formData[input.name] || ""}
                 onChange={onChange}
                 placeholder={input.label}
+                disabled={isEditing && input.disabledOnEdit}
               />
             )}
 
@@ -52,24 +54,20 @@ export default function CrudForm({
           </div>
         ))}
       </div>
-      
+
       <div className="medico-form-actions">
-        <button
-            type="submit"
-            className="medico-form-submit"
-        >
-            {isEditing ? "Guardar cambios" : "Guardar"}
+        <button type="submit" className="medico-form-submit">
+          {isEditing ? "Guardar cambios" : "Guardar"}
         </button>
 
         <button
-            type="button"
-            onClick={onCancel}
-            className="medico-form-cancel"
+          type="button"
+          onClick={onCancel}
+          className="medico-form-cancel"
         >
-            Cancelar
+          Cancelar
         </button>
-    </div>
-    
+      </div>
     </form>
   );
 }

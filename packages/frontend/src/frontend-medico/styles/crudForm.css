@@ -48,6 +48,13 @@
   box-shadow: var(--shadow);
 }
 
+.medico-form-group input:disabled,
+.medico-form-group select:disabled {
+  background: var(--color-background);
+  color: var(--color-text-light);
+  cursor: not-allowed;
+}
+
 .medico-form-actions {
   display: flex;
   gap: 0.8rem;

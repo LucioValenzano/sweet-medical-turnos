@@ -1,5 +1,6 @@
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
+import { especialidadesService } from "../services/especialidadesService";
 
 export default function Especialidades() {
   return (
@@ -13,11 +14,29 @@ export default function Especialidades() {
           { key: "costo", label: "Costo" },
         ]}
         inputs={[
-          { name: "especialidad", label: "Especialidad", type: "text", required: true },
-          { name: "duracion", label: "Duración", type: "number", required: true, min: 1 },
-          { name: "costo", label: "Costo", type: "number", required: true, min: 0 },
+          {
+            name: "especialidad",
+            label: "Especialidad",
+            type: "text",
+            required: true,
+            disabledOnEdit: true,
+          },
+          {
+            name: "duracion",
+            label: "Duración",
+            type: "number",
+            required: true,
+            min: 1,
+          },
+          {
+            name: "costo",
+            label: "Costo",
+            type: "number",
+            required: true,
+            min: 0,
+          },
         ]}
-        initialData={[]}
+        service={especialidadesService}
       />
     </Layout>
   );

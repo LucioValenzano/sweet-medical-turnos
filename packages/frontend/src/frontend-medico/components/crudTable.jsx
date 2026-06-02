@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import "../styles/medico.css";
@@ -11,14 +11,34 @@ export default function CrudTable({
     columns,
     inputs,
     initialData = [],
+    service,
 }) {
     const [items, setItems] = useState(initialData);
     const [showForm, setShowForm] = useState(false);
     const [formData, setFormData] = useState({});
     const [editingIndex, setEditingIndex] = useState(null);
     const [errors, setErrors] = useState({});
-
     const isEditing = editingIndex !== null;
+    const [loading, setLoading] = useState(false);
+    const [serverError, setServerError] = useState("");
+
+    useEffect(() => {
+        if (!service) return;
+
+        const cargarDatos = async () => {
+            try {
+            setLoading(true);
+            const data = await service.obtener();
+            setItems(data);
+            } catch (error) {
+            setServerError(error.message);
+            } finally {
+            setLoading(false);
+            }
+        };
+
+        cargarDatos();
+    }, [service]);
 
     const resetForm = () => {
         setFormData({});
@@ -78,21 +98,38 @@ export default function CrudTable({
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!validateForm()) return;
 
-        if (isEditing) {
-        const updatedItems = [...items];
-        updatedItems[editingIndex] = formData;
-        setItems(updatedItems);
-        } else {
-        setItems([...items, formData]);
-        }
+        try {
+            setServerError("");
 
-        resetForm();
-        setShowForm(false);
+            if (service) {
+            if (isEditing) {
+                const itemId = items[editingIndex].id;
+                const data = await service.actualizar(itemId, formData);
+                setItems(data);
+            } else {
+                const data = await service.crear(formData);
+                setItems(data);
+            }
+            } else {
+            if (isEditing) {
+                const updatedItems = [...items];
+                updatedItems[editingIndex] = formData;
+                setItems(updatedItems);
+            } else {
+                setItems([...items, formData]);
+            }
+            }
+
+            resetForm();
+            setShowForm(false);
+        } catch (error) {
+            setServerError(error.message);
+        }
     };
 
     const handleEdit = (index) => {
@@ -102,12 +139,24 @@ export default function CrudTable({
         setShowForm(true);
     };
 
-    const handleDelete = (index) => {
-        setItems(items.filter((_, itemIndex) => itemIndex !== index));
+    const handleDelete = async (index) => {
+        try {
+            setServerError("");
 
-        if (editingIndex === index) {
-        resetForm();
-        setShowForm(false);
+            if (service) {
+            const itemId = items[index].id;
+            const data = await service.eliminar(itemId);
+            setItems(data);
+            } else {
+            setItems(items.filter((_, itemIndex) => itemIndex !== index));
+            }
+
+            if (editingIndex === index) {
+            resetForm();
+            setShowForm(false);
+            }
+        } catch (error) {
+            setServerError(error.message);
         }
     };
 
@@ -123,41 +172,47 @@ export default function CrudTable({
 
     return (
         <div className="medico-page">
-        <h1>{title}</h1>
+            <h1>{title}</h1>
 
-        <button className="medico-action" onClick={handleToggleForm}>
+            <button className="medico-action" onClick={handleToggleForm}>
             {showForm ? "Cancelar" : buttonText}
-        </button>
+            </button>
 
-        {showForm && (
+            {loading && <p>Cargando...</p>}
+
+            {serverError && (
+            <p className="medico-error">{serverError}</p>
+            )}
+
+            {showForm && (
             <CrudForm
-            title={title}
-            buttonText={buttonText}
-            isEditing={isEditing}
-            inputs={inputs}
-            formData={formData}
-            errors={errors}
-            onChange={handleChange}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
+                title={title}
+                buttonText={buttonText}
+                isEditing={isEditing}
+                inputs={inputs}
+                formData={formData}
+                errors={errors}
+                onChange={handleChange}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
             />
-        )}
+            )}
 
-        {items.length === 0 ? (
+            {items.length === 0 ? (
             <div className="medico-empty">
-            <p>
+                <p>
                 {emptyMessage ||
-                `No hay ${title.toLowerCase()} cargadas. Para poder ver la tabla con casos, usá el botón de agregar.`}
-            </p>
+                    `No hay ${title.toLowerCase()} cargadas. Para poder ver la tabla con casos, usá el botón de agregar.`}
+                </p>
             </div>
-        ) : (
+            ) : (
             <CrudDataTable
-            columns={columns}
-            items={items}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+                columns={columns}
+                items={items}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
             />
-        )}
+            )}
         </div>
     );
 }
