@@ -109,7 +109,7 @@ export default function CrudTable({
             if (service) {
             if (isEditing) {
                 const itemId = items[editingIndex].id;
-                const data = await service.actualizar(itemId, formData);
+                const data = await service.actualizar(itemId, formData, items);
                 setItems(data);
             } else {
                 const data = await service.crear(formData);
@@ -145,7 +145,7 @@ export default function CrudTable({
 
             if (service) {
             const itemId = items[index].id;
-            const data = await service.eliminar(itemId);
+            const data = await service.eliminar(itemId, items);
             setItems(data);
             } else {
             setItems(items.filter((_, itemIndex) => itemIndex !== index));

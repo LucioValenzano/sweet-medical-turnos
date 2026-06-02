@@ -1,0 +1,113 @@
+import { apiRequest } from "./api";
+import {
+  DIAS_SEMANA,
+  DIAS_SEMANA_TEXTO,
+  DIAS_SEMANA_ORDEN,
+} from "../constants/diasSemana";
+
+const MEDICO_ID = "6a0a75da71c6f36a6bf9d2e0";
+
+function obtenerDiaSemana(diaSemana) {
+    if (typeof diaSemana === "number") {
+        return DIAS_SEMANA[diaSemana];
+    }
+
+    return diaSemana;
+}
+
+function ordenarDisponibilidades(disponibilidades) {
+    return [...disponibilidades].sort((a, b) => {
+        const ordenDiaA = DIAS_SEMANA_ORDEN[a.diaSemana] || 99;
+        const ordenDiaB = DIAS_SEMANA_ORDEN[b.diaSemana] || 99;
+
+        if (ordenDiaA !== ordenDiaB) {
+        return ordenDiaA - ordenDiaB;
+        }
+
+        return a.desde.localeCompare(b.desde);
+    });
+}
+
+function mapearDesdeBack(disponibilidad, index) {
+    const diaSemana = obtenerDiaSemana(disponibilidad.diaSemana);
+
+    return {
+        id: index,
+        dia: DIAS_SEMANA_TEXTO[diaSemana] || diaSemana,
+        diaSemana,
+        desde: disponibilidad.horaDesde,
+        hasta: disponibilidad.horaHasta,
+        sede: disponibilidad.sede,
+    };
+}
+
+function mapearHaciaBack(disponibilidad) {
+    return {
+        diaSemana: disponibilidad.diaSemana,
+        horaDesde: disponibilidad.desde,
+        horaHasta: disponibilidad.hasta,
+        sede: disponibilidad.sede,
+    };
+}
+
+export const disponibilidadesService = {
+    obtener: async () => {
+        const disponibilidades = await apiRequest(
+        `/medicos/${MEDICO_ID}/disponibilidades`
+        );
+
+        return ordenarDisponibilidades(
+        disponibilidades.map(mapearDesdeBack)
+        );
+    },
+
+    crear: async (data) => {
+        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        method: "POST",
+        body: JSON.stringify({
+            diaSemana: data.diaSemana,
+            horaDesde: data.desde,
+            horaHasta: data.hasta,
+            sede: data.sede,
+        }),
+        });
+
+        return await disponibilidadesService.obtener();
+    },
+
+    actualizar: async (id, data, items) => {
+        const disponibilidadesActualizadas = items.map((item) => {
+        if (item.id !== id) return item;
+
+        return {
+            ...item,
+            ...data,
+            dia: DIAS_SEMANA_TEXTO[data.diaSemana],
+        };
+        });
+
+        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        method: "PUT",
+        body: JSON.stringify({
+            disponibilidades: disponibilidadesActualizadas.map(mapearHaciaBack),
+        }),
+        });
+
+        return await disponibilidadesService.obtener();
+    },
+
+    eliminar: async (id, items) => {
+        const disponibilidadesActualizadas = items.filter(
+        (item) => item.id !== id
+        );
+
+        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        method: "PUT",
+        body: JSON.stringify({
+            disponibilidades: disponibilidadesActualizadas.map(mapearHaciaBack),
+        }),
+        });
+
+        return await disponibilidadesService.obtener();
+    },
+};

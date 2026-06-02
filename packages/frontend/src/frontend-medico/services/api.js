@@ -9,9 +9,15 @@ export async function apiRequest(endpoint, options = {}) {
         ...options,
     });
 
+    const data = await response.json().catch(() => null);
+
     if (!response.ok) {
-        throw new Error("Error en la comunicación con el servidor");
+        throw new Error(
+        data?.error?.message ||
+        data?.message ||
+        "Error en la comunicación con el servidor"
+        );
     }
 
-    return response.json();
+    return data;
 }
