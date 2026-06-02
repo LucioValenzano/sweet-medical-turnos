@@ -1,5 +1,6 @@
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
+import { practicasService } from "../services/practicasService";
 
 export default function Practicas() {
   return (
@@ -7,6 +8,7 @@ export default function Practicas() {
       <CrudTable
         title="Prácticas"
         buttonText="Agregar Práctica"
+        service={practicasService}
         columns={[
           { key: "codigo", label: "Código" },
           { key: "nombre", label: "Nombre" },
@@ -14,12 +16,35 @@ export default function Practicas() {
           { key: "costo", label: "Costo" },
         ]}
         inputs={[
-          { name: "codigo", label: "Código", type: "text", required: true },
-          { name: "nombre", label: "Nombre", type: "text", required: true },
-          { name: "duracion", label: "Duración", type: "number", required: true, min: 1 },
-          { name: "costo", label: "Costo", type: "number", required: true, min: 0 },
+          {
+            name: "codigo",
+            label: "Código",
+            type: "text",
+            required: true,
+            disabledOnEdit: true,
+          },
+          {
+            name: "nombre",
+            label: "Nombre",
+            type: "text",
+            required: true,
+            disabledOnEdit: true,
+          },
+          {
+            name: "duracion",
+            label: "Duración",
+            type: "number",
+            required: true,
+            min: 1,
+          },
+          {
+            name: "costo",
+            label: "Costo",
+            type: "number",
+            required: true,
+            min: 0,
+          },
         ]}
-        initialData={[]}
       />
     </Layout>
   );
