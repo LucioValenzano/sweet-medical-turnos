@@ -9,9 +9,10 @@ import EstadoTurno from "../../domain/enums/EstadoTurno.js";
 import { obtenerDiaSemana } from "../../domain/utils/DiaSemana.utils.js";
 import { Errores } from "../../domain/enums/Messages.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../../errors/AppError.js";
+import { authService } from "./authService";
 
+const MEDICO_ID = authService.getMedicoId();
 const TURNO_ID = "507f1f77bcf86cd799439099";
-const MEDICO_ID = "507f1f77bcf86cd799439020";
 const PACIENTE_ID = "507f1f77bcf86cd799439010";
 const OTRO_PACIENTE_ID = "507f1f77bcf86cd799439013";
 const obraSocialId = "507f1f77bcf86cd799439011";

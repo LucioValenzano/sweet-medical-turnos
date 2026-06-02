@@ -1,6 +1,7 @@
 import { apiRequest } from "./api";
+import { authService } from "./authService";
 
-const MEDICO_ID = "6a0a75da71c6f36a6bf9d2e0";
+const MEDICO_ID = authService.getMedicoId();
 
 export const practicasService = {
     obtener: async () => {

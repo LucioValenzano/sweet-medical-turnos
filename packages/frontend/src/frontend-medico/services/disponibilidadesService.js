@@ -4,8 +4,9 @@ import {
   DIAS_SEMANA_TEXTO,
   DIAS_SEMANA_ORDEN,
 } from "../constants/diasSemana";
+import { authService } from "./authService";
 
-const MEDICO_ID = "6a0a75da71c6f36a6bf9d2e0";
+const MEDICO_ID = authService.getMedicoId();
 
 function obtenerDiaSemana(diaSemana) {
     if (typeof diaSemana === "number") {

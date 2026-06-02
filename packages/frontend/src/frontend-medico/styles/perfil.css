@@ -8,37 +8,44 @@
 
 .perfil-form {
   background: var(--color-white);
-
-
   padding: 2rem;
-
   border-radius: var(--radius);
-
   box-shadow: var(--shadow);
-
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
+}
+
+.perfil-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.perfil-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-light);
 }
 
 .perfil-form input {
   padding: 0.9rem;
-
   border: 1px solid var(--color-border);
-
   border-radius: var(--radius);
+}
+
+.perfil-form input:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+  outline: none;
 }
 
 .perfil-form button {
   background: var(--color-primary);
   color: var(--color-white);
-
   border: none;
-
   border-radius: var(--radius);
-
   padding: 0.9rem;
-
   cursor: pointer;
 }
 
@@ -47,11 +54,11 @@
 }
 
 .perfil-form input:disabled {
-  background-color: #f3f4f6;
-  color: #555;
+  background-color: var(--color-background);
+  color: var(--color-text-light);
   cursor: not-allowed;
 }
 
 .perfil-form input:disabled::placeholder {
-  color: #777;
+  color: var(--color-text-light);
 }
