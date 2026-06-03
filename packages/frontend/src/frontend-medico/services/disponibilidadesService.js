@@ -1,8 +1,8 @@
 import { apiRequest } from "./api";
 import {
-  DIAS_SEMANA,
-  DIAS_SEMANA_TEXTO,
-  DIAS_SEMANA_ORDEN,
+    DIAS_SEMANA,
+    DIAS_SEMANA_TEXTO,
+    DIAS_SEMANA_ORDEN,
 } from "../constants/diasSemana";
 import { authService } from "./authService";
 
@@ -14,6 +14,16 @@ function obtenerDiaSemana(diaSemana) {
     }
 
     return diaSemana;
+}
+
+function obtenerNombreSede(sede) {
+    if (!sede) return "";
+
+    if (typeof sede === "string") {
+        return sede;
+    }
+
+    return sede.nombre || "";
 }
 
 function ordenarDisponibilidades(disponibilidades) {
@@ -31,6 +41,7 @@ function ordenarDisponibilidades(disponibilidades) {
 
 function mapearDesdeBack(disponibilidad, index) {
     const diaSemana = obtenerDiaSemana(disponibilidad.diaSemana);
+    const sedeNombre = obtenerNombreSede(disponibilidad.sede);
 
     return {
         id: index,
@@ -38,7 +49,7 @@ function mapearDesdeBack(disponibilidad, index) {
         diaSemana,
         desde: disponibilidad.horaDesde,
         hasta: disponibilidad.horaHasta,
-        sede: disponibilidad.sede,
+        sede: sedeNombre,
     };
 }
 
@@ -47,7 +58,7 @@ function mapearHaciaBack(disponibilidad) {
         diaSemana: disponibilidad.diaSemana,
         horaDesde: disponibilidad.desde,
         horaHasta: disponibilidad.hasta,
-        sede: disponibilidad.sede,
+        sede: obtenerNombreSede(disponibilidad.sede),
     };
 }
 
@@ -84,6 +95,7 @@ export const disponibilidadesService = {
             ...item,
             ...data,
             dia: DIAS_SEMANA_TEXTO[data.diaSemana],
+            sede: obtenerNombreSede(data.sede),
         };
         });
 
