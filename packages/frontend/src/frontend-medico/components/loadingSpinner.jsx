@@ -1,9 +1,11 @@
 import "../styles/components/loadingSpinner.css";
 
-export default function Loading() {
+export default function LoadingSpinner({ small = false }) {
   return (
-    <div className="loading-container">
-      <div className="loading-spinner"></div>
-    </div>
+    <div
+      className={`loading-spinner ${
+        small ? "loading-spinner-small" : ""
+      }`}
+    />
   );
 }

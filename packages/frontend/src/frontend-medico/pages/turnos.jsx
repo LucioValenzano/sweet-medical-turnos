@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import TurnosFiltros from "../components/turnosFiltros";
+import MotivoModal from "../components/motivoModal";
 import { turnosService } from "../services/turnosService";
 import { sedesService } from "../services/sedesService";
 import "../styles/pages/medico.css";
@@ -10,16 +11,41 @@ import "../styles/pages/estados.css";
 
 export default function Turnos() {
   const [turnos, setTurnos] = useState([]);
+  const [processingTurnoId, setProcessingTurnoId] = useState(null);
   const [paginacion, setPaginacion] = useState(null);
   const [numeroPagina, setNumeroPagina] = useState(1);
   const [loading, setLoading] = useState(true);
   const [serverError, setServerError] = useState("");
   const [sedesOptions, setSedesOptions] = useState([]);
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
+  const [motivoCancelacion, setMotivoCancelacion] = useState("");
 
   const [filtros, setFiltros] = useState({
     estado: "",
     sede: "",
+    direccion: "asc",
   });
+
+  const cargarTurnos = async () => {
+    try {
+      setLoading(true);
+      setServerError("");
+
+      const data = await turnosService.obtener({
+        numeroPagina,
+        limitePorPagina: 10,
+        filtros,
+      });
+
+      setTurnos(data.turnos);
+      setPaginacion(data.paginacion);
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const cargarSedes = async () => {
@@ -35,26 +61,6 @@ export default function Turnos() {
   }, []);
 
   useEffect(() => {
-    const cargarTurnos = async () => {
-      try {
-        setLoading(true);
-        setServerError("");
-
-        const data = await turnosService.obtenerDisponibles({
-          numeroPagina,
-          limitePorPagina: 10,
-          filtros,
-        });
-
-        setTurnos(data.turnos);
-        setPaginacion(data.paginacion);
-      } catch (error) {
-        setServerError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     cargarTurnos();
   }, [numeroPagina, filtros]);
 
@@ -85,7 +91,67 @@ export default function Turnos() {
     setFiltros({
       estado: "",
       sede: "",
+      direccion: "asc",
     });
+  };
+
+  const handleCancelarTurno = (turno) => {
+    setTurnoSeleccionado(turno);
+    setMotivoCancelacion("");
+    setModalAbierto(true);
+  };
+
+  const confirmarCancelacion = async () => {
+    if (!motivoCancelacion.trim()) {
+      setServerError("El motivo de cancelación es obligatorio.");
+      return;
+    }
+
+    try {
+      setProcessingTurnoId(turnoSeleccionado.id);
+      setServerError("");
+
+      await turnosService.cancelar(
+        turnoSeleccionado.id,
+        motivoCancelacion
+      );
+
+      setModalAbierto(false);
+      setTurnoSeleccionado(null);
+      setMotivoCancelacion("");
+
+      await cargarTurnos();
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setProcessingTurnoId(null);
+    }
+  };
+
+  const cerrarModal = () => {
+    setModalAbierto(false);
+    setTurnoSeleccionado(null);
+    setMotivoCancelacion("");
+  };
+
+  const handleRealizarTurno = async (turno) => {
+    const confirmar = window.confirm(
+      "¿Confirmás que querés marcar este turno como realizado?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+      setProcessingTurnoId(turno.id);
+      setServerError("");
+
+      await turnosService.realizar(turno.id);
+      await cargarTurnos();
+    } catch (error) {
+      setServerError(error.message);
+    } finally {
+      setProcessingTurnoId(null);
+    }
   };
 
   const irPaginaAnterior = () => {
@@ -131,7 +197,7 @@ export default function Turnos() {
 
         {turnos.length === 0 ? (
           <div className="medico-empty">
-            <p>No hay turnos disponibles para mostrar.</p>
+            <p>No se encontraron turnos para los filtros seleccionados.</p>
           </div>
         ) : (
           <>
@@ -142,10 +208,12 @@ export default function Turnos() {
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Profesional</th>
+                    <th>Paciente</th>
                     <th>Servicio</th>
                     <th>Sede</th>
                     <th>Costo paciente</th>
                     <th>Estado</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
 
@@ -155,6 +223,7 @@ export default function Turnos() {
                       <td>{turno.fecha}</td>
                       <td>{turno.hora}</td>
                       <td>{turno.profesional}</td>
+                      <td>{turno.paciente}</td>
                       <td>{turno.servicio}</td>
                       <td>{turno.sede}</td>
                       <td>{turno.costoPaciente}</td>
@@ -162,6 +231,46 @@ export default function Turnos() {
                         <span className={`estado ${turno.estado.toLowerCase()}`}>
                           {turno.estado}
                         </span>
+                      </td>
+
+                      <td>
+                        <div className="turnos-acciones">
+                          <button
+                            type="button"
+                            className="medico-delete-button"
+                            onClick={() => handleCancelarTurno(turno)}
+                            disabled={
+                              processingTurnoId === turno.id ||
+                              turno.estado === "CANCELADO" ||
+                              turno.estado === "REALIZADO"
+                            }
+                          >
+                            {processingTurnoId === turno.id ? (
+                              <LoadingSpinner small />
+                            ) : (
+                              "Cancelar"
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="medico-edit-button"
+                            onClick={() => handleRealizarTurno(turno)}
+                            disabled={
+                              processingTurnoId === turno.id ||
+                              (
+                                turno.estado !== "RESERVADO" &&
+                                turno.estado !== "CONFIRMADO"
+                              )
+                            }
+                          >
+                            {processingTurnoId === turno.id ? (
+                              <LoadingSpinner small />
+                            ) : (
+                              "Realizar"
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -195,6 +304,16 @@ export default function Turnos() {
               </div>
             )}
           </>
+        )}
+
+        {modalAbierto && (
+          <MotivoModal
+            title="Cancelar turno"
+            motivo={motivoCancelacion}
+            onMotivoChange={setMotivoCancelacion}
+            onConfirm={confirmarCancelacion}
+            onCancel={cerrarModal}
+          />
         )}
       </div>
     </Layout>

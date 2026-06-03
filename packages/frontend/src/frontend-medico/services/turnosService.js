@@ -1,64 +1,75 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
 
-function formatearFecha(fechaHora) {
-    return new Date(fechaHora).toLocaleDateString("es-AR");
-}
+function separarFechaHora(fechaHora) {
+    const [fecha, horaCompleta] = fechaHora.split(", ");
+    const hora = horaCompleta?.slice(0, 5) || "-";
 
-function formatearHora(fechaHora) {
-    return new Date(fechaHora).toLocaleTimeString("es-AR", {
-        hour: "2-digit",
-        minute: "2-digit",
-    });
+    return { fecha, hora };
 }
 
 function mapearTurno(turno) {
+    const { fecha, hora } = separarFechaHora(turno.fechaHora);
+
     return {
         id: turno.id,
-        fecha: formatearFecha(turno.fechaHora),
-        hora: formatearHora(turno.fechaHora),
-        profesional: turno.profesional,
-        servicio: turno.especialidad || turno.practica || "-",
-        sede: turno.sede,
+        fecha,
+        hora,
+        profesional: turno.medico?.nombre || "-",
+        paciente: turno.paciente?.nombre || "-",
+        servicio: turno.especialidad?.nombre || turno.practica?.nombre || "-",
+        sede: turno.sede?.nombre || "-",
         estado: turno.estado,
-        costoPaciente: turno.costoPaciente ?? "-",
+        costoPaciente: turno.costo ?? "-",
     };
 }
 
 export const turnosService = {
-    obtenerDisponibles: async ({
-        numeroPagina = 1,
-        limitePorPagina = 10,
-        filtros = {},
-    } = {}) => {
+    obtener: async ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) => {
         const medicoId = authService.getMedicoId();
-        const { obraSocialId, planId } = authService.getPacienteContext();
+
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
 
         const params = new URLSearchParams({
-        obraSocialId,
-        planId,
         medicoId,
         numeroPagina,
         limitePorPagina,
-        ordenarPor: filtros.ordenarPor || "fecha",
         direccion: filtros.direccion || "asc",
+        fechaHoraDesde: hoy.toISOString(),
         });
 
-        if (filtros.estado) {
-        params.append("estado", filtros.estado);
-        }
+        if (filtros.estado) params.append("estado", filtros.estado);
+        if (filtros.sede) params.append("sede", filtros.sede);
 
-        if (filtros.sede) {
-        params.append("sede", filtros.sede);
-        }
-
-        const response = await apiRequest(
-        `/turnos/disponibles?${params.toString()}`
-        );
+        const response = await apiRequest(`/turnos?${params.toString()}`);
 
         return {
         turnos: response.data.map(mapearTurno),
         paginacion: response.paginacion,
         };
+    },
+
+    cancelar: async (turnoId, motivo) => {
+        const medicoId = authService.getMedicoId();
+
+        return await apiRequest(`/turnos/${turnoId}/cancelar`, {
+        method: "PATCH",
+        body: JSON.stringify({
+            medicoId,
+            motivo,
+        }),
+        });
+    },
+
+    realizar: async (turnoId) => {
+        const medicoId = authService.getMedicoId();
+
+        return await apiRequest(`/turnos/${turnoId}/realizar`, {
+        method: "PATCH",
+        body: JSON.stringify({
+            medicoId,
+        }),
+        });
     },
 };

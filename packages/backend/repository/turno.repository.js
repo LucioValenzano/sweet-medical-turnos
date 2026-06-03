@@ -6,6 +6,49 @@ export class TurnoRepository {
         this.model = model;
     }
 
+    async obtenerTurnosPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+        const query = this.#crearQueryGestionTurnos(filtros);
+        const sort = { fechaHora: filtros.direccion === "desc" ? -1 : 1 };
+        const skip = (numeroPagina - 1) * limitePorPagina;
+
+        const [turnos, totalTurnos] = await Promise.all([
+            this.model.find(query).sort(sort).skip(skip).limit(limitePorPagina).lean(),
+            this.model.countDocuments(query),
+        ]);
+
+        return { turnos, totalTurnos };
+    }
+
+    #crearQueryGestionTurnos(filtros = {}) {
+        const query = {};
+
+        if (filtros.medicoId !== undefined) {
+            query["medico.id"] = String(filtros.medicoId);
+        }
+
+        if (filtros.estado !== undefined) {
+            query.estado = filtros.estado;
+        }
+
+        if (filtros.sede !== undefined) {
+            query["sede.nombre"] = new RegExp(`^${filtros.sede}$`, "i");
+        }
+
+        if (filtros.fechaHoraDesde || filtros.fechaHoraHasta) {
+            query.fechaHora = {};
+
+            if (filtros.fechaHoraDesde) {
+            query.fechaHora.$gte = filtros.fechaHoraDesde;
+            }
+
+            if (filtros.fechaHoraHasta) {
+            query.fechaHora.$lte = filtros.fechaHoraHasta;
+            }
+        }
+
+        return query;
+    }
+
     async obtenerTodos() {
         return this.model.find({ estado: EstadoTurno.DISPONIBLE }).lean();
     }

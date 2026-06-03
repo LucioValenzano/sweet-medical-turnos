@@ -28,6 +28,31 @@ export class TurnoService {
         this.agenda = new Agenda();
     }
 
+    async buscarTurnos({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+        numeroPagina = Number(numeroPagina);
+        limitePorPagina = Number(limitePorPagina);
+
+        this.#validarPaginacion(numeroPagina, limitePorPagina);
+
+        const { turnos, totalTurnos } = await this.turnoRepository.obtenerTurnosPaginados(
+            numeroPagina,
+            limitePorPagina,
+            filtros,
+        );
+
+        const turnosMapeados = turnos.map((turno) => this.#serializar(turno));
+
+        const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
+
+        return {
+            turnos: turnosMapeados,
+            numeroPagina,
+            limitePorPagina,
+            totalPaginas,
+            totalTurnos,
+        };
+    }
+
     async buscarDisponibles({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
         numeroPagina = Number(numeroPagina);
         limitePorPagina = Number(limitePorPagina);
@@ -496,7 +521,7 @@ export class TurnoService {
 
     #serializar(turno) {
         return {
-            id: turno.id,
+            id: String(turno._id ?? turno.id),
             medico: {
                 id: turno.medico?.id,
                 nombre: turno.medico?.nombre,

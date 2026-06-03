@@ -1,0 +1,78 @@
+.motivo-modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  z-index: 2000;
+}
+
+.motivo-modal {
+  width: min(420px, 90vw);
+
+  background: var(--color-white);
+
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+
+  padding: 1.5rem;
+}
+
+.motivo-modal h2 {
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.motivo-modal label {
+  display: block;
+  margin-bottom: 0.4rem;
+
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+
+.motivo-modal textarea {
+  width: 100%;
+  min-height: 120px;
+
+  padding: 0.85rem 1rem;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+
+  resize: vertical;
+  outline: none;
+
+  font: inherit;
+}
+
+.motivo-modal textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.motivo-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+
+  margin-top: 1.2rem;
+}
+
+.motivo-modal-confirm {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .motivo-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .motivo-modal-actions button {
+    width: 100%;
+  }
+}

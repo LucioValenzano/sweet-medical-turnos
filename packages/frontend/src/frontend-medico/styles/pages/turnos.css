@@ -18,6 +18,26 @@
   cursor: not-allowed;
 }
 
+.turnos-acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.turnos-acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .turnos-acciones {
+    flex-direction: column;
+  }
+
+  .turnos-acciones button {
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .turnos-paginacion {
     flex-direction: column;

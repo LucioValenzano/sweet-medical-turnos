@@ -9,6 +9,71 @@ export class TurnoController {
         this.turnoService = service;
     }
 
+    buscarTurnos = async (req, res, next) => {
+        try {
+            const paginacion = this.#extraerPaginacion(req.query);
+            const filtros = this.#extraerFiltrosGestionTurnos(req.query);
+
+            const resultado = await this.turnoService.buscarTurnos({
+            ...paginacion,
+            filtros,
+            });
+
+            return res.status(200).json({
+            status: "success",
+            data: resultado.turnos,
+            paginacion: {
+                numeroPagina: resultado.numeroPagina,
+                limitePorPagina: resultado.limitePorPagina,
+                totalPaginas: resultado.totalPaginas,
+                totalTurnos: resultado.totalTurnos,
+            },
+            });
+        } catch (error) {
+            return next(error);
+        }
+    };
+
+    #extraerFiltrosGestionTurnos(query = {}) {
+        const filtros = {};
+
+        if (query.medicoId !== undefined) {
+            filtros.medicoId = this.#validarObjectId(query.medicoId, "medicoId");
+        }
+
+        if (query.estado !== undefined && query.estado !== "") {
+            const estadosValidos = Object.values(EstadoTurno);
+
+            if (!estadosValidos.includes(query.estado)) {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("estado"));
+            }
+
+            filtros.estado = query.estado;
+        }
+
+        if (query.sede !== undefined && query.sede !== "") {
+            filtros.sede = this.#validarString(query.sede, "sede");
+        }
+
+        this.#aplicarFiltrosFecha(filtros, query);
+
+        if (query.direccion !== undefined) {
+            const direccionesValidas = ["asc", "desc"];
+
+            if (!direccionesValidas.includes(query.direccion)) {
+            throw new BadRequestError(Errores.TIPO.DIRECCION_INVALIDA);
+            }
+
+            filtros.direccion = query.direccion;
+        }
+
+        filtros.direccion = filtros.direccion ?? "asc";
+
+        this.#validarRangoFechas(filtros);
+
+        return filtros;
+    }
+
     buscarDisponibles = async (req, res, next) => {
         try {
             const paginacion = this.#extraerPaginacion(req.query)

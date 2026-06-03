@@ -35,6 +35,15 @@ export default function TurnosFiltros({
         ))}
       </select>
 
+      <select
+        name="direccion"
+        value={filtros.direccion}
+        onChange={onChange}
+      >
+        <option value="asc">Más próximos primero</option>
+        <option value="desc">Más lejanos primero</option>
+      </select>
+
       <button
         type="button"
         className="medico-secondary-action"

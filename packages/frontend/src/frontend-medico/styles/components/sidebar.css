@@ -1,42 +1,31 @@
 .sidebar {
   width: 260px;
-  min-height: 100vh;
-
+  height: 100%;
   flex-shrink: 0;
-
   background: var(--color-primary);
   color: var(--color-white);
-
   padding: 2rem 1rem;
-
   display: flex;
   flex-direction: column;
 }
 
 .sidebar h2 {
   margin-bottom: 2rem;
-
   text-align: center;
-
   font-size: 1.4rem;
 }
 
 .sidebar nav {
   display: flex;
   flex-direction: column;
-
   gap: 0.5rem;
 }
 
 .sidebar-link {
   color: var(--color-white);
-
   text-decoration: none;
-
   padding: 0.9rem 1rem;
-
   border-radius: var(--radius);
-
   transition: 0.2s;
 }
 
@@ -46,8 +35,6 @@
 
 .sidebar-link.active {
   background: var(--color-white);
-
   color: var(--color-primary);
-
   font-weight: 600;
 }
