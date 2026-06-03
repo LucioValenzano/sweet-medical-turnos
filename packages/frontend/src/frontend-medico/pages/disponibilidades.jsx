@@ -37,6 +37,13 @@ export default function Disponibilidades() {
         ]}
         inputs={[
           {
+            name: "sede",
+            label: "Sede",
+            type: "select",
+            required: true,
+            options: sedesOptions,
+          },
+          {
             name: "diaSemana",
             label: "Día",
             type: "select",
@@ -54,13 +61,6 @@ export default function Disponibilidades() {
             label: "Hasta",
             type: "time",
             required: true,
-          },
-          {
-            name: "sede",
-            label: "Sede",
-            type: "select",
-            required: true,
-            options: sedesOptions,
           },
         ]}
       />

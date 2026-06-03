@@ -17,18 +17,29 @@ export class DisponibilidadService {
     return medico.disponibilidades;
   }
 
+  #normalizarSede(sede) {
+    if (!sede) return "";
+
+    if (typeof sede === "string") {
+      return sede;
+    }
+
+    return sede.nombre;
+  }
+
   async agregarDisponibilidad(medicoId, nuevaDisponibilidad) {
     const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
 
     this.#validarDatosDisponibilidad(nuevaDisponibilidad);
     this.validarSolapamientoDisponibilidades(medico, nuevaDisponibilidad);
 
+    const sede = this.#normalizarSede(nuevaDisponibilidad.sede);
 
     const disponibilidad = new DisponibilidadHoraria(
       DiaSemana[nuevaDisponibilidad.diaSemana],
       nuevaDisponibilidad.horaDesde,
       nuevaDisponibilidad.horaHasta,
-      nuevaDisponibilidad.sede
+      sede
     );
 
     medico.definirDisponibilidad(disponibilidad);
@@ -57,7 +68,7 @@ export class DisponibilidadService {
         data.diaSemana,
         data.horaDesde,
         data.horaHasta,
-        data.sede
+        this.#normalizarSede(data.sede)
       );
 
       this.validarSolapamientoDisponibilidades(medico, disponibilidad);

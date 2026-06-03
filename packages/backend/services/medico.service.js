@@ -506,13 +506,16 @@ export class MedicoService {
   }
 
   #serializarDisponibilidad(disponibilidad) {
-    return {
-      diaSemana: this.#diaSemanaAPersistencia(disponibilidad.diaSemana),
-      horaDesde: disponibilidad.horaDesde,
-      horaHasta: disponibilidad.horaHasta,
-      sede: disponibilidad.sede,
-    };
-  }
+  return {
+    diaSemana: this.#diaSemanaAPersistencia(disponibilidad.diaSemana),
+    horaDesde: disponibilidad.horaDesde,
+    horaHasta: disponibilidad.horaHasta,
+    sede:
+      typeof disponibilidad.sede === "object" && disponibilidad.sede !== null
+        ? disponibilidad.sede.nombre
+        : disponibilidad.sede,
+  };
+}
 
   #serializarDisponibilidadConsulta(disponibilidad) {
     const sede =
