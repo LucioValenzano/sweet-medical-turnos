@@ -71,8 +71,18 @@ export default function MobileMenu() {
           <NavLink className="mobile-menu-link" to="/turnos" onClick={closeMenu}>
             Turnos
           </NavLink>
+<<<<<<< HEAD
         </nav>
       </aside>
+=======
+
+          <NavLink to="/notificaciones">
+            Notificaciones
+          </NavLink>
+
+        </div>
+      </div>
+>>>>>>> origin/frontend/notifications
     </>
   );
 }

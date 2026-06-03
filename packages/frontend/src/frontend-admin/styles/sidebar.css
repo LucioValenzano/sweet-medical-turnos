@@ -1,0 +1,96 @@
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+
+  background: var(--color-primary);
+
+  color: white;
+
+  padding: 2rem 1rem;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  margin-bottom: 2rem;
+
+  text-align: center;
+
+  font-size: 1.4rem;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar nav a {
+  color: white;
+
+  text-decoration: none;
+
+  padding: 0.9rem 1rem;
+
+  border-radius: var(--radius);
+
+  transition: 0.2s;
+}
+
+.sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar nav a.active {
+  background: white;
+  color: var(--color-primary);
+
+  font-weight: 600;
+}
+
+.sidebar-logout {
+  margin-top: auto;
+  color: white;
+  text-decoration: none;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  transition: 0.2s;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sidebar-logout:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: min(260px, 82vw);
+    padding: 1.5rem 0.85rem;
+  }
+
+  .sidebar h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+  }
+
+  .sidebar nav a,
+  .sidebar-logout {
+    padding: 0.8rem 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: min(260px, 86vw);
+    padding: 1.25rem 0.75rem;
+  }
+
+  .sidebar nav {
+    gap: 0.35rem;
+  }
+}
