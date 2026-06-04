@@ -12,6 +12,7 @@ import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
 import AltaMedico from "./frontend-admin/pages/altaMedico";
 import AdminRoute from "./frontend-admin/components/adminRoute";
+import React from "react";
 
 function App() {
   return (

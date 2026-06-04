@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import Button from "@mui/material/Button";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import { perfilService } from "../services/perfilService";
+import "../styles/pages/medico.css";
 import "../styles/pages/perfil.css";
-import Button from "@mui/material/Button";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import EditIcon from "@mui/icons-material/Edit";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 
 export default function Perfil() {
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(true);
   const [serverError, setServerError] = useState("");
-
   const [medico, setMedico] = useState({
     nombre: "",
     matricula: "",
@@ -68,9 +72,11 @@ export default function Perfil() {
   if (loading) {
     return (
       <Layout>
-        <div className="perfil-page">
-          <h1>Datos Personales</h1>
-          <LoadingSpinner />
+        <div className="card-container">
+          <div className="medico-page perfil-page">
+            <h1 className="page-title">Datos Personales</h1>
+            <LoadingSpinner />
+          </div>
         </div>
       </Layout>
     );
@@ -78,78 +84,96 @@ export default function Perfil() {
 
   return (
     <Layout>
-      <div className="perfil-page">
-        <h1>Datos Personales</h1>
-
-        {serverError && (
-          <div className="medico-server-error">
-            {serverError}
+      <div className="medico-page perfil-page">
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Datos Personales</h1>
+            <p className="page-subtitle">
+              Gestiona la informacion visible de tu perfil medico.
+            </p>
           </div>
-        )}
-
-        {!editando ? (
 
           <Button
               variant="contained"
               className="medico-action"
-              onClick={() => setEditando(true)}
+              onClick={editando ? handleGuardar : () => setEditando(true)}
+              startIcon={<EditIcon className="icon-button-add" />}
               sx={{
-                mt: 1,
-                mb: 3,
                 backgroundColor: "var(--color-primary)",
               }}
           >
-            Editar Perfil
+            {editando ? "Guardar Cambios" : "Editar Perfil"}
           </Button>
-        ) : (
+        </div>
 
-            <Button
-                variant="contained"
-                className="medico-action"
-                onClick={handleGuardar}
-                sx={{
-                  mt: 1,
-                  mb: 3,
-                  backgroundColor: "var(--color-primary)",
-                }}
-            >
-              Guardar Cambios            </Button>
+        {serverError && (
+            <div className="medico-server-error">
+              {serverError}
+            </div>
         )}
 
-        <form className="perfil-form">
-          <div className="perfil-field">
-            <label>Nombre</label>
-            <input
-              type="text"
-              name="nombre"
-              value={medico.nombre}
-              onChange={handleChange}
-              disabled={!editando}
-            />
+        <section className="perfil-data-card">
+          <div className="perfil-card-header">
+            <div className="perfil-card-icon">
+              <AccountCircleOutlinedIcon />
+            </div>
+
+            <div>
+              <h2 className="perfil-card-title">Informacion de la cuenta</h2>
+              <p className="perfil-card-subtitle">
+                Actualiza tus datos personales y de acceso.
+              </p>
+            </div>
           </div>
 
           <div className="perfil-field">
-            <label>Matrícula</label>
-            <input
-              type="text"
-              name="matricula"
-              value={medico.matricula}
-              onChange={handleChange}
-              disabled={!editando}
-            />
+            <label>Nombre</label>
+
+            <div className="perfil-input-wrapper">
+              <input
+                  type="text"
+                  name="nombre"
+                  value={medico.nombre}
+                  onChange={handleChange}
+                  disabled={!editando}
+              />
+
+              <PersonOutlineIcon className="perfil-input-icon" />
+            </div>
+          </div>
+
+          <div className="perfil-field">
+            <label>Matricula</label>
+
+            <div className="perfil-input-wrapper">
+              <input
+                  type="text"
+                  name="matricula"
+                  value={medico.matricula}
+                  onChange={handleChange}
+                  disabled={!editando}
+              />
+
+              <BadgeOutlinedIcon className="perfil-input-icon" />
+            </div>
           </div>
 
           <div className="perfil-field">
             <label>Usuario</label>
-            <input
-              type="text"
-              name="usuario"
-              value={medico.usuario}
-              onChange={handleChange}
-              disabled={!editando}
-            />
+
+            <div className="perfil-input-wrapper">
+              <input
+                  type="text"
+                  name="usuario"
+                  value={medico.usuario}
+                  onChange={handleChange}
+                  disabled={!editando}
+              />
+
+              <AccountCircleOutlinedIcon className="perfil-input-icon" />
+            </div>
           </div>
-        </form>
+        </section>
       </div>
     </Layout>
   );

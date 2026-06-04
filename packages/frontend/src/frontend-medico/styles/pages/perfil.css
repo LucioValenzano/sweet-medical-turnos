@@ -1,64 +1,171 @@
-.perfil-page {
+.perfil-data-card {
+  max-width: 760px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
   padding: 2rem;
 }
 
-.perfil-page h1 {
-  margin-bottom: 2rem;
+.perfil-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.75rem;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.perfil-card-icon {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 16px;
+
+  background: #fef2f2;
+  color: var(--color-primary);
+}
+
+.perfil-card-icon svg {
+  font-size: 2rem;
+}
+
+.perfil-card-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.perfil-card-subtitle {
+  margin: 0;
+  color: var(--color-text-light);
+  font-size: 0.95rem;
 }
 
 .perfil-form {
-  background: var(--color-white);
-  padding: 2rem;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .perfil-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.6rem;
 }
 
 .perfil-field label {
-  font-size: 0.9rem;
+  margin-left: 2px;
+
+  font-size: 0.95rem;
   font-weight: 600;
-  color: var(--color-text-light);
+  color: #475569;
 }
 
-.perfil-form input {
-  padding: 0.9rem;
+.perfil-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: 56px;
+  margin-bottom: 1.5rem;
+
+  background: #f8fafc;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 2px;
+
+  transition: all 0.2s ease;
 }
 
-.perfil-form input:focus {
+.perfil-input-wrapper:hover {
+  border-color: #cbd5e1;
+}
+
+.perfil-input-wrapper:focus-within {
+  background: #ffffff;
   border-color: var(--color-primary);
-  box-shadow: var(--shadow);
-  outline: none;
+  box-shadow: 0 0 0 4px rgba(178, 42, 42, 0.12);
 }
 
-.perfil-form button {
-  background: var(--color-primary);
-  color: var(--color-white);
+.perfil-input-wrapper input {
+  width: 100%;
+  height: 100%;
+
+  padding: 0 3rem 0 1rem;
+
   border: none;
-  border-radius: var(--radius);
-  padding: 0.9rem;
-  cursor: pointer;
+  outline: none;
+  background: transparent;
+
+  font-size: 0.95rem;
+  color: var(--color-text);
 }
 
-.perfil-form button:hover {
-  background: var(--color-primary-hover);
-}
-
-.perfil-form input:disabled {
-  background-color: var(--color-background);
-  color: var(--color-text-light);
+.perfil-input-wrapper input:disabled {
+  color: #475569;
   cursor: not-allowed;
 }
 
-.perfil-form input:disabled::placeholder {
-  color: var(--color-text-light);
+.perfil-input-wrapper input::placeholder {
+  color: #94a3b8;
+}
+
+.perfil-input-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  font-size: 1.25rem !important;
+  color: #64748b;
+
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.perfil-input-wrapper:focus-within .perfil-input-icon {
+  color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+  .perfil-data-card {
+    max-width: 100%;
+    padding: 1.25rem;
+  }
+
+  .perfil-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+
+    gap: 1rem;
+  }
+
+  .perfil-card-icon {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+  }
+
+  .perfil-card-icon svg {
+    font-size: 1.75rem;
+  }
+}
+
+.medico-action {
+  height: 48px;
+  padding: 0 20px !important;
+  border-radius: 10px !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
 }
