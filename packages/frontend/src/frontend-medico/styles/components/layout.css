@@ -179,13 +179,8 @@
   }
 
   .content {
-<<<<<<< HEAD:packages/frontend/src/frontend-medico/styles/components/layout.css
-    padding: 1rem;
-    margin-top: 64px;
-=======
     padding: 1.25rem;
     min-height: calc(100vh - 60px);
->>>>>>> origin/frontend/notifications:packages/frontend/src/frontend-medico/styles/layout.css
   }
 }
 

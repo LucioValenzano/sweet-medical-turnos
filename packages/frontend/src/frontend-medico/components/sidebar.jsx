@@ -30,14 +30,11 @@ export default function Sidebar() {
         <NavLink className="sidebar-link" to="/turnos">
           Turnos
         </NavLink>
-<<<<<<< HEAD
-=======
 
         <NavLink to="/notificaciones">
           Notificaciones
         </NavLink>
 
->>>>>>> origin/frontend/notifications
       </nav>
     </aside>
   );

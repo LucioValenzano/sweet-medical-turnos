@@ -5,8 +5,6 @@ import MobileMenu from "./mobileMenu";
 import "../styles/components/layout.css";
 
 import reactLogo from "../../logo.svg";
-import "../styles/layout.css";
-
 
 export default function Layout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(() => {
