@@ -7,11 +7,15 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import MedicationIcon from '@mui/icons-material/Medication';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import EditDocumentIcon from '@mui/icons-material/EditDocument';
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import React from 'react';
 
 export default function Sidebar() {
   return (
     <aside className="sidebar">
-      <h2>Portal Médico</h2>
+      <div className="sidebar-header">
+        <h2>Portal Médico</h2>
+      </div>
 
       <nav>
         <NavLink className="sidebar-link" to="/perfil">
@@ -49,6 +53,13 @@ export default function Sidebar() {
           <CircleNotificationsIcon className="sidebar-link-icon" />
           <span>Notificaciones</span>
         </NavLink>
+
+        <div className="sidebar-divider">
+        <NavLink to="/" className="sidebar-link">
+          <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
+          <span>Ayuda</span>
+        </NavLink>
+        </div>
 
       </nav>
     </aside>

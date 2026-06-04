@@ -37,6 +37,83 @@
   background: var(--color-background);
 }
 
+.card-container {
+  background: #ffffff;
+  border-radius: 0px;
+  padding: 32px;
+  box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.05),
+          0 12px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid #ececec;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.page-title {
+  margin: 0;
+}
+
+.page-subtitle {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.medico-action {
+  box-shadow: 0 4px 12px rgba(178, 42, 42, 0.25) !important;
+}
+
+.stats-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  width: 280px;
+  padding: 10px;
+
+  background: #fff6f6;
+  border-radius: 16px;
+
+  box-shadow: 0 2px 8px rgba(178, 42, 42, 0.04);
+  margin-bottom: 1rem;
+}
+
+.stats-icon {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fdeaea;
+  border-radius: 50%;
+
+  color: var(--color-primary);
+}
+
+.stats-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.stats-value {
+  margin-top: 4px;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
 @media (max-width: 768px) {
   .medico-page {
     padding: 1rem;

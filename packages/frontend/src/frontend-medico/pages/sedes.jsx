@@ -1,12 +1,15 @@
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
 import { sedesService } from "../services/sedesService";
+import DomainAddIcon from '@mui/icons-material/DomainAdd';
+
 
 export default function Sedes() {
   return (
     <Layout>
       <CrudTable
         title="Sedes"
+        subtitle="Gestioná las sedes que ofrecés en tu perfil médico."
         buttonText="Agregar Sede"
         service={sedesService}
         columns={[
@@ -27,6 +30,7 @@ export default function Sedes() {
             required: true,
           },
         ]}
+        statsIcon={DomainAddIcon}
       />
     </Layout>
   );

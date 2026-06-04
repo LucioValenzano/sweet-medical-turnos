@@ -7,6 +7,7 @@ export default function Practicas() {
     <Layout>
       <CrudTable
         title="Prácticas"
+        subtitle="Gestioná las practicas que ofrecés en tu perfil médico."
         buttonText="Agregar Práctica"
         service={practicasService}
         columns={[

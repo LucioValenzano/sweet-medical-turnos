@@ -7,6 +7,7 @@ export default function Especialidades() {
     <Layout>
       <CrudTable
         title="Especialidades"
+        subtitle="Gestioná las especialidades que ofrecés en tu perfil médico."
         buttonText="Agregar Especialidad"
         columns={[
           { key: "especialidad", label: "Especialidad" },

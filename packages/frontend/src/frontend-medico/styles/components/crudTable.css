@@ -37,3 +37,13 @@
 
   box-shadow: var(--shadow);
 }
+
+.medico-action .MuiButton-startIcon {
+  margin-left: 4px;
+  margin-right: 10px;
+}
+
+.medico-action .MuiSvgIcon-root {
+  font-size: 22px;
+}
+

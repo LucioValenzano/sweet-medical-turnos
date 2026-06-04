@@ -1,7 +1,7 @@
 import Layout from "../components/layout";
-import React from 'react';
+import CrudTable from "../components/crudTable";
 import "../styles/medico.css";
-import {NotificationFilled} from "@ant-design/icons";
+import NotificationsIcon from '@mui/icons-material/Notifications';
 
 const notificaciones = [
   {
@@ -21,39 +21,33 @@ const notificaciones = [
 export default function Notificaciones() {
   return (
     <Layout>
-      <div className="medico-page">
-        <h1>Notificaciones</h1>
-
-        <table className="medico-table">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Detalle</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {notificaciones.map((notificacion) => (
-              <tr key={notificacion.id}>
-                <td>{notificacion.fecha}</td>
-                <td>{notificacion.detalle}</td>
-                <td>
-                  <span
-                    className={`estado ${
-                      notificacion.estado === "Sin leer"
-                        ? "reservado"
-                        : "disponible"
-                    }`}
-                  >
-                    {notificacion.estado}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <CrudTable
+        title="Notificaciones"
+        subtitle="Gestioná las notificaciones que ofrecés en tu perfil médico."
+        initialData={notificaciones}
+        columns={[
+          { key: "fecha", label: "Fecha" },
+          { key: "detalle", label: "Detalle" },
+          {
+            key: "estado",
+            label: "Estado",
+            render: (value) => (
+              <span
+                className={`estado ${
+                  value === "Sin leer" ? "reservado" : "disponible"
+                }`}
+              >
+                {value}
+              </span>
+            ),
+          },
+        ]}
+        inputs={[]}
+        statsIcon={NotificationsIcon}
+        showCreateButton={false}
+        showActions={false}
+        emptyMessage="No hay notificaciones para mostrar."
+      />
     </Layout>
   );
 }

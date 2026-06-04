@@ -222,6 +222,9 @@ export default function Turnos() {
 
   return (
     <Layout>
+      <div className="card-container">
+
+
       <div className="medico-page">
         <h1>Gestión de Turnos</h1>
 
@@ -383,6 +386,7 @@ export default function Turnos() {
             onCancel={cerrarModal}
           />
         )}
+      </div>
       </div>
     </Layout>
   );

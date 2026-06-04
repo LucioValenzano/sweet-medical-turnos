@@ -2,7 +2,7 @@
   --color-primary: #a53131;
   --color-primary-hover: #a50d26;
 
-  --color-background: #f5f7fa;
+  --color-background: #f5f6fa;
 
   --color-text: #1e293b;
   --color-text-light: #64748b;
@@ -13,6 +13,7 @@
   --color-blue: #2563eb;
   --color-red: #c8102e;
 
+  --color-light-blue: #fb0000;
   --color-border: #e2e8f0;
 
   --color-fondo-estado-disponible: #dcfce7;

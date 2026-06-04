@@ -3,6 +3,7 @@ import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import { perfilService } from "../services/perfilService";
 import "../styles/pages/perfil.css";
+import Button from "@mui/material/Button";
 
 export default function Perfil() {
   const [editando, setEditando] = useState(false);
@@ -86,21 +87,32 @@ export default function Perfil() {
         )}
 
         {!editando ? (
-          <button
-            className="medico-action"
-            type="button"
-            onClick={() => setEditando(true)}
+
+          <Button
+              variant="contained"
+              className="medico-action"
+              onClick={() => setEditando(true)}
+              sx={{
+                mt: 1,
+                mb: 3,
+                backgroundColor: "var(--color-primary)",
+              }}
           >
             Editar Perfil
-          </button>
+          </Button>
         ) : (
-          <button
-            className="medico-action"
-            type="button"
-            onClick={handleGuardar}
-          >
-            Guardar Cambios
-          </button>
+
+            <Button
+                variant="contained"
+                className="medico-action"
+                onClick={handleGuardar}
+                sx={{
+                  mt: 1,
+                  mb: 3,
+                  backgroundColor: "var(--color-primary)",
+                }}
+            >
+              Guardar Cambios            </Button>
         )}
 
         <form className="perfil-form">

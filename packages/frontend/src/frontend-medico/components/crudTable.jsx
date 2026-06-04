@@ -5,15 +5,22 @@ import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
 import "../styles/pages/medico.css";
 import "../styles/components/crudTable.css";
+import AddIcon from '@mui/icons-material/Add';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import React from "react";
 
 export default function CrudTable({
     title,
+    subtitle,
     buttonText,
     emptyMessage,
     columns,
     inputs,
     initialData = [],
     service,
+    showCreateButton = true,
+    showActions = true,
+    statsIcon: StatsIcon = MedicalServicesIcon,
 }) {
     const [items, setItems] = useState(initialData);
     const [showForm, setShowForm] = useState(false);
@@ -59,6 +66,8 @@ export default function CrudTable({
     };
 
     const validateForm = () => {
+        if (!inputs.length) return true;
+
         const newErrors = {};
 
         inputs.forEach((input) => {
@@ -185,36 +194,61 @@ export default function CrudTable({
     if (loading) {
         return (
             <div className="medico-page">
-                <h1>{title}</h1>
+                <h1 className="page-title">Especialidades</h1>
                 <LoadingSpinner />
             </div>
         );
     }
 
     return (
-        <div className="medico-page">
-            <h1>{title}</h1>
+        <div className="card-container">
 
-            <Button
-                variant="contained"
-                className="medico-action"
-                onClick={handleToggleForm}
-                sx={{
-                    mt: 1,
-                    mb: 3,
-                    backgroundColor: "var(--color-primary)",
-                }}
-            >
-                {showForm ? "Cancelar" : buttonText}
-            </Button>
+        <div className="medico-page">
+            <div className="page-header">
+                <div>
+                    <h1 className="page-title">{title}</h1>
+                    <p className="page-subtitle">
+                        {subtitle}
+                    </p>
+                </div>
+
+                {showCreateButton && (
+                    <Button
+                        variant="contained"
+                        className="medico-action"
+                        onClick={handleToggleForm}
+                        startIcon={!showForm && <AddIcon className="icon-button-add" />}
+                        sx={{
+                            backgroundColor: "var(--color-primary)",
+                        }}
+                    >
+                        {showForm ? "Cancelar" : buttonText}
+                    </Button>
+                )}
+            </div>
 
             {serverError && (
                 <div className="medico-server-error">
                     {serverError}
                 </div>
             )}
+            <div className="stats-card">
+                <div className="stats-icon">
+                    <StatsIcon />
+                </div>
 
-            {showForm && (
+                <div className="stats-content">
+                    <span className="stats-title">
+                        {title} registradas
+                    </span>
+
+                    <span className="stats-value">
+                        {items.length}
+                    </span>
+                </div>
+            </div>
+
+            {showForm && inputs.length > 0 && (
             <CrudForm
                 title={title}
                 buttonText={buttonText}
@@ -241,8 +275,10 @@ export default function CrudTable({
                 items={items}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                showActions={showActions}
             />
             )}
+        </div>
         </div>
     );
 }

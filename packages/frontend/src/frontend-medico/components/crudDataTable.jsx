@@ -1,6 +1,17 @@
 import "../styles/components/crudDataTable.css";
+import React from 'react';
+import Button from "@mui/material/Button";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 
-export default function CrudDataTable({ columns, items, onEdit, onDelete }) {
+export default function CrudDataTable({
+    columns,
+    items,
+    onEdit,
+    onDelete,
+    showActions = true,
+}) {
     return (
         <div className="medico-table-wrapper">
             <table className="medico-table">
@@ -9,7 +20,7 @@ export default function CrudDataTable({ columns, items, onEdit, onDelete }) {
                     {columns.map((column) => (
                     <th key={column.key}>{column.label}</th>
                     ))}
-                    <th>Acciones</th>
+                    {showActions ? <th>Acciones</th> : null}
                 </tr>
                 </thead>
 
@@ -17,28 +28,38 @@ export default function CrudDataTable({ columns, items, onEdit, onDelete }) {
                 {items.map((item, index) => (
                     <tr key={index}>
                     {columns.map((column) => (
-                        <td key={column.key}>{item[column.key]}</td>
+                        <td key={column.key}>
+                            {column.render ? column.render(item[column.key], item, index) : item[column.key]}
+                        </td>
                     ))}
 
-                    <td>
-                        <div className="medico-table-actions">
-                        <button
-                            type="button"
-                            className="medico-edit-button"
-                            onClick={() => onEdit(index)}
-                        >
-                            Editar
-                        </button>
+                    {showActions ? (
+                        <td>
+                            <div className="medico-table-actions">
 
-                        <button
-                            type="button"
-                            className="medico-delete-button"
-                            onClick={() => onDelete(index)}
-                        >
-                            Eliminar
-                        </button>
-                        </div>
-                    </td>
+                            <Button
+                                variant="outlined"
+                                color="primary"
+                                className="medico-edit-button"
+                                onClick={() => onEdit(index)}
+                                startIcon={<EditIcon className="icon-button-add" />}
+
+                            >
+
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                color="error"
+                                className="medico-delete-button"
+                                onClick={() => onEdit(index)}
+                                startIcon={<DeleteIcon className="icon-button-add" />}
+
+                            >
+
+                            </Button>
+                            </div>
+                        </td>
+                    ) : null}
                     </tr>
                 ))}
                 </tbody>

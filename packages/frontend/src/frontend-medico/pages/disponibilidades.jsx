@@ -4,7 +4,7 @@ import CrudTable from "../components/crudTable";
 import { disponibilidadesService } from "../services/disponibilidadesService";
 import { sedesService } from "../services/sedesService";
 import { DIAS_SEMANA_OPTIONS } from "../constants/diasSemana";
-
+import EventNoteIcon from '@mui/icons-material/EventNote';
 export default function Disponibilidades() {
   const [sedesOptions, setSedesOptions] = useState([]);
 
@@ -27,6 +27,7 @@ export default function Disponibilidades() {
     <Layout>
       <CrudTable
         title="Disponibilidades"
+        subtitle="Gestioná las disponibilidades que ofrecés en tu perfil médico."
         buttonText="Agregar Disponibilidad"
         service={disponibilidadesService}
         columns={[
@@ -63,6 +64,7 @@ export default function Disponibilidades() {
             required: true,
           },
         ]}
+        statsIcon={EventNoteIcon}
       />
     </Layout>
   );
