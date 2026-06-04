@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
 import MedicoAppBar from "./medicoAppBar";
 import "../styles/components/layout.css";
+import React from 'react';
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export default function Layout({ children }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const username = "mi usuario";
+  const username = "Mi Usuario";
 
   function goToProfile() {
     navigate("/perfil");

@@ -9,9 +9,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
 import MenuIcon from '@mui/icons-material/Menu';
 import AccountCircle from '@mui/icons-material/AccountCircle';
-import MailIcon from '@mui/icons-material/Mail';
-import NotificationsIcon from '@mui/icons-material/Notifications';
+import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
+import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import MoreIcon from '@mui/icons-material/MoreVert';
+import swissMedicalLogo from '../../swiss-medical-logo-2025.png';
 
 export default function MedicoAppBar({
   title = 'Swiss Medical',
@@ -74,7 +75,7 @@ export default function MedicoAppBar({
         <MenuItem>
           <IconButton size="large" aria-label="show 4 new mails" color="inherit">
             <Badge badgeContent={4} color="error">
-              <MailIcon />
+              <MailOutlinedIcon/>
             </Badge>
           </IconButton>
           <p>Messages</p>
@@ -86,7 +87,7 @@ export default function MedicoAppBar({
               color="inherit"
           >
             <Badge badgeContent={17} color="error">
-              <NotificationsIcon />
+              <NotificationsNoneOutlinedIcon />
             </Badge>
           </IconButton>
           <p>Notifications</p>
@@ -107,25 +108,31 @@ export default function MedicoAppBar({
 
   return (
       <Box sx={{ flexGrow: 1 }}>
-        <AppBar position="static" sx={{ backgroundColor: "var(--color-primary)" }}>
-          <Toolbar>
+        <AppBar position="static" className="medico-topbar" color="transparent">
+          <Toolbar className="medico-topbar-toolbar">
             <IconButton
                 size="large"
                 edge="start"
-                color="inherit"
+                color="default"
                 aria-label="open drawer"
                 aria-expanded={menuOpen ? 'true' : 'false'}
                 aria-pressed={menuOpen}
-                sx={{ mr: 2 }}
+                className="medico-topbar-menu-button"
                 onClick={onMenuClick}
             >
               <MenuIcon />
             </IconButton>
+            <Box
+                component="img"
+                src={swissMedicalLogo}
+                alt="Swiss Medical"
+                className="medico-topbar-logo"
+            />
             <Typography
                 variant="h6"
                 noWrap
                 component="div"
-                sx={{ display: { xs: 'none', sm: 'block' } }}
+                className="medico-topbar-title"
             >
               {title}
             </Typography>
@@ -134,28 +141,24 @@ export default function MedicoAppBar({
               <Typography
                 variant="body2"
                 component="span"
-                sx={{
-                  mr: 1,
-                  display: { xs: 'none', sm: 'inline' },
-                  whiteSpace: 'nowrap',
-                }}
+                className="medico-topbar-username"
               >
                 {username}
               </Typography>
             ) : null}
-            <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
-              <IconButton size="large" aria-label="show 4 new mails" color="inherit">
+            <Box className="medico-topbar-actions">
+              <IconButton size="large" aria-label="show 4 new mails" className="medico-topbar-icon-button">
                 <Badge badgeContent={4} color="error">
-                  <MailIcon />
+                  <MailOutlinedIcon />
                 </Badge>
               </IconButton>
               <IconButton
                   size="large"
                   aria-label="show 17 new notifications"
-                  color="inherit"
+                  className="medico-topbar-icon-button"
               >
                 <Badge badgeContent={17} color="error">
-                  <NotificationsIcon />
+                  <NotificationsNoneOutlinedIcon />
                 </Badge>
               </IconButton>
               <IconButton
@@ -164,7 +167,7 @@ export default function MedicoAppBar({
                   aria-label="account of current user"
                   aria-haspopup="true"
                   onClick={handleProfileMenuOpen}
-                  color="inherit"
+                  className="medico-topbar-icon-button"
               >
                 <AccountCircle />
               </IconButton>
