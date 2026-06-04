@@ -12,7 +12,7 @@ import AccountCircle from '@mui/icons-material/AccountCircle';
 import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
 import MoreIcon from '@mui/icons-material/MoreVert';
-import swissMedicalLogo from '../../swiss-medical-logo-2025.png';
+import swissMedicalLogo from '../assets/swiss-medical-logo-2025.png';
 
 export default function MedicoAppBar({
   title = 'Swiss Medical',
@@ -108,7 +108,7 @@ export default function MedicoAppBar({
 
   return (
       <Box sx={{ flexGrow: 1 }}>
-        <AppBar position="static" className="medico-topbar" color="transparent">
+        <AppBar position="fixed" className="medico-topbar" color="transparent">
           <Toolbar className="medico-topbar-toolbar">
             <IconButton
                 size="large"
@@ -186,6 +186,7 @@ export default function MedicoAppBar({
             </Box>
           </Toolbar>
         </AppBar>
+        <Toolbar className="medico-topbar-toolbar" />
         {renderMobileMenu}
       </Box>
   );

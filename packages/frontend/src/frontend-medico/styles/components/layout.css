@@ -91,12 +91,12 @@
 
 .layout {
   position: relative;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 60px);
 }
 
 .sidebar-panel {
   position: fixed;
-  top: 64px;
+  top: 60px;
   left: 0;
   z-index: 1200;
   width: 260px;
@@ -110,13 +110,13 @@
 }
 
 .sidebar-panel .sidebar {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 60px);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
 }
 
 .layout-overlay {
   position: fixed;
-  inset: 64px 0 0 0;
+  inset: 60px 0 0 0;
   z-index: 1150;
   pointer-events: none;
   opacity: 0;
@@ -136,7 +136,7 @@
 }
 
 .content {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 60px);
   padding: 2rem;
   background: var(--color-background);
 }
@@ -185,14 +185,14 @@
   }
 
   .content {
-    padding: 1.25rem;
+    padding: 2rem 1.25rem 1.25rem;
     min-height: calc(100vh - 60px);
   }
 }
 
 @media (max-width: 480px) {
   .content {
-    padding: 1rem;
+    padding: 1.5rem 1rem 1rem;
   }
 
   .layout-user {

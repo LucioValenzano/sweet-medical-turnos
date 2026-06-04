@@ -1,6 +1,6 @@
 import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
-import "../styles/medico.css";
+import "../styles/pages/medico.css";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 
 const notificaciones = [

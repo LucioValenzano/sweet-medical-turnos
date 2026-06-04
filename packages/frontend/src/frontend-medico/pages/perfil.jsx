@@ -58,6 +58,7 @@ export default function Perfil() {
       const data = await perfilService.actualizar(medico);
 
       setMedico(data);
+      window.dispatchEvent(new Event("perfil-actualizado"));
       setEditando(false);
     } catch (error) {
       setServerError(error.message);

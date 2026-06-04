@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import TurnosFiltros from "../components/turnosFiltros";
@@ -222,11 +222,14 @@ export default function Turnos() {
 
   return (
     <Layout>
-      <div className="card-container">
+
 
 
       <div className="medico-page">
-        <h1>Gestión de Turnos</h1>
+        <h1 className="page-title">Gestión de Turnos</h1>
+          <p className="page-subtitle">
+            Consultá, filtrá y gestioná los turnos médicos programados.
+          </p>
 
         {serverError && (
           <div className="medico-server-error">
@@ -240,7 +243,7 @@ export default function Turnos() {
           onChange={handleFiltroChange}
           onClear={limpiarFiltros}
         />
-
+        <div className="card-container">
         {turnos.length === 0 ? (
           <div className="medico-empty">
             <p>No se encontraron turnos para los filtros seleccionados.</p>

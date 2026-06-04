@@ -4,10 +4,11 @@ import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
 import MedicoAppBar from "./medicoAppBar";
 import "../styles/components/layout.css";
-import React from 'react';
+import { perfilService } from "../services/perfilService";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
+  const [username, setUsername] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === "undefined") {
       return true;
@@ -25,7 +26,34 @@ export default function Layout({ children }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const username = "Mi Usuario";
+  useEffect(() => {
+    let active = true;
+
+    const cargarUsuario = async () => {
+      try {
+        const data = await perfilService.obtener();
+        if (active) {
+          setUsername(data.usuario || "");
+        }
+      } catch {
+        if (active) {
+          setUsername("");
+        }
+      }
+    };
+
+    const handlePerfilActualizado = () => {
+      cargarUsuario();
+    };
+
+    cargarUsuario();
+    window.addEventListener("perfil-actualizado", handlePerfilActualizado);
+
+    return () => {
+      active = false;
+      window.removeEventListener("perfil-actualizado", handlePerfilActualizado);
+    };
+  }, []);
 
   function goToProfile() {
     navigate("/perfil");
