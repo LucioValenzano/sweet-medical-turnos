@@ -5,7 +5,7 @@ export default function CrudDataTable({ columns, items, onEdit, onDelete }) {
         <div className="medico-table-wrapper">
             <table className="medico-table">
                 <thead>
-                <tr>
+                <tr >
                     {columns.map((column) => (
                     <th key={column.key}>{column.label}</th>
                     ))}

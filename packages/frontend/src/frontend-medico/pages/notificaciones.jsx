@@ -1,6 +1,7 @@
 import Layout from "../components/layout";
 import React from 'react';
 import "../styles/medico.css";
+import {NotificationFilled} from "@ant-design/icons";
 
 const notificaciones = [
   {

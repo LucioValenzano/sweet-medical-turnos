@@ -1,5 +1,12 @@
 import { NavLink } from "react-router-dom";
 import "../styles/components/sidebar.css";
+import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
+import DomainIcon from '@mui/icons-material/Domain';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import MedicationIcon from '@mui/icons-material/Medication';
+import AccountBoxIcon from '@mui/icons-material/AccountBox';
+import EditDocumentIcon from '@mui/icons-material/EditDocument';
 
 export default function Sidebar() {
   return (
@@ -8,31 +15,39 @@ export default function Sidebar() {
 
       <nav>
         <NavLink className="sidebar-link" to="/perfil">
+          <AccountBoxIcon className="sidebar-link-icon" />
           Mi Perfil
         </NavLink>
 
         <NavLink className="sidebar-link" to="/especialidades">
+          <EditDocumentIcon className="sidebar-link-icon" />
           Especialidades
         </NavLink>
 
         <NavLink className="sidebar-link" to="/practicas">
+          <MedicationIcon className="sidebar-link-icon" />
           Prácticas
         </NavLink>
 
         <NavLink className="sidebar-link" to="/disponibilidades">
+          <CalendarMonthIcon className="sidebar-link-icon" />
           Disponibilidades
         </NavLink>
 
         <NavLink className="sidebar-link" to="/sedes">
+          <DomainIcon className="sidebar-link-icon" />
           Sedes
         </NavLink>
 
         <NavLink className="sidebar-link" to="/turnos">
+          <MedicalServicesIcon className="sidebar-link-icon" />
+
           Turnos
         </NavLink>
 
-        <NavLink to="/notificaciones">
-          Notificaciones
+        <NavLink to="/notificaciones" className="sidebar-link">
+          <CircleNotificationsIcon className="sidebar-link-icon" />
+          <span>Notificaciones</span>
         </NavLink>
 
       </nav>

@@ -2,13 +2,38 @@
   display: flex;
   justify-content: center;
   align-items: center;
-
-  gap: 1rem;
-
+  flex-wrap: wrap;
+  gap: 0.85rem;
   margin-top: 1.5rem;
 }
 
-.turnos-paginacion span {
+.turnos-paginacion-controles {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.turnos-paginacion-numero {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: white;
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.turnos-paginacion-numero.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.turnos-paginacion-ellipsis {
+  padding: 0 0.25rem;
   font-weight: 600;
   color: var(--color-text);
 }
@@ -43,7 +68,11 @@
     flex-direction: column;
   }
 
+  .turnos-paginacion-controles {
+    justify-content: center;
+  }
+
   .turnos-paginacion button {
-    width: 100%;
+    width: auto;
   }
 }

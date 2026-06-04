@@ -1,4 +1,5 @@
 import "../styles/components/motivoModal.css";
+import React from 'react';
 
 export default function MotivoModal({
     title,

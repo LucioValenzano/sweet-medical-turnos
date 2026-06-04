@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
-
-import MobileMenu from "./mobileMenu";
+import MedicoAppBar from "./medicoAppBar";
 import "../styles/components/layout.css";
 
-import reactLogo from "../../logo.svg";
-
 export default function Layout({ children }) {
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === "undefined") {
       return true;
@@ -26,45 +26,20 @@ export default function Layout({ children }) {
 
   const username = "mi usuario";
 
-  return (
-    <div className="layout-shell">
-      <header className="layout-topbar">
-        <div className="layout-topbar-left">
-          <button
-            type="button"
-            className="layout-menu-button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-label="Abrir menu lateral"
-          >
-            &#9776;
-          </button>
-          <img src={reactLogo} alt="React" className="layout-logo" />
-          <span className="layout-title">Portal Medico</span>
-        </div>
+  function goToProfile() {
+    navigate("/perfil");
+  }
 
-        <div className="layout-user">
-          <span className="layout-user-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="layout-user-icon-svg">
-              <path
-                d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
-                fill="currentColor"
-              />
-            </svg>
-          </span>
-          <span className="layout-user-name">{username}</span>
-        </div>
-      </header>
+  return (
+    <Box className="layout-shell">
+      <MedicoAppBar
+        username={username}
+        menuOpen={sidebarOpen}
+        onMenuClick={() => setSidebarOpen((open) => !open)}
+        onProfileClick={goToProfile}
+      />
 
       <div className="layout">
-        <div className={`layout-overlay ${sidebarOpen ? "is-visible" : ""}`}>
-          <button
-            type="button"
-            className="layout-backdrop"
-            aria-label="Cerrar menu lateral"
-            onClick={() => setSidebarOpen(false)}
-          />
-        </div>
-
         <div className={`sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
           <Sidebar />
         </div>
@@ -73,7 +48,6 @@ export default function Layout({ children }) {
           {children}
         </main>
       </div>
-
-    </div>
+    </Box>
   );
 }

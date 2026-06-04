@@ -166,6 +166,49 @@ export default function Turnos() {
     }
   };
 
+  const irAPagina = (pagina) => {
+    if (!paginacion) return;
+    if (pagina < 1 || pagina > paginacion.totalPaginas || pagina === numeroPagina) {
+      return;
+    }
+
+    setNumeroPagina(pagina);
+  };
+
+  const obtenerPaginasVisibles = () => {
+    const totalPaginas = paginacion?.totalPaginas || 0;
+
+    if (totalPaginas <= 7) {
+      return Array.from({ length: totalPaginas }, (_, index) => index + 1);
+    }
+
+    if (numeroPagina <= 4) {
+      return [1, 2, 3, 4, 5, "...", totalPaginas];
+    }
+
+    if (numeroPagina >= totalPaginas - 3) {
+      return [
+        1,
+        "...",
+        totalPaginas - 4,
+        totalPaginas - 3,
+        totalPaginas - 2,
+        totalPaginas - 1,
+        totalPaginas,
+      ];
+    }
+
+    return [
+      1,
+      "...",
+      numeroPagina - 1,
+      numeroPagina,
+      numeroPagina + 1,
+      "...",
+      totalPaginas,
+    ];
+  };
+
   if (loading) {
     return (
       <Layout>
@@ -280,27 +323,52 @@ export default function Turnos() {
 
             {paginacion && (
               <div className="turnos-paginacion">
-                <button
-                  type="button"
-                  className="medico-secondary-action"
-                  onClick={irPaginaAnterior}
-                  disabled={numeroPagina === 1}
-                >
-                  Anterior
-                </button>
+                <div className="turnos-paginacion-controles">
+                  <button
+                    type="button"
+                    className="medico-secondary-action"
+                    onClick={irPaginaAnterior}
+                    disabled={numeroPagina === 1}
+                  >
+                    Anterior
+                  </button>
 
-                <span>
-                  Página {paginacion.numeroPagina} de {paginacion.totalPaginas}
-                </span>
+                  {obtenerPaginasVisibles().map((pagina, index) => {
+                    if (pagina === "...") {
+                      return (
+                        <span
+                          key={`ellipsis-${index}`}
+                          className="turnos-paginacion-ellipsis"
+                        >
+                          ...
+                        </span>
+                      );
+                    }
 
-                <button
-                  type="button"
-                  className="medico-secondary-action"
-                  onClick={irPaginaSiguiente}
-                  disabled={numeroPagina === paginacion.totalPaginas}
-                >
-                  Siguiente
-                </button>
+                    return (
+                      <button
+                        key={pagina}
+                        type="button"
+                        className={`turnos-paginacion-numero ${
+                          pagina === numeroPagina ? "is-active" : ""
+                        }`}
+                        onClick={() => irAPagina(pagina)}
+                        aria-current={pagina === numeroPagina ? "page" : undefined}
+                      >
+                        {pagina}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    className="medico-secondary-action"
+                    onClick={irPaginaSiguiente}
+                    disabled={numeroPagina === paginacion.totalPaginas}
+                  >
+                    Siguiente
+                  </button>
+                </div>
               </div>
             )}
           </>
@@ -319,3 +387,7 @@ export default function Turnos() {
     </Layout>
   );
 }
+
+
+
+

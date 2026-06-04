@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Button from "@mui/material/Button";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
@@ -194,9 +195,18 @@ export default function CrudTable({
         <div className="medico-page">
             <h1>{title}</h1>
 
-            <button className="medico-action" onClick={handleToggleForm}>
-            {showForm ? "Cancelar" : buttonText}
-            </button>
+            <Button
+                variant="contained"
+                className="medico-action"
+                onClick={handleToggleForm}
+                sx={{
+                    mt: 1,
+                    mb: 3,
+                    backgroundColor: "var(--color-primary)",
+                }}
+            >
+                {showForm ? "Cancelar" : buttonText}
+            </Button>
 
             {serverError && (
                 <div className="medico-server-error">

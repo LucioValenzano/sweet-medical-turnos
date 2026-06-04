@@ -33,7 +33,7 @@
 
   background: var(--color-surface);
 
-  border-radius: var(--radius);
+  border-radius: 0;
 
   overflow: hidden;
 
@@ -75,7 +75,7 @@
 
 .estado {
   padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  border-radius: 0px;
   font-size: 0.85rem;
   font-weight: 600;
 }
