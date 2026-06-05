@@ -15,6 +15,7 @@ import { especialidadesService } from "../services/especialidadesService";
 import { practicasService } from "../services/practicasService";
 import { sedesService } from "../services/sedesService";
 import { turnosService } from "../services/turnosService";
+import {NavLink} from "react-router-dom";
 
 
 export default function Perfil() {
@@ -307,14 +308,16 @@ export default function Perfil() {
                   <strong>{turnos.length}</strong>
                 </div>
               </div>
-
-              <Button
-                  fullWidth
-                  variant="outlined"
-                  className="perfil-summary-button"
-              >
-                Ver mi agenda
-              </Button>
+              <NavLink to="/Disponibilidades" >
+                <Button
+                    fullWidth
+                    variant="outlined"
+                    className="perfil-summary-button"
+                    color="error"
+                >
+                  Ver mi agenda
+                </Button>
+              </NavLink>
             </aside>
 
           </div>

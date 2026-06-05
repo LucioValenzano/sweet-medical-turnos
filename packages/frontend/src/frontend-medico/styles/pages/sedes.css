@@ -1,0 +1,11 @@
+.sedes-empty {
+    margin-top: 2rem;
+    width: 100%;
+    height: auto;
+}
+
+.sedes-empty img {
+    width: 100%;
+    max-width: 1200px;
+    display: block;
+}

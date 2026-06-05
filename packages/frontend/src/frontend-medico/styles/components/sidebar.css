@@ -34,8 +34,8 @@
 
 .sidebar-divider {
   position: relative;
-  margin: 4rem 0;
-  padding-bottom: 1.5rem;
+  margin-top: 4rem;
+  padding-bottom: 0;
 }
 
 .sidebar-divider::before {

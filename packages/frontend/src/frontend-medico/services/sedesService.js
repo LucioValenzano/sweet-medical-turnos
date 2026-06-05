@@ -8,6 +8,7 @@ function mapearDesdeBack(sede) {
         id: sede._id,
         nombre: sede.nombre,
         direccion: sede.direccion,
+        telefono: sede.telefono,
     };
 }
 
@@ -15,6 +16,7 @@ function mapearHaciaBack(sede) {
     return {
         nombre: sede.nombre,
         direccion: sede.direccion,
+        telefono: sede.telefono,
     };
 }
 

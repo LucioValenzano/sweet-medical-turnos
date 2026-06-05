@@ -20,6 +20,7 @@ export default function CrudTable({
     service,
     showCreateButton = true,
     showActions = true,
+    mapa= false,
     statsIcon: StatsIcon = MedicalServicesIcon,
 }) {
     const [items, setItems] = useState(initialData);
@@ -276,6 +277,7 @@ export default function CrudTable({
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 showActions={showActions}
+                mapa={mapa}
             />
             )}
         </div>
