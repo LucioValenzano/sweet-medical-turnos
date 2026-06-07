@@ -8,7 +8,7 @@ const notificaciones = [
     id: 1,
     fecha: "5/06/2026",
     detalle: "Se reservó el turno para Cardiologia en la sede Central.",
-    estado: "Sin leer",
+    estado: "Leida",
   },
   {
     id: 2,

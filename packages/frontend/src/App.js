@@ -7,6 +7,7 @@ import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
 import Notificaciones from "./frontend-medico/pages/notificaciones";
+import RoleSwitcherPage from "./components/RoleSwitcherPage";
 
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
@@ -18,6 +19,9 @@ import BusquedaTurnos from "./frontend-paciente/pages/busqueda";
 import Carrito from "./frontend-paciente/pages/carrito";
 import PerfilPaciente from "./frontend-paciente/pages/perfil";
 import NoticacionesPaciente from "./frontend-paciente/pages/notificaciones";
+import ReservarTurnosPaciente from "./frontend-paciente/pages/reservarTurnos";
+import GestionTurnosPaciente from "./frontend-paciente/pages/GestionTurnosPage";
+import RegistroManualPaciente from "./frontend-paciente/pages/registroManual";
 import { CarritoProvider } from "./frontend-paciente/components/carritoContext";
 
 function App() {
@@ -35,7 +39,8 @@ function App() {
         }
         />
 
-      <Route path="/" element={<Navigate to="/perfil" replace />} />
+      <Route path="/" element={<RoleSwitcherPage />} />
+      <Route path="/roles" element={<RoleSwitcherPage />} />
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/especialidades" element={<Especialidades />} />
       <Route path="/practicas" element={<Practicas />} />
@@ -46,39 +51,24 @@ function App() {
       <Route path="/notificaciones" element={<Notificaciones />} />
 
       <Route
-      path="/paciente/busqueda"
+      path="/paciente/*"
       element={
         <CarritoProvider>
-          <BusquedaTurnos />
+          <Routes>
+            <Route path="perfil" element={<PerfilPaciente />} />
+            <Route path="busqueda" element={<BusquedaTurnos />} />
+            <Route path="carrito" element={<Carrito />} />
+            <Route path="notificaciones" element={<NoticacionesPaciente />} />
+            <Route path="mis-turnos" element={<GestionTurnosPaciente />} />
+            <Route path="ayuda" element={<Navigate to="/roles" replace />} />
+          </Routes>
         </CarritoProvider>
       }
       />
-      <Route
-        path="/paciente/carrito"
-        element={
-          <CarritoProvider>
-            <Carrito />
-          </CarritoProvider>
-        }
-      />
-      <Route
-        path="/paciente/perfil"
-        element={
-          <CarritoProvider>
-            <PerfilPaciente />
-          </CarritoProvider>
-        }
-      />
-      <Route
-        path="/paciente/notificaciones"
-        element={
-          <CarritoProvider>
-            <NoticacionesPaciente />
-          </CarritoProvider>
-        }
-      />
+      
+      <Route path="/paciente/ayuda" element={<Navigate to="/roles" replace />} />
 
-      <Route path="*" element={<Navigate to="/perfil" replace />} />
+      <Route path="*" element={<Navigate to="/roles" replace />} />
     </Routes>
   );
 }

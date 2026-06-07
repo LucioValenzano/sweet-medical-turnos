@@ -18,10 +18,10 @@ export default function Sidebar() {
       </div>
 
       <nav>
-        <NavLink className="sidebar-link" to="/admin/alta-medico">
-          <PersonAddIcon />
-          Alta médico
-        </NavLink>
+        <NavLink to="/admin/alta-medico">Alta médico</NavLink>
+        <NavLink to="/paciente/registro-manual">Registro paciente</NavLink>
+        <NavLink to="/roles">Cambiar rol</NavLink>
+      
 
         <div className="sidebar-divider">
           <button type="button" className="sidebar-link" onClick={cerrarSesion}>

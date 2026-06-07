@@ -1,196 +1,154 @@
-import React, { useState, useEffect } from "react";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { pacienteService, obraSocialService } from "../services/pacienteService";
-import PacienteLayout from "../components/layoutPaciente";
+import { useEffect, useMemo, useState } from "react";
+import Layout from "../components/layoutPaciente";
+import Loader from "../components/Loader";
+import { pacienteService } from "../services/pacienteService";
 import "../styles/pages/paciente.css";
 
 export default function PerfilPaciente() {
   const [paciente, setPaciente] = useState(null);
   const [obrasSociales, setObrasSociales] = useState([]);
   const [planes, setPlanes] = useState([]);
-
-  const [obraSocialId, setObraSocialId] = useState("");
-  const [planId, setPlanId] = useState("");
-
-  const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState("");
-  const [exito, setExito] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
-    const cargar = async () => {
-      setCargando(true);
-      try {
-        const [dataPaciente, dataOS] = await Promise.all([
-          pacienteService.obtener(),
-          obraSocialService.obtenerTodas(),
-        ]);
-        setPaciente(dataPaciente);
-        setObrasSociales(dataOS);
-        setObraSocialId(dataPaciente.obraSocial?.id ?? "");
-        setPlanId(dataPaciente.plan?.id ?? "");
+    async function cargarDatos() {
+      setLoading(true);
+      const [perfil, cobertura] = await Promise.all([
+        pacienteService.obtenerPerfil(),
+        pacienteService.obtenerCobertura(),
+      ]);
 
-        if (dataPaciente.obraSocial?.id) {
-          const dataPlanes = await obraSocialService.obtenerPlanes(
-            dataPaciente.obraSocial.id
-          );
-          setPlanes(dataPlanes);
-        }
-      } catch (e) {
-        setError(e.message || "Error al cargar los datos.");
-      } finally {
-        setCargando(false);
-      }
-    };
-    cargar();
+      setPaciente({
+        ...perfil,
+        obraSocialId:
+          cobertura.obrasSociales.find((obraSocial) => obraSocial.nombre === perfil.obraSocial)?.id || "",
+        planId: cobertura.planes.find((plan) => plan.nombre === perfil.plan)?.id || "",
+      });
+      setObrasSociales(cobertura.obrasSociales);
+      setPlanes(cobertura.planes);
+      setLoading(false);
+    }
+
+    cargarDatos();
   }, []);
 
-  const handleObraSocialChange = async (e) => {
-    const id = e.target.value;
-    setObraSocialId(id);
-    setPlanId("");
-    if (id) {
-      const dataPlanes = await obraSocialService.obtenerPlanes(id);
-      setPlanes(dataPlanes);
-    } else {
-      setPlanes([]);
-    }
-  };
+  const planesDisponibles = useMemo(
+    () => planes.filter((plan) => plan.obraSocialId === paciente?.obraSocialId),
+    [paciente?.obraSocialId, planes],
+  );
 
-  const handleGuardar = async (e) => {
-    e.preventDefault();
-    setGuardando(true);
-    setError("");
-    setExito(false);
-    try {
-      await pacienteService.actualizarObraSocial({ obraSocialId, planId });
-      setExito(true);
-      window.dispatchEvent(new Event("perfil-paciente-actualizado"));
-    } catch (err) {
-      setError(err.message || "Error al guardar los cambios.");
-    } finally {
-      setGuardando(false);
-    }
-  };
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setFeedback("");
+    setPaciente((actual) => ({
+      ...actual,
+      [name]: value,
+      ...(name === "obraSocialId" ? { planId: "" } : {}),
+    }));
+  }
 
-  if (cargando) {
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setSaving(true);
+
+    const obraSocial = obrasSociales.find((item) => item.id === paciente.obraSocialId);
+    const plan = planes.find((item) => item.id === paciente.planId);
+
+    const actualizado = await pacienteService.actualizarPerfil({
+      ...paciente,
+      obraSocial: obraSocial?.nombre || "",
+      plan: plan?.nombre || "",
+    });
+
+    setPaciente(actualizado);
+    setFeedback("Datos personales actualizados en modo demostracion.");
+    setSaving(false);
+  }
+
+  if (loading || !paciente) {
     return (
-      <PacienteLayout>
-        <div className="pac-page">
-          <div className="pac-empty">
-            <span className="pac-empty-icon">⏳</span>
-            Cargando perfil...
-          </div>
+      <Layout>
+        <div className="paciente-page">
+          <Loader text="Cargando datos del paciente..." />
         </div>
-      </PacienteLayout>
+      </Layout>
     );
   }
 
-  const iniciales = paciente?.nombre
-    ? paciente.nombre.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
-    : "?";
-
   return (
-    <PacienteLayout>
-      <div className="pac-page">
-        <h1 className="pac-page-title">Mi perfil</h1>
-        <p className="pac-page-subtitle">
-          Actualizá tu cobertura médica
-        </p>
-
-        {error && <div className="pac-server-error">{error}</div>}
-        {exito && (
-          <div className="pac-alert-success">
-            ✅ Cambios guardados correctamente.
+    <Layout>
+      <div className="paciente-page">
+        <header className="paciente-page-header">
+          <div>
+            <h1 className="paciente-page-title">Datos personales</h1>
+            <p className="paciente-page-subtitle">
+              Configura la informacion basica y la cobertura usada para buscar turnos.
+            </p>
           </div>
-        )}
+        </header>
 
-        <div className="pac-perfil-card">
-          {/* Avatar y nombre */}
-          <div className="pac-perfil-avatar-row">
-            <div className="pac-perfil-avatar">{iniciales}</div>
-            <div>
-              <div className="pac-perfil-name">{paciente?.nombre}</div>
-              <div className="pac-perfil-sub">
-                {paciente?.usuario} · DNI {paciente?.dni}
-              </div>
-            </div>
+        {feedback ? (
+          <div className="paciente-feedback paciente-feedback--success" role="status">
+            {feedback}
           </div>
+        ) : null}
 
-          {/* Formulario */}
-          <form className="pac-perfil-form" onSubmit={handleGuardar}>
-            {/* Campos de solo lectura */}
-            <div className="pac-p-field">
-              <label className="pac-p-label">Nombre completo</label>
-              <div className="pac-p-readonly">{paciente?.nombre || "-"}</div>
-            </div>
-            <div className="pac-p-field">
-              <label className="pac-p-label">DNI</label>
-              <div className="pac-p-readonly">{paciente?.dni || "-"}</div>
-            </div>
-            <div className="pac-p-field">
-              <label className="pac-p-label">Usuario</label>
-              <div className="pac-p-readonly">{paciente?.usuario || "-"}</div>
+        <form className="paciente-card" onSubmit={handleSubmit}>
+          <div className="paciente-grid paciente-grid--two">
+            <div className="paciente-field">
+              <label htmlFor="paciente-dni">DNI</label>
+              <input id="paciente-dni" name="dni" value={paciente.dni} onChange={handleChange} />
             </div>
 
-            {/* Campos editables */}
-            <div className="pac-p-field">
-              <label className="pac-p-label">
-                Obra social <span className="required">*</span>
-              </label>
-              <select
-                className="pac-p-input"
-                value={obraSocialId}
-                onChange={handleObraSocialChange}
-                required
-              >
-                <option value="">Seleccioná una obra social</option>
-                {obrasSociales.map((os) => (
-                  <option key={os.id} value={os.id}>
-                    {os.nombre}
-                  </option>
-                ))}
-              </select>
+            <div className="paciente-field">
+              <label htmlFor="paciente-nombre">Nombre completo</label>
+              <input id="paciente-nombre" name="nombre" value={paciente.nombre} onChange={handleChange} />
             </div>
-            <div className="pac-p-field">
-              <label className="pac-p-label">
-                Plan <span className="required">*</span>
-              </label>
-              <select
-                className="pac-p-input"
-                value={planId}
-                onChange={(e) => setPlanId(e.target.value)}
-                required
-                disabled={!obraSocialId || planes.length === 0}
-              >
-                <option value="">Seleccioná un plan</option>
-                {planes.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
+
+            <div className="paciente-field">
+              <label htmlFor="paciente-email">Email</label>
+              <input id="paciente-email" name="email" value={paciente.email} onChange={handleChange} />
+            </div>
+
+            <div className="paciente-field">
+              <label htmlFor="paciente-telefono">Telefono</label>
+              <input id="paciente-telefono" name="telefono" value={paciente.telefono} onChange={handleChange} />
+            </div>
+
+            <div className="paciente-field">
+              <label htmlFor="paciente-obra-social">Obra social</label>
+              <select id="paciente-obra-social" name="obraSocialId" value={paciente.obraSocialId} onChange={handleChange}>
+                <option value="">Seleccionar</option>
+                {obrasSociales.map((obraSocial) => (
+                  <option key={obraSocial.id} value={obraSocial.id}>
+                    {obraSocial.nombre}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="pac-perfil-note full">
-              <InfoOutlinedIcon fontSize="small" />
-              Nombre, DNI y usuario no pueden modificarse.
+            <div className="paciente-field">
+              <label htmlFor="paciente-plan">Plan</label>
+              <select id="paciente-plan" name="planId" value={paciente.planId} onChange={handleChange}>
+                <option value="">Sin plan</option>
+                {planesDisponibles.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.nombre}
+                  </option>
+                ))}
+              </select>
             </div>
+          </div>
 
-            <div className="pac-perfil-actions full">
-              <button
-                type="submit"
-                className="pac-btn-primary"
-                disabled={guardando}
-              >
-                <PersonOutlineIcon fontSize="small" />
-                {guardando ? "Guardando..." : "Guardar cambios"}
-              </button>
-            </div>
-          </form>
-        </div>
+          <div className="paciente-actions">
+            <button className="paciente-button paciente-button--primary" type="submit" disabled={saving}>
+              {saving ? "Guardando..." : "Guardar cambios"}
+            </button>
+          </div>
+        </form>
       </div>
-    </PacienteLayout>
+    </Layout>
   );
 }
