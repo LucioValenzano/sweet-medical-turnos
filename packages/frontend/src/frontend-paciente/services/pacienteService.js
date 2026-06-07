@@ -2,75 +2,51 @@ import { apiRequest } from "./api";
 import { authService } from "./authService";
 
 export const pacienteService = {
-/*   obtener: async () => {
-    const pacienteId = authService.getPacienteId();
-    const response = await apiRequest(`/pacientes/${pacienteId}`);
-    return response.data ?? response;
-  }, */
-
   obtener: async () => {
-  // MOCK - reemplazar cuando el backend esté disponible
-  return {
-    id: "pac-1",
-    nombre: "Juan Pérez",
-    usuario: "jperez",
-    dni: "12345678",
-    email: "jperez@mail.com",
-    obraSocial: { id: "os-1", nombre: "OSDE" },
-    plan: { id: "plan-1", nombre: "210" },
-  };
-},
+    const pacienteId = authService.getPacienteId();
+    const paciente = await apiRequest(`/pacientes/${pacienteId}`);
+    authService.guardarContextoPaciente(paciente);
+    return paciente;
+  },
 
   actualizarObraSocial: async ({ obraSocialId, planId }) => {
     const pacienteId = authService.getPacienteId();
-    const response = await apiRequest(`/pacientes/${pacienteId}/obra-social`, {
-      method: "PATCH",
+    const paciente = await apiRequest(`/pacientes/${pacienteId}`, {
+      method: "PUT",
       body: JSON.stringify({ obraSocialId, planId }),
     });
-    return response.data ?? response;
+    authService.guardarContextoPaciente(paciente);
+    return paciente;
   },
 };
 
 export const obraSocialService = {
- /*  obtenerTodas: async () => {
+  obtenerTodas: async () => {
     const response = await apiRequest("/obras-sociales");
     return response.data ?? response ?? [];
-  }, */
-  obtenerTodas: async () => {
-  // MOCK
-  return [
-    { id: "os-1", nombre: "OSDE" },
-    { id: "os-2", nombre: "Swiss Medical" },
-    { id: "os-3", nombre: "Galeno" },
-  ];
-},
+  },
 
-  /* obtenerPlanes: async (obraSocialId) => {
-    const response = await apiRequest(`/obras-sociales/${obraSocialId}/planes`);
-    return response.data ?? response ?? [];
-  }, */
   obtenerPlanes: async (obraSocialId) => {
-  // MOCK
-  const planes = {
-    "os-1": [{ id: "plan-1", nombre: "210" }, { id: "plan-2", nombre: "310" }, { id: "plan-3", nombre: "410" }],
-    "os-2": [{ id: "plan-4", nombre: "Básico" }, { id: "plan-5", nombre: "Plus" }],
-    "os-3": [{ id: "plan-6", nombre: "Bronce" }, { id: "plan-7", nombre: "Plata" }, { id: "plan-8", nombre: "Oro" }],
-  };
-  return planes[obraSocialId] ?? [];
-},
+    const response = await apiRequest("/planes");
+    const planes = response.data ?? response ?? [];
+    return planes.filter((plan) => plan.obraSocialId === obraSocialId);
+  },
 };
 
 export const sedesService = {
- /*  obtener: async () => {
-    const response = await apiRequest("/sedes");
-    return response.data ?? response ?? [];
-  }, */
   obtener: async () => {
-  // MOCK
-  return [
-    { id: "sede-1", nombre: "Clínica Centro" },
-    { id: "sede-2", nombre: "Clínica Palermo" },
-    { id: "sede-3", nombre: "Clínica Belgrano" },
-  ];
-},
+    const medicos = await apiRequest("/medicos");
+    const lista = Array.isArray(medicos) ? medicos : [];
+    const sedes = new Map();
+
+    for (const medico of lista) {
+      for (const sede of medico.sedes ?? []) {
+        if (sede?.nombre) {
+          sedes.set(sede.nombre, { id: sede.id ?? sede.nombre, nombre: sede.nombre });
+        }
+      }
+    }
+
+    return Array.from(sedes.values());
+  },
 };

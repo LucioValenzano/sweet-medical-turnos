@@ -133,10 +133,6 @@ export default function PerfilPaciente() {
               <label className="pac-p-label">Usuario</label>
               <div className="pac-p-readonly">{paciente?.usuario || "-"}</div>
             </div>
-            <div className="pac-p-field">
-              <label className="pac-p-label">Email</label>
-              <div className="pac-p-readonly">{paciente?.email || "-"}</div>
-            </div>
 
             {/* Campos editables */}
             <div className="pac-p-field">

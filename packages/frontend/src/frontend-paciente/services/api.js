@@ -1,22 +1,21 @@
-const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3000/api";
+const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000/v1";
 
-export async function apiRequest(path, options = {}) {
+export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("token");
 
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
     },
     ...options,
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const mensaje =
-      data?.message || data?.error || "Error inesperado del servidor";
-    throw new Error(mensaje);
+    throw new Error(data?.message || data?.error?.message || "Error inesperado del servidor");
   }
 
   return data;
