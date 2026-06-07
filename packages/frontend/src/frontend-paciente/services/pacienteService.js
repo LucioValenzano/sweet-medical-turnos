@@ -1,36 +1,69 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
+import {
+  obrasSocialesPacienteMock,
+  pacienteMock,
+  planesPacienteMock,
+  turnosDisponiblesPacienteMock,
+} from "../mocks/pacienteMock";
+
+const MOCK_DELAY_MS = 350;
+
+function responderMock(data) {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(data), MOCK_DELAY_MS);
+  });
+}
 
 export const pacienteService = {
-  obtener: async () => {
+    obtener: async () => {
     const pacienteId = authService.getPacienteId();
     const paciente = await apiRequest(`/pacientes/${pacienteId}`);
     authService.guardarContextoPaciente(paciente);
     return paciente;
   },
 
-  actualizarObraSocial: async ({ obraSocialId, planId }) => {
-    const pacienteId = authService.getPacienteId();
-    const paciente = await apiRequest(`/pacientes/${pacienteId}`, {
-      method: "PUT",
-      body: JSON.stringify({ obraSocialId, planId }),
+  obtenerPerfil() {
+    return responderMock({ ...pacienteMock });
+  },
+
+  actualizarPerfil(payload) {
+    return responderMock({ ...payload });
+  },
+
+  obtenerCobertura() {
+    return responderMock({
+      obrasSociales: obrasSocialesPacienteMock,
+      planes: planesPacienteMock,
     });
-    authService.guardarContextoPaciente(paciente);
-    return paciente;
-  },
-};
-
-export const obraSocialService = {
-  obtenerTodas: async () => {
-    const response = await apiRequest("/obras-sociales");
-    return response.data ?? response ?? [];
   },
 
-  obtenerPlanes: async (obraSocialId) => {
-    const response = await apiRequest("/planes");
-    const planes = response.data ?? response ?? [];
-    return planes.filter((plan) => plan.obraSocialId === obraSocialId);
+  registrarManual(payload) {
+    return responderMock({
+      id: `paciente-${Date.now()}`,
+      ...payload,
+    });
   },
+
+  buscarTurnosDisponibles(filtros = {}) {
+    const normalizar = (valor) => String(valor || "").toLowerCase();
+
+    const resultados = turnosDisponiblesPacienteMock.filter((turno) => {
+      const profesional = normalizar(turno.profesional);
+      const especialidad = normalizar(turno.especialidad);
+      const sede = normalizar(turno.sede);
+
+      return (
+        profesional.includes(normalizar(filtros.profesional)) &&
+        especialidad.includes(normalizar(filtros.especialidad)) &&
+        sede.includes(normalizar(filtros.sede))
+      );
+    });
+
+    return responderMock(resultados.map((turno) => ({ ...turno })));
+  },
+
+  
 };
 
 export const sedesService = {

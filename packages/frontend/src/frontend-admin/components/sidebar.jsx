@@ -4,6 +4,7 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PeopleIcon from "@mui/icons-material/People";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function Sidebar() {
@@ -42,6 +43,11 @@ export default function Sidebar() {
         </NavLink>
 
         <div className="sidebar-divider">
+          <NavLink to="/roles" className="sidebar-link">
+            <HelpOutlineOutlinedIcon />
+            Cambiar rol
+          </NavLink>
+
           <button type="button" className="sidebar-link" onClick={cerrarSesion}>
             <LogoutIcon />
             Cerrar sesión
