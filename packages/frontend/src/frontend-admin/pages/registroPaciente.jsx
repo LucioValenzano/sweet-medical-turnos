@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PortalLogo from "../../components/PortalLogo";
 import "../styles/login.css";
 
 export default function RegistroPaciente() {
@@ -9,6 +10,7 @@ export default function RegistroPaciente() {
   return (
     <div className="login-page">
       <div className="login-card">
+        <PortalLogo className="portal-auth-logo" />
         <h1>Registro</h1>
         <p>Creá tu cuenta de paciente</p>
 

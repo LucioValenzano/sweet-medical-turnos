@@ -1,0 +1,24 @@
+.portal-logo {
+  height: 2.5rem;
+  max-height: calc(var(--portal-topbar-height) - 16px);
+  width: auto;
+  display: block;
+}
+
+.portal-auth-logo {
+  height: 3.5rem;
+  width: auto;
+  display: block;
+  margin: 0 auto 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .portal-logo {
+    height: 32px;
+    max-height: 32px;
+  }
+
+  .portal-auth-logo {
+    height: 2.5rem;
+  }
+}

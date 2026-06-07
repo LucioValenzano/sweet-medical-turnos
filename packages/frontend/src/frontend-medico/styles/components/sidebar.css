@@ -105,6 +105,14 @@
   flex-shrink: 0;
 }
 
+button.sidebar-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
 @media (max-width: 768px) {
   .sidebar {
     width: min(260px, 82vw);
