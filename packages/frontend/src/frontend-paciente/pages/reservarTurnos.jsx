@@ -31,7 +31,15 @@ export default function ReservarTurnos() {
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
-    buscarTurnos();
+    async function cargarTurnosIniciales() {
+      setLoading(true);
+      setFeedback("");
+      const resultados = await pacienteService.buscarTurnosDisponibles(filtrosIniciales);
+      setTurnos(resultados);
+      setLoading(false);
+    }
+
+    cargarTurnosIniciales();
   }, []);
 
   async function buscarTurnos(event) {

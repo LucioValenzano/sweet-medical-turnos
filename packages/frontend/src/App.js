@@ -22,9 +22,7 @@ import BusquedaTurnos from "./frontend-paciente/pages/busqueda";
 import Carrito from "./frontend-paciente/pages/carrito";
 import PerfilPaciente from "./frontend-paciente/pages/perfil";
 import NoticacionesPaciente from "./frontend-paciente/pages/notificaciones";
-import ReservarTurnosPaciente from "./frontend-paciente/pages/reservarTurnos";
 import GestionTurnosPaciente from "./frontend-paciente/pages/GestionTurnosPage";
-import RegistroManualPaciente from "./frontend-paciente/pages/registroManual";
 import { CarritoProvider } from "./frontend-paciente/components/carritoContext";
 
 function App() {

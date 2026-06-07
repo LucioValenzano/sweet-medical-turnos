@@ -1,6 +1,5 @@
 import { NavLink } from "react-router-dom";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import SearchIcon from "@mui/icons-material/Search";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";

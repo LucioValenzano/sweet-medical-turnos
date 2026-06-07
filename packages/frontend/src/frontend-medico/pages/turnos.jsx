@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import TurnosFiltros from "../components/turnosFiltros";
@@ -27,7 +27,7 @@ export default function Turnos() {
     direccion: "asc",
   });
 
-  const cargarTurnos = async () => {
+  const cargarTurnos = useCallback(async () => {
     try {
       setLoading(true);
       setServerError("");
@@ -45,7 +45,7 @@ export default function Turnos() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [numeroPagina, filtros]);
 
   useEffect(() => {
     const cargarSedes = async () => {
@@ -62,7 +62,7 @@ export default function Turnos() {
 
   useEffect(() => {
     cargarTurnos();
-  }, [numeroPagina, filtros]);
+  }, [cargarTurnos]);
 
   useEffect(() => {
     if (!serverError) return;

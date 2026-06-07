@@ -205,27 +205,32 @@ export default function CrudTable({
         <div className="card-container">
 
         <div className="medico-page">
-            <div className="page-header">
-                <div>
+            <div className="crud-page-header">
+                <div className="crud-page-header-top">
                     <h1 className="page-title">{title}</h1>
+
+                    {showCreateButton && (
+                        <div className="crud-page-header-actions">
+                            <Button
+                                variant="contained"
+                                className="medico-action"
+                                onClick={handleToggleForm}
+                                startIcon={!showForm && <AddIcon className="icon-button-add" />}
+                                sx={{
+                                    backgroundColor: "var(--color-primary)",
+                                }}
+                            >
+                                {showForm ? "Cancelar" : buttonText}
+                            </Button>
+                        </div>
+                    )}
+                </div>
+
+                <div className="crud-page-header-copy">
                     <p className="page-subtitle">
                         {subtitle}
                     </p>
                 </div>
-
-                {showCreateButton && (
-                    <Button
-                        variant="contained"
-                        className="medico-action"
-                        onClick={handleToggleForm}
-                        startIcon={!showForm && <AddIcon className="icon-button-add" />}
-                        sx={{
-                            backgroundColor: "var(--color-primary)",
-                        }}
-                    >
-                        {showForm ? "Cancelar" : buttonText}
-                    </Button>
-                )}
             </div>
 
             {serverError && (

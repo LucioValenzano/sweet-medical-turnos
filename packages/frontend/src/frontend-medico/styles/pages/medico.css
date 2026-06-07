@@ -39,7 +39,7 @@
 
 .card-container {
   background: #ffffff;
-  border-radius: 0px;
+  border-radius: 0;
   padding: 32px;
   margin-top: 16px;
   box-shadow:
@@ -48,10 +48,27 @@
   border: 1px solid #ececec;
 }
 
-.page-header {
+.crud-page-header {
+  margin-bottom: 1.5rem;
+}
+
+.crud-page-header-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 1rem;
+}
+
+.crud-page-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.crud-page-header-actions {
+  margin-left: auto;
+  display: flex;
+  justify-content: flex-end;
+  align-self: flex-start;
 }
 .page-title {
   margin: 0;
@@ -59,7 +76,7 @@
 
 .page-subtitle {
   margin-top: 0;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .medico-action {
@@ -122,6 +139,15 @@
 
   .medico-page h1 {
     font-size: 1.6rem;
+  }
+
+  .crud-page-header-top {
+    flex-direction: column;
+  }
+
+  .crud-page-header-actions {
+    margin-left: 0;
+    width: 100%;
   }
 
   .medico-action,

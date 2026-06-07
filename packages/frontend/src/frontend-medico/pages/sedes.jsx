@@ -2,8 +2,6 @@ import Layout from "../components/layout";
 import CrudTable from "../components/crudTable";
 import { sedesService } from "../services/sedesService";
 import DomainAddIcon from '@mui/icons-material/DomainAdd';
-import emptySedes from "../assets/sedescargar.png";
-import Box from "@mui/material/Box";
 import "../styles/pages/sedes.css";
 import * as React from "react";
 

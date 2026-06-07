@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
@@ -22,8 +22,6 @@ export default function Perfil() {
   const [especialidades, setEspecialidades] = useState([]);
   const [practicas, setPracticas] = useState([]);
   const [sedes, setSedes] = useState([]);
-  const [paginacion, setPaginacion] = useState(null);
-  const [numeroPagina, setNumeroPagina] = useState(1);
   const [turnos, setTurnos] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -33,12 +31,6 @@ export default function Perfil() {
     matricula: "",
     usuario: "",
   });
-  const [filtros, setFiltros] = useState({
-    estado: "",
-    sede: "",
-    direccion: "asc",
-  });
-
   useEffect(() => {
     async function cargarEspecialidades() {
       try {
@@ -78,29 +70,32 @@ export default function Perfil() {
     cargarSedes();
   }, []);
 
-  const cargarTurnos = async () => {
+  const cargarTurnos = useCallback(async () => {
     try {
       setLoading(true);
       setServerError("");
 
       const data = await turnosService.obtener({
-        numeroPagina,
+        numeroPagina: 1,
         limitePorPagina: 10,
-        filtros,
+        filtros: {
+          estado: "",
+          sede: "",
+          direccion: "asc",
+        },
       });
 
       setTurnos(data.turnos);
-      setPaginacion(data.paginacion);
     } catch (error) {
       setServerError(error.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     cargarTurnos();
-  }, [numeroPagina, filtros]);
+  }, [cargarTurnos]);
 
   useEffect(() => {
     const cargarPerfil = async () => {

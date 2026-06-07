@@ -33,19 +33,19 @@ export default function BusquedaTurnos() {
       .catch(() => setSedes([]));
   }, []);
 
-  const buscar = useCallback(async (pagina = 1) => {
+  const ejecutarBusqueda = useCallback(async (pagina = 1, overrides = {}) => {
     setCargando(true);
     setError("");
     try {
       const resultado = await turnosDisponiblesService.buscar({
         numeroPagina: pagina,
         limitePorPagina: ITEMS_POR_PAGINA,
-        busqueda,
-        sede,
-        fechaDesde,
-        fechaHasta,
-        ordenarPor,
-        direccion,
+        busqueda: overrides.busqueda ?? busqueda,
+        sede: overrides.sede ?? sede,
+        fechaDesde: overrides.fechaDesde ?? fechaDesde,
+        fechaHasta: overrides.fechaHasta ?? fechaHasta,
+        ordenarPor: overrides.ordenarPor ?? ordenarPor,
+        direccion: overrides.direccion ?? direccion,
       });
       setTurnos(resultado.turnos);
       setPaginacion(resultado.paginacion);
@@ -58,24 +58,26 @@ export default function BusquedaTurnos() {
     }
   }, [busqueda, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
 
-/*   useEffect(() => {
-    buscar(1);
-  }, []); */
+  const buscar = useCallback(async (pagina = 1) => {
+    await ejecutarBusqueda(pagina);
+  }, [ejecutarBusqueda]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
     buscar(1);
   };
 
-  useEffect(() => {
-    if (turnos.length === 0) return; // no buscar si no hay resultados previos
-    buscar(paginaActual);
-    }, [ordenarPor, direccion]);
-
   const handleOrdenar = (valor) => {
     const [campo, dir] = valor.split("-");
     setOrdenarPor(campo);
     setDireccion(dir);
+
+    if (turnos.length > 0) {
+      ejecutarBusqueda(paginaActual, {
+        ordenarPor: campo,
+        direccion: dir,
+      });
+    }
   };
 
   const totalPaginas = paginacion?.totalPaginas ?? 1;
