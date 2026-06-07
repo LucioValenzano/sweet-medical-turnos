@@ -17,6 +17,7 @@ import React from "react";
 import BusquedaTurnos from "./frontend-paciente/pages/busqueda";
 import Carrito from "./frontend-paciente/pages/carrito";
 import PerfilPaciente from "./frontend-paciente/pages/perfil";
+import NoticacionesPaciente from "./frontend-paciente/pages/notificaciones";
 import { CarritoProvider } from "./frontend-paciente/components/carritoContext";
 
 function App() {
@@ -65,6 +66,14 @@ function App() {
         element={
           <CarritoProvider>
             <PerfilPaciente />
+          </CarritoProvider>
+        }
+      />
+      <Route
+        path="/paciente/notificaciones"
+        element={
+          <CarritoProvider>
+            <NoticacionesPaciente />
           </CarritoProvider>
         }
       />
