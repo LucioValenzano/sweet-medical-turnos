@@ -34,8 +34,8 @@
 
 .sidebar-divider {
   position: relative;
-  margin: 4rem 0;
-  padding-bottom: 1.5rem;
+  margin-top: 4rem;
+  padding-bottom: 0;
 }
 
 .sidebar-divider::before {
@@ -103,6 +103,14 @@
 .sidebar-link svg {
   font-size: 1.35rem;
   flex-shrink: 0;
+}
+
+button.sidebar-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
 }
 
 @media (max-width: 768px) {

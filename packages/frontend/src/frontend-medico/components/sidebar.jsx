@@ -8,6 +8,7 @@ import MedicationIcon from '@mui/icons-material/Medication';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import EditDocumentIcon from '@mui/icons-material/EditDocument';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import LogoutIcon from '@mui/icons-material/Logout';
 import React from 'react';
 
 export default function Sidebar() {
@@ -60,7 +61,10 @@ export default function Sidebar() {
           <span>Ayuda</span>
         </NavLink>
         </div>
-
+        <NavLink to="/login" className="sidebar-link">
+          <LogoutIcon className="sidebar-link-icon" />
+          <span>Cerrar sesión</span>
+        </NavLink>
       </nav>
     </aside>
   );

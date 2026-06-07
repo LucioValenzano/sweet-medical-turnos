@@ -59,7 +59,7 @@
 
 .medico-delete-button {
   background: var(--color-fondo-estado-cancelado);
-  color: var(--color-red);
+  color: #303846;
   border-radius: 0;
 }
 

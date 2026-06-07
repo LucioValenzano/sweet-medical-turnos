@@ -15,11 +15,16 @@ import AltaMedico from "./frontend-admin/pages/altaMedico";
 import AdminRoute from "./frontend-admin/components/adminRoute";
 import React from "react";
 
+import BusquedaTurnos from "./frontend-paciente/pages/busqueda";
+import Carrito from "./frontend-paciente/pages/carrito";
+import PerfilPaciente from "./frontend-paciente/pages/perfil";
+import { CarritoProvider } from "./frontend-paciente/components/carritoContext";
+
 function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<RegistroPaciente />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<RegistroPaciente />} />
 
       <Route
         path="/admin/alta-medico"
@@ -28,7 +33,7 @@ function App() {
             <AltaMedico />
           </AdminRoute>
         }
-      />
+        />
 
       <Route path="/" element={<Navigate to="/perfil" replace />} />
       <Route path="/perfil" element={<Perfil />} />
@@ -39,6 +44,31 @@ function App() {
       <Route path="/turnos" element={<Turnos />} />
 
       <Route path="/notificaciones" element={<Notificaciones />} />
+
+      <Route
+      path="/paciente/busqueda"
+      element={
+        <CarritoProvider>
+          <BusquedaTurnos />
+        </CarritoProvider>
+      }
+      />
+      <Route
+        path="/paciente/carrito"
+        element={
+          <CarritoProvider>
+            <Carrito />
+          </CarritoProvider>
+        }
+      />
+      <Route
+        path="/paciente/perfil"
+        element={
+          <CarritoProvider>
+            <PerfilPaciente />
+          </CarritoProvider>
+        }
+      />
 
       <Route path="*" element={<Navigate to="/perfil" replace />} />
 

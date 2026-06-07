@@ -1,4 +1,6 @@
 @import "./variables.css";
+@import "./portal-shell.css";
+@import "./portal-layout.css";
 
 * {
   margin: 0;

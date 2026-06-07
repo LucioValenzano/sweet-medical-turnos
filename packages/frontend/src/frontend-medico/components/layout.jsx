@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
 import MedicoAppBar from "./medicoAppBar";
-import "../styles/components/layout.css";
 import { perfilService } from "../services/perfilService";
 
 export default function Layout({ children }) {
@@ -60,7 +59,7 @@ export default function Layout({ children }) {
   }
 
   return (
-    <Box className="layout-shell">
+    <Box className="portal-layout-shell">
       <MedicoAppBar
         username={username}
         menuOpen={sidebarOpen}
@@ -68,14 +67,24 @@ export default function Layout({ children }) {
         onProfileClick={goToProfile}
       />
 
-      <div className="layout">
-        <div className={`sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
+      <div className="portal-layout">
+        <div className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
           <Sidebar />
         </div>
 
-        <main className="content">
-          {children}
-        </main>
+        <div
+          className={`portal-layout-overlay ${sidebarOpen ? "is-visible" : ""}`}
+          aria-hidden={!sidebarOpen}
+        >
+          <button
+            type="button"
+            className="portal-layout-backdrop"
+            aria-label="Cerrar menú lateral"
+            onClick={() => setSidebarOpen(false)}
+          />
+        </div>
+
+        <main className="portal-content">{children}</main>
       </div>
     </Box>
   );
