@@ -7,6 +7,7 @@ import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
 import Notificaciones from "./frontend-medico/pages/notificaciones";
+import GestionTurnosPage from "./features/pacientes/pages/GestionTurnosPage";
 
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
@@ -40,6 +41,8 @@ function App() {
       <Route path="/notificaciones" element={<Notificaciones />} />
 
       <Route path="*" element={<Navigate to="/perfil" replace />} />
+
+      <Route path="/paciente/turnos" element={<GestionTurnosPage />} />
     </Routes>
   );
 }
