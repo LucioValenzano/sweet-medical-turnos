@@ -5,38 +5,38 @@ import CircleNotificationsIcon from "@mui/icons-material/CircleNotifications";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
-import "../styles/components/layout.css";
+import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function PacienteSidebar() {
   return (
-    <aside className="pac-sidebar">
-      <div className="pac-sidebar-header">
+    <aside className="sidebar">
+      <div className="sidebar-header">
         <h2>Portal Paciente</h2>
       </div>
       <nav>
-        <NavLink className="pac-sidebar-link" to="/paciente/busqueda">
+        <NavLink className="sidebar-link" to="/paciente/busqueda">
           <SearchIcon />
           Buscar turnos
         </NavLink>
-        <NavLink className="pac-sidebar-link" to="/paciente/mis-turnos">
+        <NavLink className="sidebar-link" to="/paciente/mis-turnos">
           <CalendarMonthIcon />
           Mis turnos
         </NavLink>
-        <NavLink className="pac-sidebar-link" to="/paciente/notificaciones">
+        <NavLink className="sidebar-link" to="/paciente/notificaciones">
           <CircleNotificationsIcon />
           Notificaciones
         </NavLink>
-        <NavLink className="pac-sidebar-link" to="/paciente/perfil">
+        <NavLink className="sidebar-link" to="/paciente/perfil">
           <AccountBoxIcon />
           Mi perfil
         </NavLink>
-        <div className="pac-sidebar-divider">
-          <NavLink className="pac-sidebar-link" to="/">
+        <div className="sidebar-divider">
+          <NavLink className="sidebar-link" to="/">
             <HelpOutlineOutlinedIcon />
             Ayuda
           </NavLink>
         </div>
-        <NavLink className="pac-sidebar-link" to="/login">
+        <NavLink className="sidebar-link" to="/login">
           <LogoutIcon />
           Cerrar sesión
         </NavLink>

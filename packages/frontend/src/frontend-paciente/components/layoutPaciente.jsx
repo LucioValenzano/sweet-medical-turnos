@@ -39,29 +39,32 @@ export default function PacienteLayout({ children }) {
   }, []);
 
   return (
-    <Box className="pac-layout-shell">
+    <Box className="portal-layout-shell">
       <PacienteAppBar
         username={username}
         menuOpen={sidebarOpen}
         onMenuClick={() => setSidebarOpen((o) => !o)}
         onProfileClick={() => navigate("/paciente/perfil")}
       />
-      <div className="pac-layout">
-        <div className={`pac-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
+
+      <div className="portal-layout">
+        <div className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
           <PacienteSidebar />
         </div>
+
         <div
-          className={`pac-layout-overlay ${sidebarOpen ? "is-visible" : ""}`}
-          aria-hidden="true"
+          className={`portal-layout-overlay ${sidebarOpen ? "is-visible" : ""}`}
+          aria-hidden={!sidebarOpen}
         >
           <button
-            className="pac-layout-backdrop"
+            type="button"
+            className="portal-layout-backdrop"
+            aria-label="Cerrar menú lateral"
             onClick={() => setSidebarOpen(false)}
-            tabIndex={-1}
-            aria-label="Cerrar menú"
           />
         </div>
-        <main className="pac-content">{children}</main>
+
+        <main className="portal-content">{children}</main>
       </div>
     </Box>
   );

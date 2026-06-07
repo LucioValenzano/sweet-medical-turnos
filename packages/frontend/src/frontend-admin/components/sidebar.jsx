@@ -1,5 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import "../styles/sidebar.css";
+import LogoutIcon from "@mui/icons-material/Logout";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function Sidebar() {
   const navigate = useNavigate();
@@ -11,15 +13,23 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <h2>Portal Admin</h2>
+      <div className="sidebar-header">
+        <h2>Portal Admin</h2>
+      </div>
 
       <nav>
-        <NavLink to="/admin/alta-medico">Alta médico</NavLink>
-      </nav>
+        <NavLink className="sidebar-link" to="/admin/alta-medico">
+          <PersonAddIcon />
+          Alta médico
+        </NavLink>
 
-      <button type="button" className="sidebar-logout" onClick={cerrarSesion}>
-        Cerrar sesión
-      </button>
+        <div className="sidebar-divider">
+          <button type="button" className="sidebar-link" onClick={cerrarSesion}>
+            <LogoutIcon />
+            Cerrar sesión
+          </button>
+        </div>
+      </nav>
     </aside>
   );
 }

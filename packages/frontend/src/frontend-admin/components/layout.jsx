@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import AccountCircle from "@mui/icons-material/AccountCircle";
 import Sidebar from "./sidebar";
-import reactLogo from "../../logo.svg";
+import PortalAppBar from "../../components/PortalAppBar";
 import "../styles/layout.css";
 
 export default function Layout({ children }) {
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === "undefined") {
       return true;
@@ -21,53 +26,49 @@ export default function Layout({ children }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const username = "mi usuario";
+  const username = "Admin";
+
+  const desktopActions = (
+    <IconButton
+      size="large"
+      edge="end"
+      aria-label="Cuenta del administrador"
+      className="portal-topbar-icon-button"
+      onClick={() => navigate("/admin/alta-medico")}
+    >
+      <AccountCircle />
+    </IconButton>
+  );
 
   return (
-    <div className="layout-shell">
-      <header className="layout-topbar">
-        <div className="layout-topbar-left">
-          <button
-            type="button"
-            className="layout-menu-button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-label="Abrir menu lateral"
-          >
-            &#9776;
-          </button>
-          <img src={reactLogo} alt="React" className="layout-logo" />
-          <span className="layout-title">Portal Admin</span>
+    <Box className="portal-layout-shell">
+      <PortalAppBar
+        username={username}
+        menuOpen={sidebarOpen}
+        onMenuClick={() => setSidebarOpen((open) => !open)}
+        desktopActions={desktopActions}
+        onProfileClick={() => navigate("/admin/alta-medico")}
+      />
+
+      <div className="portal-layout">
+        <div className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
+          <Sidebar />
         </div>
 
-        <div className="layout-user">
-          <span className="layout-user-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="layout-user-icon-svg">
-              <path
-                d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
-                fill="currentColor"
-              />
-            </svg>
-          </span>
-          <span className="layout-user-name">{username}</span>
-        </div>
-      </header>
-
-      <div className="layout">
-        <div className={`layout-overlay ${sidebarOpen ? "is-visible" : ""}`}>
+        <div
+          className={`portal-layout-overlay ${sidebarOpen ? "is-visible" : ""}`}
+          aria-hidden={!sidebarOpen}
+        >
           <button
             type="button"
-            className="layout-backdrop"
-            aria-label="Cerrar menu lateral"
+            className="portal-layout-backdrop"
+            aria-label="Cerrar menú lateral"
             onClick={() => setSidebarOpen(false)}
           />
         </div>
 
-        <div className={`sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
-          <Sidebar />
-        </div>
-
-        <main className="content">{children}</main>
+        <main className="portal-content">{children}</main>
       </div>
-    </div>
+    </Box>
   );
 }
