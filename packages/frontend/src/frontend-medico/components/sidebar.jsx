@@ -55,9 +55,9 @@ export default function Sidebar() {
         </NavLink>
 
         <div className="sidebar-divider">
-        <NavLink to="/" className="sidebar-link">
+        <NavLink to="/roles" className="sidebar-link">
           <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
-          <span>Ayuda</span>
+          <span>Cambiar rol</span>
         </NavLink>
         </div>
 

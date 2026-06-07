@@ -1,0 +1,221 @@
+.paciente-page {
+  padding: 2rem;
+}
+
+.paciente-page-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.paciente-page-title {
+  color: var(--color-text);
+  font-size: 2rem;
+  margin: 0 0 0.35rem;
+}
+
+.paciente-page-subtitle {
+  color: var(--color-text-light);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.paciente-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+
+.paciente-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.paciente-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.paciente-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.paciente-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.paciente-field label {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.paciente-field input,
+.paciente-field select {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+}
+
+.paciente-field input:focus,
+.paciente-field select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(165, 49, 49, 0.14);
+  outline: none;
+}
+
+.paciente-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.paciente-button {
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 42px;
+  padding: 0.75rem 1rem;
+}
+
+.paciente-button--primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.paciente-button--secondary {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.paciente-button--danger {
+  background: var(--color-red);
+  color: var(--color-white);
+}
+
+.paciente-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.paciente-feedback {
+  border-radius: var(--radius);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.paciente-feedback--success {
+  background: #edf8f2;
+  border: 1px solid #b7dfc7;
+  color: #15613a;
+}
+
+.paciente-feedback--error {
+  background: #fff0f2;
+  border: 1px solid #efbbc4;
+  color: var(--color-red);
+}
+
+.paciente-section-title {
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+}
+
+.paciente-turno-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.paciente-turno-card h3 {
+  margin: 0;
+}
+
+.paciente-turno-card p {
+  color: var(--color-text-light);
+  margin: 0;
+}
+
+.paciente-badge {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 800;
+  justify-self: start;
+  padding: 0.35rem 0.65rem;
+}
+
+.paciente-badge--cubierto {
+  background: var(--color-fondo-estado-disponible);
+  color: #166534;
+}
+
+.paciente-badge--parcial {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.paciente-badge--no-cubierto {
+  background: var(--color-fondo-estado-cancelado);
+  color: var(--color-red);
+}
+
+.paciente-preseleccion {
+  align-self: start;
+  position: sticky;
+  top: 80px;
+}
+
+.paciente-cart-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.paciente-cart-item {
+  border-bottom: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.75rem;
+}
+
+.paciente-empty {
+  color: var(--color-text-light);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .paciente-grid--two,
+  .paciente-grid--three {
+    grid-template-columns: 1fr;
+  }
+
+  .paciente-page-header {
+    flex-direction: column;
+  }
+
+  .paciente-preseleccion {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .paciente-page {
+    padding: 1rem;
+  }
+
+  .paciente-page-title {
+    font-size: 1.6rem;
+  }
+}

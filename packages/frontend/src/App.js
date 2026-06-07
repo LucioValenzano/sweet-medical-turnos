@@ -7,7 +7,11 @@ import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
 import Notificaciones from "./frontend-medico/pages/notificaciones";
-import GestionTurnosPage from "./features/pacientes/pages/GestionTurnosPage";
+import RoleSwitcherPage from "./components/RoleSwitcherPage";
+import PerfilPaciente from "./frontend-paciente/pages/perfil";
+import ReservarTurnosPaciente from "./frontend-paciente/pages/reservarTurnos";
+import GestionTurnosPaciente from "./frontend-paciente/pages/GestionTurnosPage";
+import RegistroManualPaciente from "./frontend-paciente/pages/registroManual";
 
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
@@ -30,7 +34,8 @@ function App() {
         }
       />
 
-      <Route path="/" element={<Navigate to="/perfil" replace />} />
+      <Route path="/" element={<RoleSwitcherPage />} />
+      <Route path="/roles" element={<RoleSwitcherPage />} />
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/especialidades" element={<Especialidades />} />
       <Route path="/practicas" element={<Practicas />} />
@@ -40,9 +45,14 @@ function App() {
 
       <Route path="/notificaciones" element={<Notificaciones />} />
 
-      <Route path="*" element={<Navigate to="/perfil" replace />} />
+      <Route path="/paciente" element={<Navigate to="/paciente/perfil" replace />} />
+      <Route path="/paciente/perfil" element={<PerfilPaciente />} />
+      <Route path="/paciente/reservar-turnos" element={<ReservarTurnosPaciente />} />
+      <Route path="/paciente/turnos" element={<GestionTurnosPaciente />} />
+      <Route path="/paciente/registro-manual" element={<RegistroManualPaciente />} />
+      <Route path="/paciente/ayuda" element={<Navigate to="/roles" replace />} />
 
-      <Route path="/paciente/turnos" element={<GestionTurnosPage />} />
+      <Route path="*" element={<Navigate to="/roles" replace />} />
     </Routes>
   );
 }

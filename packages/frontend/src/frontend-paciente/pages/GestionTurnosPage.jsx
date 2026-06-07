@@ -3,12 +3,13 @@ import ConfirmacionCancelacion from "../components/ConfirmacionCancelacion";
 import FeedbackMessage from "../components/FeedbackMessage";
 import ListaTurnos from "../components/ListaTurnos";
 import Loader from "../components/Loader";
-import PacienteNavigation from "../components/PacienteNavigation";
+import Layout from "../components/layout";
 import {
   cancelarTurnoPaciente,
   obtenerTurnosPaciente,
 } from "../services/turnosPacienteService";
 import "../styles/gestionTurnos.css";
+import "../styles/pages/paciente.css";
 
 const estadosTurnos = ["futuro", "pasado", "cancelado"];
 
@@ -81,22 +82,8 @@ function GestionTurnosPage() {
   }
 
   return (
-    <main className="paciente-page">
-      <section className="paciente-layout" aria-labelledby="page-title">
-        <aside className="paciente-sidebar" aria-label="Menu del paciente">
-          <div className="paciente-brand">
-            <span className="paciente-brand__mark" aria-hidden="true">
-              +
-            </span>
-            <div>
-              <p>Modulo paciente</p>
-              <strong>Gestion de turnos</strong>
-            </div>
-          </div>
-          <PacienteNavigation activeSection="turnos" />
-        </aside>
-
-        <div className="paciente-content">
+    <Layout>
+      <div className="paciente-page">
           <header className="page-header" id="mis-turnos">
             <p className="page-header__eyebrow">Turnos medicos</p>
             <div>
@@ -148,8 +135,7 @@ function GestionTurnosPage() {
               ))}
             </div>
           )}
-        </div>
-      </section>
+      </div>
 
       <ConfirmacionCancelacion
         turno={turnoAConfirmar}
@@ -157,7 +143,7 @@ function GestionTurnosPage() {
         onConfirmar={confirmarCancelacion}
         procesando={Boolean(turnoCancelandoId)}
       />
-    </main>
+    </Layout>
   );
 }
 

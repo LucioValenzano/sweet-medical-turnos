@@ -15,6 +15,8 @@ export default function Sidebar() {
 
       <nav>
         <NavLink to="/admin/alta-medico">Alta médico</NavLink>
+        <NavLink to="/paciente/registro-manual">Registro paciente</NavLink>
+        <NavLink to="/roles">Cambiar rol</NavLink>
       </nav>
 
       <button type="button" className="sidebar-logout" onClick={cerrarSesion}>
