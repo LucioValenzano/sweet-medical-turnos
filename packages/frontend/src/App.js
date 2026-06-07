@@ -12,6 +12,9 @@ import GestionTurnosPage from "./features/pacientes/pages/GestionTurnosPage";
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
 import AltaMedico from "./frontend-admin/pages/altaMedico";
+import GestionPacientes from "./frontend-admin/pages/gestionPacientes";
+import GestionMedicos from "./frontend-admin/pages/gestionMedicos";
+import TurnosReservados from "./frontend-admin/pages/turnosReservados";
 import AdminRoute from "./frontend-admin/components/adminRoute";
 import React from "react";
 
@@ -33,7 +36,36 @@ function App() {
             <AltaMedico />
           </AdminRoute>
         }
-        />
+      />
+
+      <Route
+        path="/admin/pacientes"
+        element={
+          <AdminRoute>
+            <GestionPacientes />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/medicos"
+        element={
+          <AdminRoute>
+            <GestionMedicos />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/turnos"
+        element={
+          <AdminRoute>
+            <TurnosReservados />
+          </AdminRoute>
+        }
+      />
+
+      <Route path="/admin" element={<Navigate to="/admin/pacientes" replace />} />
 
       <Route path="/" element={<Navigate to="/perfil" replace />} />
       <Route path="/perfil" element={<Perfil />} />

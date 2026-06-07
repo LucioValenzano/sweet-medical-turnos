@@ -1,6 +1,9 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import PeopleIcon from "@mui/icons-material/People";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function Sidebar() {
@@ -18,6 +21,21 @@ export default function Sidebar() {
       </div>
 
       <nav>
+        <NavLink className="sidebar-link" to="/admin/pacientes">
+          <PeopleIcon />
+          Pacientes
+        </NavLink>
+
+        <NavLink className="sidebar-link" to="/admin/medicos">
+          <LocalHospitalIcon />
+          Médicos
+        </NavLink>
+
+        <NavLink className="sidebar-link" to="/admin/turnos">
+          <EventAvailableIcon />
+          Turnos reservados
+        </NavLink>
+
         <NavLink className="sidebar-link" to="/admin/alta-medico">
           <PersonAddIcon />
           Alta médico

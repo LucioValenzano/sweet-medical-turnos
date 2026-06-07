@@ -34,7 +34,7 @@ export default function Layout({ children }) {
       edge="end"
       aria-label="Cuenta del administrador"
       className="portal-topbar-icon-button"
-      onClick={() => navigate("/admin/alta-medico")}
+      onClick={() => navigate("/admin/pacientes")}
     >
       <AccountCircle />
     </IconButton>

@@ -18,7 +18,7 @@ export default function Login() {
 
     if (usuario === ADMIN_USUARIO && password === ADMIN_PASSWORD) {
       sessionStorage.setItem("adminSession", "true");
-      navigate("/admin/alta-medico");
+      navigate("/admin/pacientes");
       return;
     }
 
