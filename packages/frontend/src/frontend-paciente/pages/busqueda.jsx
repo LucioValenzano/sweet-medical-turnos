@@ -1,18 +1,38 @@
 import React, { useState, useEffect, useCallback } from "react";
 import SearchIcon from "@mui/icons-material/SearchOutlined";
+import { apiRequest } from "../services/api";
 import LocationIcon from "@mui/icons-material/LocationOnOutlined";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
-import { sedesService } from "../services/pacienteService";
 import { useCarrito } from "../components/carritoContext";
-import PacienteLayout from "../components/layoutPaciente";
+import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
 
 const ITEMS_POR_PAGINA = 10;
 
+const ESPECIALIDADES = [
+  { nombre: "Cardiología", tipo: "ESPECIALIDAD" },
+  { nombre: "Clínica médica", tipo: "ESPECIALIDAD" },
+  { nombre: "Pediatría", tipo: "ESPECIALIDAD" },
+  { nombre: "Dermatología", tipo: "ESPECIALIDAD" },
+  { nombre: "Traumatología", tipo: "ESPECIALIDAD" },
+  { nombre: "Ginecología", tipo: "ESPECIALIDAD" },
+  { nombre: "Neurología", tipo: "ESPECIALIDAD" },
+];
+
+const PRACTICAS = [
+  { nombre: "Electrocardiograma", tipo: "PRACTICA" },
+  { nombre: "Radiografía", tipo: "PRACTICA" },
+  { nombre: "Ecocardiograma", tipo: "PRACTICA" },
+  { nombre: "Análisis de sangre", tipo: "PRACTICA" },
+  { nombre: "Ecografía abdominal", tipo: "PRACTICA" },
+];
+
 export default function BusquedaTurnos() {
   const { agregar, quitar, estaEnCarrito } = useCarrito();
 
-  const [busqueda, setBusqueda] = useState("");
+  const [tipoServicio, setTipoServicio] = useState("especialidad");
+  const [servicioNombre, setServicioNombre] = useState("");
+  const [medicoNombre, setMedicoNombre] = useState("");
   const [sede, setSede] = useState("");
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
@@ -23,29 +43,60 @@ export default function BusquedaTurnos() {
   const [turnos, setTurnos] = useState([]);
   const [paginacion, setPaginacion] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
-
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [buscado, setBuscado] = useState(false);
+
 
   useEffect(() => {
-    sedesService.obtener()
-      .then(setSedes)
-      .catch(() => setSedes([]));
-  }, []);
+  apiRequest("/medicos")
+    .then((medicos) => {
+      const sedesUnicas = new Map();
+      for (const medico of medicos) {
+        for (const sede of medico.sedes ?? []) {
+          if (sede.nombre && !sedesUnicas.has(sede.nombre)) {
+            sedesUnicas.set(sede.nombre, { id: sede.nombre, nombre: sede.nombre });
+          }
+        }
+      }
+      setSedes([...sedesUnicas.values()]);
+    })
+    .catch(() => setSedes([]));
+}, []);
 
-  const ejecutarBusqueda = useCallback(async (pagina = 1, overrides = {}) => {
+  useEffect(() => {
+    if (!buscado || turnos.length === 0) return;
+    buscar(paginaActual);
+  }, [ordenarPor, direccion]);
+
+  const servicioSeleccionado = useCallback(() => {
+    if (!servicioNombre) return null;
+    const lista = tipoServicio === "especialidad" ? ESPECIALIDADES : PRACTICAS;
+    return lista.find((s) => s.nombre === servicioNombre) ?? null;
+  }, [tipoServicio, servicioNombre]);
+
+  const buscar = useCallback(async (pagina = 1) => {
+    const servicio = servicioSeleccionado();
+    if (!servicio) {
+      setError("Seleccioná una especialidad o práctica antes de buscar.");
+      return;
+    }
+
     setCargando(true);
     setError("");
+    setBuscado(true);
+
     try {
       const resultado = await turnosDisponiblesService.buscar({
         numeroPagina: pagina,
         limitePorPagina: ITEMS_POR_PAGINA,
-        busqueda: overrides.busqueda ?? busqueda,
-        sede: overrides.sede ?? sede,
-        fechaDesde: overrides.fechaDesde ?? fechaDesde,
-        fechaHasta: overrides.fechaHasta ?? fechaHasta,
-        ordenarPor: overrides.ordenarPor ?? ordenarPor,
-        direccion: overrides.direccion ?? direccion,
+        servicioSeleccionado: servicio,
+        medicoNombre,
+        sede,
+        fechaDesde,
+        fechaHasta,
+        ordenarPor,
+        direccion,
       });
       setTurnos(resultado.turnos);
       setPaginacion(resultado.paginacion);
@@ -56,11 +107,7 @@ export default function BusquedaTurnos() {
     } finally {
       setCargando(false);
     }
-  }, [busqueda, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
-
-  const buscar = useCallback(async (pagina = 1) => {
-    await ejecutarBusqueda(pagina);
-  }, [ejecutarBusqueda]);
+  }, [servicioSeleccionado, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -71,55 +118,98 @@ export default function BusquedaTurnos() {
     const [campo, dir] = valor.split("-");
     setOrdenarPor(campo);
     setDireccion(dir);
-
-    if (turnos.length > 0) {
-      ejecutarBusqueda(paginaActual, {
-        ordenarPor: campo,
-        direccion: dir,
-      });
-    }
   };
 
-  const totalPaginas = paginacion?.totalPaginas ?? 1;
+  const limpiar = () => {
+    setServicioNombre("");
+    setMedicoNombre("");
+    setSede("");
+    setFechaDesde("");
+    setFechaHasta("");
+    setOrdenarPor("fecha");
+    setDireccion("asc");
+    setTurnos([]);
+    setPaginacion(null);
+    setBuscado(false);
+    setError("");
+  };
+
+  const opcionesServicio = tipoServicio === "especialidad" ? ESPECIALIDADES : PRACTICAS;
+  const totalPaginas = paginacion?.totalPaginas ?? 0;
 
   return (
-    <PacienteLayout>
+    <Layout>
       <div className="pac-page">
         <h1 className="pac-page-title">Buscar turnos</h1>
         <p className="pac-page-subtitle">
-          Encontrá turnos disponibles según tu cobertura
+          Seleccioná una especialidad o práctica para ver turnos disponibles
         </p>
 
-        {/* Panel de búsqueda */}
         <form className="pac-search-panel" onSubmit={handleBuscar}>
-          {/* Barra principal */}
-          <div className="pac-search-bar-wrap">
-            <span className="pac-search-icon">
-              <SearchIcon fontSize="inherit" />
-            </span>
-            <input
-              className="pac-search-bar"
-              type="text"
-              placeholder="Buscar por médico, especialidad o práctica..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
+
+          <div className="pac-filtros-row" style={{ gridTemplateColumns: "auto 1fr" }}>
+            <div className="pac-filt-field">
+              <label className="pac-filt-label">Buscar por</label>
+              <select
+                className="pac-filt-input"
+                value={tipoServicio}
+                onChange={(e) => {
+                  setTipoServicio(e.target.value);
+                  setServicioNombre("");
+                  setTurnos([]);
+                  setBuscado(false);
+                }}
+              >
+                <option value="especialidad">Especialidad</option>
+                <option value="practica">Práctica</option>
+              </select>
+            </div>
+
+            <div className="pac-filt-field">
+              <label className="pac-filt-label">
+                {tipoServicio === "especialidad" ? "Especialidad" : "Práctica"}
+                <span style={{ color: "#a53131" }}> *</span>
+              </label>
+              <select
+                className="pac-filt-input"
+                value={servicioNombre}
+                onChange={(e) => {
+                  setServicioNombre(e.target.value);
+                  setTurnos([]);
+                  setBuscado(false);
+                }}
+              >
+                <option value="">Seleccioná una {tipoServicio}</option>
+                {opcionesServicio.map((s) => (
+                  <option key={s.nombre} value={s.nombre}>{s.nombre}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Filtros secundarios */}
           <div className="pac-filtros-row">
+            <div className="pac-filt-field">
+              <label className="pac-filt-label">Médico</label>
+              <input
+                className="pac-filt-input"
+                type="text"
+                placeholder="Nombre del médico..."
+                value={medicoNombre}
+                onChange={(e) => setMedicoNombre(e.target.value)}
+                disabled={!servicioNombre}
+              />
+            </div>
             <div className="pac-filt-field">
               <label className="pac-filt-label">Sede</label>
               <select
                 className="pac-filt-input"
                 value={sede}
                 onChange={(e) => setSede(e.target.value)}
+                disabled={!servicioNombre}
               >
                 <option value="">Todas las sedes</option>
                 {sedes.map((s) => (
-                  <option key={s.id ?? s.nombre} value={s.nombre}>
-                    {s.nombre}
-                  </option>
+                  <option key={s.id ?? s.nombre} value={s.nombre}>{s.nombre}</option>
                 ))}
               </select>
             </div>
@@ -130,6 +220,7 @@ export default function BusquedaTurnos() {
                 type="date"
                 value={fechaDesde}
                 onChange={(e) => setFechaDesde(e.target.value)}
+                disabled={!servicioNombre}
               />
             </div>
             <div className="pac-filt-field">
@@ -138,41 +229,42 @@ export default function BusquedaTurnos() {
                 className="pac-filt-input"
                 type="date"
                 value={fechaHasta}
+                min={fechaDesde || undefined}
                 onChange={(e) => setFechaHasta(e.target.value)}
+                disabled={!servicioNombre}
               />
             </div>
-            <div className="pac-filtros-actions">
-              <button type="submit" className="pac-btn-primary">
-                <SearchIcon fontSize="small" />
-                Buscar
-              </button>
-              <button
-                type="button"
-                className="pac-btn-secondary"
-                onClick={() => {
-                  setBusqueda("");
-                  setSede("");
-                  setFechaDesde("");
-                  setFechaHasta("");
-                  buscar(1);
-                }}
-              >
-                Limpiar
-              </button>
-            </div>
           </div>
+
+          <div className="pac-filtros-actions">
+            <button
+              type="submit"
+              className="pac-btn-primary"
+              disabled={!servicioNombre || cargando}
+            >
+              <SearchIcon fontSize="small" />
+              Buscar
+            </button>
+            <button type="button" className="pac-btn-secondary" onClick={limpiar}>
+              Limpiar
+            </button>
+          </div>
+
+          {!servicioNombre && (
+            <p style={{ fontSize: "0.8rem", color: "#64748b" }}>
+              * Seleccioná una especialidad o práctica para habilitar la búsqueda.
+            </p>
+          )}
         </form>
 
-        {/* Error */}
         {error && <div className="pac-server-error">{error}</div>}
 
-        {/* Barra de resultados */}
-        {!cargando && (
+        {buscado && !cargando && (
           <div className="pac-results-bar">
             <span className="pac-results-count">
               {turnos.length === 0
                 ? "Sin resultados"
-                : `${paginacion?.totalTurnos ?? turnos.length} turno${(paginacion?.totalTurnos ?? turnos.length) !== 1 ? "s" : ""} encontrado${(paginacion?.totalTurnos ?? turnos.length) !== 1 ? "s" : ""}`}
+                : `${paginacion?.totalTurnos ?? turnos.length} turno${paginacion?.totalTurnos !== 1 ? "s" : ""} disponible${paginacion?.totalTurnos !== 1 ? "s" : ""} · ${servicioNombre}`}
             </span>
             <div className="pac-ordenar">
               <span>Ordenar por</span>
@@ -189,90 +281,84 @@ export default function BusquedaTurnos() {
           </div>
         )}
 
-        {/* Resultados */}
-        {cargando ? (
+        {cargando && (
           <div className="pac-empty">
             <span className="pac-empty-icon">⏳</span>
             Buscando turnos...
           </div>
-        ) : turnos.length === 0 ? (
-          <div className="pac-empty">
-            <span className="pac-empty-icon">🔍</span>
-            No se encontraron turnos disponibles.
-            <br />
-            Probá cambiando los filtros.
-          </div>
-        ) : (
-          turnos.map((turno) => {
-            const enCarrito = estaEnCarrito(turno.id);
-            return (
-              <div
-                key={turno.id}
-                className={`pac-turno-card ${enCarrito ? "preseleccionado" : ""}`}
-              >
-                {/* Fecha */}
-                <div className="pac-date-block">
-                  <div className="pac-date-day">{turno.dia}</div>
-                  <div className="pac-date-mon">{turno.mes}</div>
-                  <div className="pac-date-time">{turno.hora}</div>
-                </div>
-
-                <div className="pac-vdiv" />
-
-                {/* Info */}
-                <div className="pac-turno-info">
-                  <div className="pac-turno-medico">{turno.medico}</div>
-                  <div className="pac-turno-servicio">
-                    {turno.servicio} · {turno.tipoServicio}
-                  </div>
-                  <div className="pac-turno-sede">
-                    <LocationIcon
-                      fontSize="inherit"
-                      style={{ verticalAlign: "middle", marginRight: 3 }}
-                    />
-                    {turno.sede}
-                    {turno.direccionSede ? ` · ${turno.direccionSede}` : ""}
-                  </div>
-                </div>
-
-                {/* Derecha */}
-                <div className="pac-turno-right">
-                  <span
-                    className={`pac-badge ${
-                      turno.cobertura === "TOTAL"
-                        ? "pac-badge-total"
-                        : turno.cobertura === "PARCIAL"
-                        ? "pac-badge-parcial"
-                        : "pac-badge-no"
-                    }`}
-                  >
-                    {turno.coberturaNombre}
-                  </span>
-                  <div className="pac-turno-costo">
-                    {turno.montoPaciente === 0
-                      ? "Gratis"
-                      : `$${turno.montoPaciente.toLocaleString("es-AR")}`}
-                  </div>
-                  {turno.costo !== turno.montoPaciente && (
-                    <div className="pac-turno-costo-orig">
-                      ${turno.costo.toLocaleString("es-AR")}
-                    </div>
-                  )}
-                  <button
-                    className={`pac-btn-presel ${enCarrito ? "en" : ""}`}
-                    onClick={() =>
-                      enCarrito ? quitar(turno.id) : agregar(turno)
-                    }
-                  >
-                    {enCarrito ? "Quitar" : "Preseleccionar"}
-                  </button>
-                </div>
-              </div>
-            );
-          })
         )}
 
-        {/* Paginación */}
+        {!cargando && !buscado && (
+          <div className="pac-empty">
+            <span className="pac-empty-icon">🔍</span>
+            Seleccioná una especialidad o práctica para comenzar.
+          </div>
+        )}
+
+        {!cargando && buscado && turnos.length === 0 && (
+          <div className="pac-empty">
+            <span className="pac-empty-icon">🔍</span>
+            No se encontraron turnos disponibles para los filtros seleccionados.
+          </div>
+        )}
+
+        {!cargando && turnos.map((turno) => {
+          const enCarrito = estaEnCarrito(turno.id);
+          return (
+            <div
+              key={turno.id}
+              className={`pac-turno-card ${enCarrito ? "preseleccionado" : ""}`}
+            >
+              <div className="pac-date-block">
+                <div className="pac-date-day">{turno.dia}</div>
+                <div className="pac-date-mon">{turno.mes}</div>
+                <div className="pac-date-time">{turno.hora}</div>
+              </div>
+
+              <div className="pac-vdiv" />
+
+              <div className="pac-turno-info">
+                <div className="pac-turno-medico">{turno.medico}</div>
+                <div className="pac-turno-servicio">
+                  {turno.servicio} · {turno.tipoServicio}
+                </div>
+                <div className="pac-turno-sede">
+                  <LocationIcon fontSize="inherit" style={{ verticalAlign: "middle", marginRight: 3 }} />
+                  {turno.sede}{turno.direccionSede ? ` · ${turno.direccionSede}` : ""}
+                </div>
+              </div>
+
+              <div className="pac-turno-right">
+                <span className={`pac-badge ${
+                  turno.cobertura === "TOTAL" ? "pac-badge-total"
+                  : turno.cobertura === "PARCIAL" ? "pac-badge-parcial"
+                  : "pac-badge-no"
+                }`}>
+                  {turno.coberturaNombre}
+                </span>
+                <div className="pac-turno-costo">
+                  {turno.montoPaciente === null
+                    ? "A confirmar"
+                    : turno.montoPaciente === 0
+                    ? "Gratis"
+                    : `$${turno.montoPaciente.toLocaleString("es-AR")}`}
+                </div>
+                {turno.costo !== null && turno.montoPaciente !== turno.costo && (
+                  <div className="pac-turno-costo-orig">
+                    ${turno.costo.toLocaleString("es-AR")}
+                  </div>
+                )}
+                <button
+                  className={`pac-btn-presel ${enCarrito ? "en" : ""}`}
+                  onClick={() => enCarrito ? quitar(turno.id) : agregar(turno)}
+                >
+                  {enCarrito ? "Quitar" : "Preseleccionar"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
         {totalPaginas > 1 && (
           <div className="pac-paginacion">
             <button
@@ -301,6 +387,6 @@ export default function BusquedaTurnos() {
           </div>
         )}
       </div>
-    </PacienteLayout>
+    </Layout>
   );
 }
