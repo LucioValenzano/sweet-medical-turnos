@@ -54,14 +54,14 @@ export default function MedicoAppBar({
         </IconButton>
         <p>Mensajes</p>
       </MenuItem>
-      <MenuItem>
-        <IconButton size="large" aria-label="Notificaciones" color="inherit">
-          <Badge badgeContent={17} color="error">
-            <NotificationsNoneOutlinedIcon />
-          </Badge>
-        </IconButton>
-        <p>Notificaciones</p>
-      </MenuItem>
+        <MenuItem onClick={() => navigate("/notificaciones")}>
+            <IconButton size="large" aria-label="Notificaciones" color="inherit">
+                <Badge badgeContent={17} color="error">
+                    <NotificationsNoneOutlinedIcon />
+                </Badge>
+            </IconButton>
+            <p>Notificaciones</p>
+        </MenuItem>
       <MenuItem
         onClick={() => {
           onProfileClick?.();
