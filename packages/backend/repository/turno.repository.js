@@ -66,6 +66,11 @@ export class TurnoRepository {
         return { turnos, totalTurnos };
     }
 
+    async obtenerDisponibles(filtros = {}) {
+        const query = this.#crearQueryDisponibles(filtros);
+        return this.model.find(query).lean();
+    }
+
     async obtenerPorPaciente(pacienteId, { numeroPagina, limitePorPagina, filtros = {} }) {
         const query = { "paciente.id": String(pacienteId) };
 
@@ -169,6 +174,10 @@ export class TurnoRepository {
 
         if (filtros.medicoId !== undefined) {
             query["medico.id"] = String(filtros.medicoId);
+        }
+
+        if (filtros.medicoNombre !== undefined) {
+            query["medico.nombre"] = new RegExp(filtros.medicoNombre, "i");
         }
 
         if (filtros.especialidad !== undefined) {

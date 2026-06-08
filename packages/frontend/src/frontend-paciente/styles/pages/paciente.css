@@ -233,8 +233,16 @@
 }
 .pac-date-block {
   text-align: center;
-  min-width: 44px;
+  min-width: 62px;
   flex-shrink: 0;
+}
+.pac-date-weekday {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+  margin-bottom: 0.18rem;
 }
 .pac-date-day {
   font-size: 1.5rem;
@@ -243,14 +251,16 @@
   line-height: 1;
 }
 .pac-date-mon {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--color-text-light);
   text-transform: uppercase;
+  margin-top: 0.12rem;
 }
 .pac-date-time {
-  font-size: 0.78rem;
-  font-weight: 500;
-  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-top: 0.3rem;
+  color: var(--color-text);
 }
 .pac-vdiv {
   width: 1px;
@@ -270,6 +280,12 @@
   font-size: 0.82rem;
   color: var(--color-text-light);
   margin-top: 2px;
+}
+.pac-turno-fecha {
+  font-size: 0.82rem;
+  color: var(--color-text);
+  font-weight: 500;
+  margin-top: 3px;
 }
 .pac-turno-sede {
   font-size: 0.8rem;

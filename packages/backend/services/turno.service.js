@@ -60,28 +60,41 @@ export class TurnoService {
         this.#validarPaginacion(numeroPagina, limitePorPagina);
         this.#validarFiltros(filtros);
 
-        const { turnos, totalTurnos } = await this.turnoRepository.obtenerPaginados(
-            numeroPagina,
-            limitePorPagina,
-            filtros,
-        );
+        const filtrosBase = this.#construirFiltrosBaseBusquedaDisponibles(filtros);
+        const turnosDisponibles = await this.turnoRepository.obtenerDisponibles(filtrosBase);
+        const medicosCache = new Map();
 
-        const turnosConCobertura = await Promise.all(
-            turnos.map(async (turno) => {
-                const cobertura = await this.#calcularCoberturaDelTurno(turno, filtros);
+        const turnosFiltrados = [];
 
-                return this.#toResponse({
-                    ...turno,
-                    cobertura: cobertura.tipo,
-                    montoPaciente: cobertura.montoPaciente,
-                });
-            }),
-        );
+        for (const turno of turnosDisponibles) {
+            const turnoConServicio = await this.#resolverServicioParaBusqueda(turno, filtros, medicosCache);
 
+            if (!turnoConServicio) {
+                continue;
+            }
+
+            const cobertura = await this.#calcularCoberturaDelTurno(turnoConServicio, filtros);
+            const turnoConCobertura = {
+                ...turnoConServicio,
+                cobertura: cobertura.tipo,
+                montoPaciente: cobertura.montoPaciente,
+            };
+
+            if (!this.#cumpleFiltroCosto(turnoConCobertura, filtros)) {
+                continue;
+            }
+
+            turnosFiltrados.push(this.#toResponse(turnoConCobertura));
+        }
+
+        const turnosOrdenados = this.#ordenarTurnosDisponibles(turnosFiltrados, filtros);
+        const totalTurnos = turnosOrdenados.length;
         const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina);
+        const skip = (numeroPagina - 1) * limitePorPagina;
+        const turnosPaginados = turnosOrdenados.slice(skip, skip + limitePorPagina);
 
         return {
-            turnos: turnosConCobertura,
+            turnos: turnosPaginados,
             numeroPagina,
             limitePorPagina,
             totalPaginas,
@@ -440,6 +453,124 @@ export class TurnoService {
 
     #toResponse(turnoConCobertura) {
         return new TurnoDisponibleDTO(turnoConCobertura);
+    }
+
+    #construirFiltrosBaseBusquedaDisponibles(filtros) {
+        return {
+            medicoId: filtros.medicoId,
+            medicoNombre: filtros.medicoNombre,
+            sede: filtros.sede,
+            fechaHoraDesde: filtros.fechaHoraDesde,
+            fechaHoraHasta: filtros.fechaHoraHasta,
+        };
+    }
+
+    async #resolverServicioParaBusqueda(turno, filtros, medicosCache) {
+        if (filtros.especialidad !== undefined) {
+            return await this.#resolverEspecialidadParaBusqueda(turno, filtros.especialidad, medicosCache);
+        }
+
+        if (filtros.practica !== undefined) {
+            return await this.#resolverPracticaParaBusqueda(turno, filtros.practica, medicosCache);
+        }
+
+        return turno;
+    }
+
+    async #resolverEspecialidadParaBusqueda(turno, especialidadBuscada, medicosCache) {
+        const nombreBuscado = String(especialidadBuscada).trim().toLowerCase();
+        const especialidadTurno = String(turno.especialidad?.nombre ?? "").trim().toLowerCase();
+
+        if (especialidadTurno) {
+            return especialidadTurno === nombreBuscado ? turno : null;
+        }
+
+        const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
+        const especialidadMedico = medico.especialidades.find(
+            (especialidad) => String(especialidad?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
+        );
+
+        if (!especialidadMedico) {
+            return null;
+        }
+
+        return {
+            ...turno,
+            especialidad: this.#serializarEspecialidadTurno(especialidadMedico),
+            practica: null,
+            costo: Number(especialidadMedico.costoConsulta),
+        };
+    }
+
+    async #resolverPracticaParaBusqueda(turno, practicaBuscada, medicosCache) {
+        const nombreBuscado = String(practicaBuscada).trim().toLowerCase();
+        const practicaTurno = String(turno.practica?.nombre ?? "").trim().toLowerCase();
+
+        if (practicaTurno) {
+            return practicaTurno === nombreBuscado ? turno : null;
+        }
+
+        const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
+        const practicaMedico = medico.practicas.find(
+            (practica) => String(practica?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
+        );
+
+        if (!practicaMedico) {
+            return null;
+        }
+
+        return {
+            ...turno,
+            practica: this.#serializarPracticaTurno(practicaMedico),
+            especialidad: null,
+            costo: Number(practicaMedico.costo),
+        };
+    }
+
+    async #obtenerMedicoCacheado(medicoId, medicosCache) {
+        const key = String(medicoId ?? "").trim();
+
+        if (!key) {
+            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
+        }
+
+        if (!medicosCache.has(key)) {
+            medicosCache.set(key, await this.medicoService.obtenerEntidadMedicoPorId(key));
+        }
+
+        return medicosCache.get(key);
+    }
+
+    #cumpleFiltroCosto(turno, filtros) {
+        if (filtros.costoMin !== undefined && Number(turno.costo ?? 0) < Number(filtros.costoMin)) {
+            return false;
+        }
+
+        if (filtros.costoMax !== undefined && Number(turno.costo ?? 0) > Number(filtros.costoMax)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    #ordenarTurnosDisponibles(turnos, filtros) {
+        const direccion = filtros.direccion === "desc" ? -1 : 1;
+        const ordenarPorCosto = filtros.ordenarPor === "costo";
+
+        return [...turnos].sort((a, b) => {
+            if (ordenarPorCosto) {
+                const costoA = Number(a.costo ?? Number.MAX_SAFE_INTEGER);
+                const costoB = Number(b.costo ?? Number.MAX_SAFE_INTEGER);
+
+                if (costoA !== costoB) {
+                    return (costoA - costoB) * direccion;
+                }
+            }
+
+            const fechaA = new Date(a.fechaHora).getTime();
+            const fechaB = new Date(b.fechaHora).getTime();
+            return (fechaA - fechaB) * direccion;
+        });
     }
 
     async #calcularCoberturaDelTurno(turno, filtros) {

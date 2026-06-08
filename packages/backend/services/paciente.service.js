@@ -138,20 +138,30 @@ class PacienteService {
   }
 
   #serializar(paciente) {
+    const obraSocial = paciente.obraSocial
+      ? {
+          id: String(paciente.obraSocial._id),
+          nombre: paciente.obraSocial.nombre,
+        }
+      : null;
+
+    const plan = paciente.plan
+      ? {
+          id: String(paciente.plan._id),
+          nombre: paciente.plan.nombre,
+          obraSocialId: paciente.plan.obraSocial
+            ? String(paciente.plan.obraSocial?._id ?? paciente.plan.obraSocial)
+            : null,
+        }
+      : null;
+
     return {
       id: String(paciente._id),
       usuario: paciente.usuario,
       dni: paciente.dni,
       nombre: paciente.nombre,
-      obraSocial: {
-        id: String(paciente.obraSocial._id),
-        nombre: paciente.obraSocial.nombre,
-      },
-      plan: {
-        id: String(paciente.plan._id),
-        nombre: paciente.plan.nombre,
-        obraSocialId: String(paciente.plan.obraSocial?._id ?? paciente.plan.obraSocial),
-      },
+      obraSocial,
+      plan,
     };
   }
 

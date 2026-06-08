@@ -1,4 +1,4 @@
-const PACIENTE_ID_FALLBACK = "6a08f342123d94c0d09eb42f";
+const PACIENTE_ID_FALLBACK = "6817a0010000000000000022";
 
 export const authService = {
   getToken: () => localStorage.getItem("token"),

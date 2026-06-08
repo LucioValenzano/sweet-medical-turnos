@@ -10,7 +10,7 @@ describe("Turnos API - Integracion", () => {
 
     beforeEach(() => {
         turnoRepository = {
-            obtenerPaginados: jest.fn(),
+            obtenerDisponibles: jest.fn(),
         };
 
         app = buildTestApp(turnoRepository);
@@ -28,7 +28,7 @@ describe("Turnos API - Integracion", () => {
             const response = await request(app).get(`/v1/turnos/disponibles?obraSocialId=abc&planId=${planId}`);
 
             expect(response.status).toBe(400);
-            expect(turnoRepository.obtenerPaginados).not.toHaveBeenCalled();
+            expect(turnoRepository.obtenerDisponibles).not.toHaveBeenCalled();
         });
 
         test("debe retornar 400 si costoMin > costoMax", async () => {
@@ -38,20 +38,18 @@ describe("Turnos API - Integracion", () => {
         });
 
         test("debe retornar 200 con turnos disponibles", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [
-                    {
-                        profesional: "Ana Garcia",
-                        especialidad: "Clinica medica",
-                        practica: "Consulta",
-                        fechaHora: "2026-01-01T10:00:00",
-                        sede: "Centro",
-                        estado: "DISPONIBLE",
-                        costo: 1000,
-                    },
-                ],
-                totalTurnos: 1,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                {
+                    _id: "507f1f77bcf86cd799439099",
+                    medico: { id: "507f1f77bcf86cd799439020", nombre: "Ana Garcia" },
+                    especialidad: { nombre: "Clinica medica" },
+                    practica: null,
+                    fechaHora: "2026-01-01T10:00:00.000Z",
+                    sede: { nombre: "Centro" },
+                    estado: "DISPONIBLE",
+                    costo: 1000,
+                },
+            ]);
 
             const response = await request(app).get(`/v1/turnos/disponibles?obraSocialId=${obraSocialId}&planId=${planId}`);
 
@@ -61,22 +59,19 @@ describe("Turnos API - Integracion", () => {
         });
 
         test("debe pasar filtros al repository", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [],
-                totalTurnos: 0,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([]);
 
             const response = await request(app).get(`/v1/turnos/disponibles?obraSocialId=${obraSocialId}&planId=${planId}&costoMin=100`);
 
             expect(response.status).toBe(200);
 
-            expect(turnoRepository.obtenerPaginados).toHaveBeenCalledWith(
-                1,
-                10,
+            expect(turnoRepository.obtenerDisponibles).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    costoMin: 100,
-                    obraSocialId,
-                    planId,
+                    fechaHoraDesde: undefined,
+                    fechaHoraHasta: undefined,
+                    medicoId: undefined,
+                    medicoNombre: undefined,
+                    sede: undefined,
                 }),
             );
         });

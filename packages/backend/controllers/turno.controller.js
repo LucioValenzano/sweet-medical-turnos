@@ -179,8 +179,12 @@ export class TurnoController {
             filtros.sede = this.#validarString(query.sede, "sede")
         }
     
-        if (query.medico !== undefined) {
-            filtros.medicoId = this.#validarObjectId(query.medico, "medico")
+        if (query.medico !== undefined && query.medico !== "") {
+            if (mongoose.isValidObjectId(query.medico)) {
+                filtros.medicoId = this.#validarObjectId(query.medico, "medico")
+            } else {
+                filtros.medicoNombre = this.#validarString(query.medico, "medico")
+            }
         }
 
         if (query.medicoId !== undefined) {

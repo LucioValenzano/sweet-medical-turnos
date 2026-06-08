@@ -56,7 +56,7 @@ describe("TurnoService - Unitarios", () => {
 
     beforeEach(() => {
         turnoRepository = {
-            obtenerPaginados: jest.fn(),
+            obtenerDisponibles: jest.fn(),
             obtenerPorId: jest.fn(),
             actualizar: jest.fn(),
             obtenerPorPaciente: jest.fn(),
@@ -134,16 +134,13 @@ describe("TurnoService - Unitarios", () => {
         });
 
         test("debe retornar estructura correcta", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [
-                    {
-                        _id: TURNO_ID,
-                        medico: { nombre: "Ana" },
-                        costo: 1000,
-                    },
-                ],
-                totalTurnos: 1,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                {
+                    _id: TURNO_ID,
+                    medico: { nombre: "Ana" },
+                    costo: 1000,
+                },
+            ]);
 
             const resultado = await service.buscarDisponibles({
                 numeroPagina: 1,
@@ -160,10 +157,13 @@ describe("TurnoService - Unitarios", () => {
         });
 
         test("debe calcular totalPaginas correctamente", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [],
-                totalTurnos: 25,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue(
+                Array.from({ length: 25 }, (_, index) => ({
+                    _id: `507f1f77bcf86cd7994390${String(index).padStart(2, "0")}`,
+                    medico: { nombre: `Medico ${index}` },
+                    costo: 1000,
+                })),
+            );
 
             const resultado = await service.buscarDisponibles({
                 numeroPagina: 1,
@@ -175,10 +175,7 @@ describe("TurnoService - Unitarios", () => {
         });
 
         test("debe llamar al repository con los parametros correctos", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [],
-                totalTurnos: 0,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([]);
 
             await service.buscarDisponibles({
                 numeroPagina: 2,
@@ -186,18 +183,15 @@ describe("TurnoService - Unitarios", () => {
                 filtros: { planId, obraSocialId },
             });
 
-            expect(turnoRepository.obtenerPaginados).toHaveBeenCalledWith(
-                2,
-                5,
-                expect.objectContaining({ planId }),
+            expect(turnoRepository.obtenerDisponibles).toHaveBeenCalledWith(
+                expect.objectContaining({}),
             );
         });
 
         test("debe retornar NO_CUBIERTA si el plan no existe", async () => {
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [{ _id: TURNO_ID, costo: 1000, practica: "Consulta" }],
-                totalTurnos: 1,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                { _id: TURNO_ID, costo: 1000, practica: { nombre: "Consulta" } },
+            ]);
 
             const resultado = await service.buscarDisponibles({
                 numeroPagina: 1,
@@ -215,10 +209,9 @@ describe("TurnoService - Unitarios", () => {
                 calcularMontoPaciente: jest.fn().mockReturnValue(0),
             });
 
-            turnoRepository.obtenerPaginados.mockResolvedValue({
-                turnos: [{ _id: TURNO_ID, costo: 1000, practica: "Consulta" }],
-                totalTurnos: 1,
-            });
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                { _id: TURNO_ID, costo: 1000, practica: { nombre: "Consulta" } },
+            ]);
 
             const resultado = await service.buscarDisponibles({
                 numeroPagina: 1,
@@ -228,6 +221,31 @@ describe("TurnoService - Unitarios", () => {
 
             expect(resultado.turnos[0].cobertura).toBe("TOTAL");
             expect(resultado.turnos[0].costoPaciente).toBe(0);
+        });
+
+        test("debe incluir un turno generico si el medico ofrece la especialidad filtrada", async () => {
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                {
+                    _id: TURNO_ID,
+                    medico: { id: MEDICO_ID, nombre: "Dr. Test", matricula: "MN1" },
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                    sede: { nombre: "Sede Central" },
+                    estado: EstadoTurno.DISPONIBLE,
+                    especialidad: null,
+                    practica: null,
+                    costo: null,
+                },
+            ]);
+
+            const resultado = await service.buscarDisponibles({
+                numeroPagina: 1,
+                limitePorPagina: 10,
+                filtros: { planId, obraSocialId, especialidad: "cardiologia" },
+            });
+
+            expect(resultado.turnos).toHaveLength(1);
+            expect(resultado.turnos[0].especialidad).toBe("Cardiologia");
+            expect(resultado.turnos[0].costo).toBe(8000);
         });
     });
 

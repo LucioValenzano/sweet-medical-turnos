@@ -10,30 +10,99 @@ function mapearCobertura(tipo) {
   return mapa[tipo] ?? tipo;
 }
 
+function normalizarServicioParaReserva(servicio) {
+  if (!servicio) {
+    return null;
+  }
+
+  if (servicio.tipo === "PRACTICA") {
+    return {
+      codigo: servicio.codigo,
+      nombre: servicio.nombre,
+    };
+  }
+
+  return {
+    nombre: servicio.nombre,
+  };
+}
+
+function formatearFechaHora(fechaHoraRaw) {
+  const fecha = new Date(fechaHoraRaw);
+
+  if (Number.isNaN(fecha.getTime())) {
+    return {
+      dia: "-",
+      mes: "-",
+      hora: "-",
+      fechaCorta: fechaHoraRaw || "-",
+      diaSemana: "",
+    };
+  }
+
+  const partesFecha = new Intl.DateTimeFormat("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    day: "2-digit",
+    month: "short",
+    weekday: "short",
+  }).formatToParts(fecha);
+
+  const dia = partesFecha.find((parte) => parte.type === "day")?.value ?? "-";
+  const mes = (partesFecha.find((parte) => parte.type === "month")?.value ?? "-")
+    .replace(".", "")
+    .toUpperCase();
+  const diaSemana = (partesFecha.find((parte) => parte.type === "weekday")?.value ?? "")
+    .replace(".", "");
+  const hora = new Intl.DateTimeFormat("es-AR", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(fecha);
+
+  return {
+    dia,
+    mes,
+    hora,
+    fechaCorta: `${diaSemana} ${dia} ${mes.toLowerCase()}`,
+    diaSemana,
+  };
+}
+
 function mapearTurnoDisponible(turno, servicioSeleccionado) {
-  const fechaHora = turno.fechaHora ?? "";
-  const [fecha, horaCompleta] = fechaHora.split(", ");
-  const hora = horaCompleta?.slice(0, 5) || "-";
-  const [dia, mes] = (fecha || "").split("/");
-  const meses = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-  const mesNombre = meses[parseInt(mes, 10) - 1] ?? "-";
+  const fechaHora = turno.fechaHora ?? turno.fechaHoraRaw ?? "";
+  const fechaFormateada = formatearFechaHora(fechaHora);
+  const medico = turno.medico ?? { nombre: turno.profesional ?? "-" };
+  const sede = typeof turno.sede === "object"
+    ? turno.sede
+    : { nombre: turno.sede ?? "-" };
+  const servicioNombre = servicioSeleccionado?.nombre
+    || turno.especialidad
+    || turno.practica
+    || "-";
+  const tipoServicio = servicioSeleccionado?.tipo
+    || (turno.practica ? "PRACTICA" : turno.especialidad ? "ESPECIALIDAD" : "-");
+  const costo = turno.costo ?? null;
+  const montoPaciente = turno.montoPaciente ?? turno.costoPaciente ?? costo;
 
   return {
     id: turno.id,
-    dia: dia || "-",
-    mes: mesNombre,
-    hora,
+    dia: fechaFormateada.dia,
+    mes: fechaFormateada.mes,
+    hora: fechaFormateada.hora,
+    fechaCorta: fechaFormateada.fechaCorta,
+    diaSemana: fechaFormateada.diaSemana,
     fechaHoraRaw: fechaHora,
-    medico: turno.medico?.nombre || "-",
-    medicoId: turno.medico?.id,
-    matricula: turno.medico?.matricula || "-",
-    servicio: servicioSeleccionado?.nombre || "-",
-    tipoServicio: servicioSeleccionado?.tipo || "-",
+    medico: medico.nombre || "-",
+    medicoId: medico.id,
+    matricula: medico.matricula || "-",
+    servicio: servicioNombre,
+    tipoServicio,
     servicioObj: servicioSeleccionado,
-    sede: turno.sede?.nombre || "-",
-    direccionSede: turno.sede?.direccion || "",
-    costo: turno.costo ?? null,
-    montoPaciente: turno.montoPaciente ?? turno.costo ?? null,
+    sede: sede.nombre || "-",
+    direccionSede: sede.direccion || "",
+    costo,
+    montoPaciente,
     cobertura: turno.cobertura ?? "NO_CUBIERTA",
     coberturaNombre: mapearCobertura(turno.cobertura ?? "NO_CUBIERTA"),
     estado: turno.estado,
@@ -77,7 +146,7 @@ export const turnosDisponiblesService = {
       planId,
       numeroPagina,
       limitePorPagina,
-      ordenarPor: "fecha",
+      ordenarPor,
       direccion,
     });
 
@@ -124,7 +193,10 @@ export const turnosDisponiblesService = {
     const pacienteId = authService.getPacienteId();
     return await apiRequest(`/turnos/${turnoId}/reservar`, {
       method: "PATCH",
-      body: JSON.stringify({ pacienteId, servicio }),
+      body: JSON.stringify({
+        pacienteId,
+        servicio: normalizarServicioParaReserva(servicio),
+      }),
     });
   },
 };

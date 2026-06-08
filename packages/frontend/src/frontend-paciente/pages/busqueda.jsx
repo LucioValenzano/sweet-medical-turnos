@@ -9,23 +9,9 @@ import "../styles/pages/paciente.css";
 
 const ITEMS_POR_PAGINA = 10;
 
-const ESPECIALIDADES = [
-  { nombre: "Cardiología", tipo: "ESPECIALIDAD" },
-  { nombre: "Clínica médica", tipo: "ESPECIALIDAD" },
-  { nombre: "Pediatría", tipo: "ESPECIALIDAD" },
-  { nombre: "Dermatología", tipo: "ESPECIALIDAD" },
-  { nombre: "Traumatología", tipo: "ESPECIALIDAD" },
-  { nombre: "Ginecología", tipo: "ESPECIALIDAD" },
-  { nombre: "Neurología", tipo: "ESPECIALIDAD" },
-];
-
-const PRACTICAS = [
-  { nombre: "Electrocardiograma", tipo: "PRACTICA" },
-  { nombre: "Radiografía", tipo: "PRACTICA" },
-  { nombre: "Ecocardiograma", tipo: "PRACTICA" },
-  { nombre: "Análisis de sangre", tipo: "PRACTICA" },
-  { nombre: "Ecografía abdominal", tipo: "PRACTICA" },
-];
+function normalizarTexto(valor) {
+  return String(valor ?? "").trim().toLowerCase();
+}
 
 export default function BusquedaTurnos() {
   const { agregar, quitar, estaEnCarrito } = useCarrito();
@@ -39,6 +25,8 @@ export default function BusquedaTurnos() {
   const [ordenarPor, setOrdenarPor] = useState("fecha");
   const [direccion, setDireccion] = useState("asc");
 
+  const [especialidades, setEspecialidades] = useState([]);
+  const [practicas, setPracticas] = useState([]);
   const [sedes, setSedes] = useState([]);
   const [turnos, setTurnos] = useState([]);
   const [paginacion, setPaginacion] = useState(null);
@@ -47,38 +35,60 @@ export default function BusquedaTurnos() {
   const [error, setError] = useState("");
   const [buscado, setBuscado] = useState(false);
 
-
   useEffect(() => {
-  apiRequest("/medicos")
-    .then((medicos) => {
-      const sedesUnicas = new Map();
-      for (const medico of medicos) {
-        for (const sede of medico.sedes ?? []) {
-          if (sede.nombre && !sedesUnicas.has(sede.nombre)) {
-            sedesUnicas.set(sede.nombre, { id: sede.nombre, nombre: sede.nombre });
+    apiRequest("/medicos")
+      .then((medicos) => {
+        const sedesUnicas = new Map();
+        const especialidadesUnicas = new Map();
+        const practicasUnicas = new Map();
+
+        for (const medico of medicos) {
+          for (const sedeActual of medico.sedes ?? []) {
+            if (sedeActual?.nombre) {
+              sedesUnicas.set(normalizarTexto(sedeActual.nombre), {
+                id: sedeActual.id ?? sedeActual.nombre,
+                nombre: sedeActual.nombre,
+              });
+            }
+          }
+
+          for (const especialidad of medico.especialidades ?? []) {
+            if (especialidad?.nombre) {
+              especialidadesUnicas.set(normalizarTexto(especialidad.nombre), {
+                nombre: especialidad.nombre,
+                tipo: "ESPECIALIDAD",
+              });
+            }
+          }
+
+          for (const practica of medico.practicas ?? []) {
+            if (practica?.nombre) {
+              practicasUnicas.set(normalizarTexto(practica.nombre), {
+                codigo: practica.codigo,
+                nombre: practica.nombre,
+                tipo: "PRACTICA",
+              });
+            }
           }
         }
-      }
-      setSedes([...sedesUnicas.values()]);
-    })
-    .catch(() => setSedes([]));
-}, []);
 
-  useEffect(() => {
-    if (!buscado || turnos.length === 0) return;
-    buscar(paginaActual);
-  }, [ordenarPor, direccion]);
-
-  const servicioSeleccionado = useCallback(() => {
-    if (!servicioNombre) return null;
-    const lista = tipoServicio === "especialidad" ? ESPECIALIDADES : PRACTICAS;
-    return lista.find((s) => s.nombre === servicioNombre) ?? null;
-  }, [tipoServicio, servicioNombre]);
+        setSedes([...sedesUnicas.values()]);
+        setEspecialidades([...especialidadesUnicas.values()]);
+        setPracticas([...practicasUnicas.values()]);
+      })
+      .catch(() => {
+        setSedes([]);
+        setEspecialidades([]);
+        setPracticas([]);
+      });
+  }, []);
 
   const buscar = useCallback(async (pagina = 1) => {
-    const servicio = servicioSeleccionado();
+    const lista = tipoServicio === "especialidad" ? especialidades : practicas;
+    const servicio = lista.find((item) => item.nombre === servicioNombre) ?? null;
+
     if (!servicio) {
-      setError("Seleccioná una especialidad o práctica antes de buscar.");
+      setError("Selecciona una especialidad o practica antes de buscar.");
       return;
     }
 
@@ -104,10 +114,16 @@ export default function BusquedaTurnos() {
     } catch (e) {
       setError(e.message || "Error al buscar turnos.");
       setTurnos([]);
+      setPaginacion(null);
     } finally {
       setCargando(false);
     }
-  }, [servicioSeleccionado, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
+  }, [tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
+
+  useEffect(() => {
+    if (!buscado || turnos.length === 0) return;
+    buscar(paginaActual);
+  }, [ordenarPor, direccion]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -134,7 +150,7 @@ export default function BusquedaTurnos() {
     setError("");
   };
 
-  const opcionesServicio = tipoServicio === "especialidad" ? ESPECIALIDADES : PRACTICAS;
+  const opcionesServicio = tipoServicio === "especialidad" ? especialidades : practicas;
   const totalPaginas = paginacion?.totalPaginas ?? 0;
 
   return (
@@ -142,11 +158,10 @@ export default function BusquedaTurnos() {
       <div className="pac-page">
         <h1 className="pac-page-title">Buscar turnos</h1>
         <p className="pac-page-subtitle">
-          Seleccioná una especialidad o práctica para ver turnos disponibles
+          Selecciona una especialidad o practica para ver turnos disponibles
         </p>
 
         <form className="pac-search-panel" onSubmit={handleBuscar}>
-
           <div className="pac-filtros-row" style={{ gridTemplateColumns: "auto 1fr" }}>
             <div className="pac-filt-field">
               <label className="pac-filt-label">Buscar por</label>
@@ -161,13 +176,13 @@ export default function BusquedaTurnos() {
                 }}
               >
                 <option value="especialidad">Especialidad</option>
-                <option value="practica">Práctica</option>
+                <option value="practica">Practica</option>
               </select>
             </div>
 
             <div className="pac-filt-field">
               <label className="pac-filt-label">
-                {tipoServicio === "especialidad" ? "Especialidad" : "Práctica"}
+                {tipoServicio === "especialidad" ? "Especialidad" : "Practica"}
                 <span style={{ color: "#a53131" }}> *</span>
               </label>
               <select
@@ -179,9 +194,11 @@ export default function BusquedaTurnos() {
                   setBuscado(false);
                 }}
               >
-                <option value="">Seleccioná una {tipoServicio}</option>
-                {opcionesServicio.map((s) => (
-                  <option key={s.nombre} value={s.nombre}>{s.nombre}</option>
+                <option value="">Selecciona una {tipoServicio}</option>
+                {opcionesServicio.map((servicio) => (
+                  <option key={servicio.codigo ?? servicio.nombre} value={servicio.nombre}>
+                    {servicio.nombre}
+                  </option>
                 ))}
               </select>
             </div>
@@ -189,11 +206,11 @@ export default function BusquedaTurnos() {
 
           <div className="pac-filtros-row">
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Médico</label>
+              <label className="pac-filt-label">Medico</label>
               <input
                 className="pac-filt-input"
                 type="text"
-                placeholder="Nombre del médico..."
+                placeholder="Nombre del medico..."
                 value={medicoNombre}
                 onChange={(e) => setMedicoNombre(e.target.value)}
                 disabled={!servicioNombre}
@@ -208,8 +225,10 @@ export default function BusquedaTurnos() {
                 disabled={!servicioNombre}
               >
                 <option value="">Todas las sedes</option>
-                {sedes.map((s) => (
-                  <option key={s.id ?? s.nombre} value={s.nombre}>{s.nombre}</option>
+                {sedes.map((sedeActual) => (
+                  <option key={sedeActual.id ?? sedeActual.nombre} value={sedeActual.nombre}>
+                    {sedeActual.nombre}
+                  </option>
                 ))}
               </select>
             </div>
@@ -252,7 +271,7 @@ export default function BusquedaTurnos() {
 
           {!servicioNombre && (
             <p style={{ fontSize: "0.8rem", color: "#64748b" }}>
-              * Seleccioná una especialidad o práctica para habilitar la búsqueda.
+              * Selecciona una especialidad o practica para habilitar la busqueda.
             </p>
           )}
         </form>
@@ -264,7 +283,7 @@ export default function BusquedaTurnos() {
             <span className="pac-results-count">
               {turnos.length === 0
                 ? "Sin resultados"
-                : `${paginacion?.totalTurnos ?? turnos.length} turno${paginacion?.totalTurnos !== 1 ? "s" : ""} disponible${paginacion?.totalTurnos !== 1 ? "s" : ""} · ${servicioNombre}`}
+                : `${paginacion?.totalTurnos ?? turnos.length} turno${paginacion?.totalTurnos !== 1 ? "s" : ""} disponible${paginacion?.totalTurnos !== 1 ? "s" : ""} - ${servicioNombre}`}
             </span>
             <div className="pac-ordenar">
               <span>Ordenar por</span>
@@ -272,8 +291,8 @@ export default function BusquedaTurnos() {
                 value={`${ordenarPor}-${direccion}`}
                 onChange={(e) => handleOrdenar(e.target.value)}
               >
-                <option value="fecha-asc">Fecha (más próximo)</option>
-                <option value="fecha-desc">Fecha (más lejano)</option>
+                <option value="fecha-asc">Fecha (mas proximo)</option>
+                <option value="fecha-desc">Fecha (mas lejano)</option>
                 <option value="costo-asc">Costo (menor a mayor)</option>
                 <option value="costo-desc">Costo (mayor a menor)</option>
               </select>
@@ -283,21 +302,21 @@ export default function BusquedaTurnos() {
 
         {cargando && (
           <div className="pac-empty">
-            <span className="pac-empty-icon">⏳</span>
+            <span className="pac-empty-icon">...</span>
             Buscando turnos...
           </div>
         )}
 
         {!cargando && !buscado && (
           <div className="pac-empty">
-            <span className="pac-empty-icon">🔍</span>
-            Seleccioná una especialidad o práctica para comenzar.
+            <span className="pac-empty-icon">Buscar</span>
+            Selecciona una especialidad o practica para comenzar.
           </div>
         )}
 
         {!cargando && buscado && turnos.length === 0 && (
           <div className="pac-empty">
-            <span className="pac-empty-icon">🔍</span>
+            <span className="pac-empty-icon">Buscar</span>
             No se encontraron turnos disponibles para los filtros seleccionados.
           </div>
         )}
@@ -310,6 +329,7 @@ export default function BusquedaTurnos() {
               className={`pac-turno-card ${enCarrito ? "preseleccionado" : ""}`}
             >
               <div className="pac-date-block">
+                <div className="pac-date-weekday">{turno.diaSemana}</div>
                 <div className="pac-date-day">{turno.dia}</div>
                 <div className="pac-date-mon">{turno.mes}</div>
                 <div className="pac-date-time">{turno.hora}</div>
@@ -320,11 +340,12 @@ export default function BusquedaTurnos() {
               <div className="pac-turno-info">
                 <div className="pac-turno-medico">{turno.medico}</div>
                 <div className="pac-turno-servicio">
-                  {turno.servicio} · {turno.tipoServicio}
+                  {turno.servicio} - {turno.tipoServicio}
                 </div>
+                <div className="pac-turno-fecha">{turno.fechaCorta}</div>
                 <div className="pac-turno-sede">
                   <LocationIcon fontSize="inherit" style={{ verticalAlign: "middle", marginRight: 3 }} />
-                  {turno.sede}{turno.direccionSede ? ` · ${turno.direccionSede}` : ""}
+                  {turno.sede}{turno.direccionSede ? ` - ${turno.direccionSede}` : ""}
                 </div>
               </div>
 

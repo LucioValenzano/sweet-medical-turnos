@@ -21,10 +21,7 @@ export default function Carrito() {
     try {
       await Promise.all(
         items.map((turno) =>
-          turnosDisponiblesService.reservar(turno.id, {
-            especialidadId: turno.especialidad?.id,
-            practicaId: turno.practica?.id,
-          })
+          turnosDisponiblesService.reservar(turno.id, turno.servicioObj)
         )
       );
       vaciar();
