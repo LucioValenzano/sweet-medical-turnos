@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import SearchIcon from "@mui/icons-material/SearchOutlined";
 import { apiRequest } from "../services/api";
 import LocationIcon from "@mui/icons-material/LocationOnOutlined";
@@ -15,6 +16,8 @@ function normalizarTexto(valor) {
 
 export default function BusquedaTurnos() {
   const { agregar, quitar, estaEnCarrito } = useCarrito();
+  const fechaDesdeRef = useRef(null);
+  const fechaHastaRef = useRef(null);
 
   const [tipoServicio, setTipoServicio] = useState("especialidad");
   const [servicioNombre, setServicioNombre] = useState("");
@@ -136,6 +139,22 @@ export default function BusquedaTurnos() {
     setDireccion(dir);
   };
 
+  const abrirCalendario = (inputRef) => {
+    const input = inputRef.current;
+
+    if (!input || input.disabled) {
+      return;
+    }
+
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+      return;
+    }
+
+    input.focus();
+    input.click();
+  };
+
   const limpiar = () => {
     setServicioNombre("");
     setMedicoNombre("");
@@ -234,24 +253,48 @@ export default function BusquedaTurnos() {
             </div>
             <div className="pac-filt-field">
               <label className="pac-filt-label">Desde</label>
-              <input
-                className="pac-filt-input"
-                type="date"
-                value={fechaDesde}
-                onChange={(e) => setFechaDesde(e.target.value)}
-                disabled={!servicioNombre}
-              />
+              <div className="pac-date-input-wrap">
+                <input
+                  ref={fechaDesdeRef}
+                  className="pac-filt-input pac-filt-input-date"
+                  type="date"
+                  value={fechaDesde}
+                  onChange={(e) => setFechaDesde(e.target.value)}
+                  disabled={!servicioNombre}
+                />
+                <button
+                  type="button"
+                  className="pac-date-picker-btn"
+                  onClick={() => abrirCalendario(fechaDesdeRef)}
+                  disabled={!servicioNombre}
+                  aria-label="Abrir calendario desde"
+                >
+                  <CalendarMonthOutlinedIcon fontSize="small" />
+                </button>
+              </div>
             </div>
             <div className="pac-filt-field">
               <label className="pac-filt-label">Hasta</label>
-              <input
-                className="pac-filt-input"
-                type="date"
-                value={fechaHasta}
-                min={fechaDesde || undefined}
-                onChange={(e) => setFechaHasta(e.target.value)}
-                disabled={!servicioNombre}
-              />
+              <div className="pac-date-input-wrap">
+                <input
+                  ref={fechaHastaRef}
+                  className="pac-filt-input pac-filt-input-date"
+                  type="date"
+                  value={fechaHasta}
+                  min={fechaDesde || undefined}
+                  onChange={(e) => setFechaHasta(e.target.value)}
+                  disabled={!servicioNombre}
+                />
+                <button
+                  type="button"
+                  className="pac-date-picker-btn"
+                  onClick={() => abrirCalendario(fechaHastaRef)}
+                  disabled={!servicioNombre}
+                  aria-label="Abrir calendario hasta"
+                >
+                  <CalendarMonthOutlinedIcon fontSize="small" />
+                </button>
+              </div>
             </div>
           </div>
 
