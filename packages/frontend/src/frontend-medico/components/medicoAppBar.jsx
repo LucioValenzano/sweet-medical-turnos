@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import MenuItem from "@mui/material/MenuItem";
@@ -13,6 +14,7 @@ export default function MedicoAppBar({
   onMenuClick,
   onProfileClick,
 }) {
+    const navigate = useNavigate();
   const desktopActions = (
     <>
       <IconButton size="large" aria-label="Mensajes" className="portal-topbar-icon-button">
@@ -24,6 +26,7 @@ export default function MedicoAppBar({
         size="large"
         aria-label="Notificaciones"
         className="portal-topbar-icon-button"
+        onClick={() => navigate("/notificaciones")}
       >
         <Badge badgeContent={17} color="error">
           <NotificationsNoneOutlinedIcon />
