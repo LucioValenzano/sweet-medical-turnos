@@ -25,11 +25,6 @@ export default function Login() {
     setError("Usuario o contraseña incorrectos");
   }
 
-  function handleDemoAdmin() {
-    sessionStorage.setItem("adminSession", "true");
-    navigate("/admin/alta-medico");
-  }
-
   return (
     <div className="login-page">
       <div className="login-card">
@@ -57,9 +52,6 @@ export default function Login() {
           {error && <p className="login-error">{error}</p>}
 
           <button type="submit">Ingresar</button>
-          <button type="button" onClick={handleDemoAdmin}>
-            Ingresar como admin demo
-          </button>
         </form>
 
         <p className="login-footer">
