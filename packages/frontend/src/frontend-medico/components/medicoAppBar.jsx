@@ -17,11 +17,6 @@ export default function MedicoAppBar({
     const navigate = useNavigate();
   const desktopActions = (
     <>
-      <IconButton size="large" aria-label="Mensajes" className="portal-topbar-icon-button">
-        <Badge badgeContent={4} color="error">
-          <MailOutlinedIcon />
-        </Badge>
-      </IconButton>
       <IconButton
         size="large"
         aria-label="Notificaciones"
@@ -46,14 +41,6 @@ export default function MedicoAppBar({
 
   const mobileMenuItems = (
     <>
-      <MenuItem>
-        <IconButton size="large" aria-label="Mensajes" color="inherit">
-          <Badge badgeContent={4} color="error">
-            <MailOutlinedIcon />
-          </Badge>
-        </IconButton>
-        <p>Mensajes</p>
-      </MenuItem>
         <MenuItem onClick={() => navigate("/notificaciones")}>
             <IconButton size="large" aria-label="Notificaciones" color="inherit">
                 <Badge badgeContent={17} color="error">
