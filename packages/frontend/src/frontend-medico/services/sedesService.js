@@ -1,30 +1,28 @@
-import { apiRequest } from "./api";
-import { authService } from "./authService";
+    import { apiRequest } from "./api";
+    import { authService } from "./authService";
 
-const MEDICO_ID = authService.getMedicoId();
+    const MEDICO_ID = authService.getMedicoId();
 
-function mapearDesdeBack(sede) {
+    function mapearDesdeBack(sede) {
     return {
         id: sede._id,
         nombre: sede.nombre,
         direccion: sede.direccion,
-        telefono: sede.telefono,
     };
-}
+    }
 
-function mapearHaciaBack(sede) {
+    function mapearHaciaBack(sede) {
     return {
         nombre: sede.nombre,
         direccion: sede.direccion,
-        telefono: sede.telefono,
     };
-}
+    }
 
-async function obtenerMedico() {
+    async function obtenerMedico() {
     return await apiRequest(`/medicos/${MEDICO_ID}`);
-}
+    }
 
-async function guardarSedes(sedes) {
+    async function guardarSedes(sedes) {
     const medico = await obtenerMedico();
 
     await apiRequest(`/medicos/${MEDICO_ID}`, {
@@ -40,9 +38,9 @@ async function guardarSedes(sedes) {
     });
 
     return await sedesService.obtener();
-}
+    }
 
-export const sedesService = {
+    export const sedesService = {
     obtener: async () => {
         const medico = await obtenerMedico();
 
@@ -82,4 +80,4 @@ export const sedesService = {
 
         return await guardarSedes(sedesActualizadas);
     },
-};
+    };
