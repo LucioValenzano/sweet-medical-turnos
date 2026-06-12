@@ -8,6 +8,7 @@ import { sedesService } from "../services/sedesService";
 import "../styles/pages/medico.css";
 import "../styles/pages/turnos.css";
 import "../styles/pages/estados.css";
+import AlertNotification from "../components/alertNotification";
 
 export default function Turnos() {
   const [turnos, setTurnos] = useState([]);
@@ -20,6 +21,21 @@ export default function Turnos() {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
   const [motivoCancelacion, setMotivoCancelacion] = useState("");
+  const [alert, setAlert] = useState({
+    type: "",
+    message: "",
+  });
+
+  const showAlert = (type, message) => {
+    setAlert({ type, message });
+
+    setTimeout(() => {
+      setAlert({
+        type: "",
+        message: "",
+      });
+    }, 3000);
+  };
 
   const [filtros, setFiltros] = useState({
     estado: "",
@@ -103,7 +119,10 @@ export default function Turnos() {
 
   const confirmarCancelacion = async () => {
     if (!motivoCancelacion.trim()) {
-      setServerError("El motivo de cancelación es obligatorio.");
+      showAlert(
+        "error",
+        "El motivo de cancelación es obligatorio."
+      );
       return;
     }
 
@@ -119,9 +138,14 @@ export default function Turnos() {
       setModalAbierto(false);
       setTurnoSeleccionado(null);
       setMotivoCancelacion("");
+      showAlert(
+        "success",
+        "Turno cancelado correctamente."
+      );
 
       await cargarTurnos();
     } catch (error) {
+      showAlert("error", error.message);
       setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
@@ -146,8 +170,13 @@ export default function Turnos() {
       setServerError("");
 
       await turnosService.realizar(turno.id);
+      showAlert(
+        "success",
+        "Turno marcado como realizado."
+      );
       await cargarTurnos();
     } catch (error) {
+      showAlert("error", error.message);
       setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
@@ -222,9 +251,10 @@ export default function Turnos() {
 
   return (
     <Layout>
-
-
-
+      <AlertNotification
+        type={alert.type}
+        message={alert.message}
+      />
       <div className="medico-page">
         <h1 className="page-title">Gestión de Turnos</h1>
           <p className="page-subtitle">
