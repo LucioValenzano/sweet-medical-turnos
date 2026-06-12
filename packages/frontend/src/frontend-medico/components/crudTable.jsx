@@ -3,11 +3,13 @@ import Button from "@mui/material/Button";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
+import AlertNotification from "./alertNotification";
+
 import "../styles/pages/medico.css";
 import "../styles/components/crudTable.css";
-import AddIcon from '@mui/icons-material/Add';
-import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
-import React from "react";
+
+import AddIcon from "@mui/icons-material/Add";
+import MedicalServicesIcon from "@mui/icons-material/MedicalServices";
 
 export default function CrudTable({
     title,
@@ -20,7 +22,7 @@ export default function CrudTable({
     service,
     showCreateButton = true,
     showActions = true,
-    mapa= false,
+    mapa = false,
     statsIcon: StatsIcon = MedicalServicesIcon,
 }) {
     const [items, setItems] = useState(initialData);
@@ -28,23 +30,43 @@ export default function CrudTable({
     const [formData, setFormData] = useState({});
     const [editingIndex, setEditingIndex] = useState(null);
     const [errors, setErrors] = useState({});
-    const isEditing = editingIndex !== null;
     const [loading, setLoading] = useState(false);
     const [serverError, setServerError] = useState("");
+
+    const [alert, setAlert] = useState({
+        type: "",
+        message: "",
+    });
+
+    const isEditing = editingIndex !== null;
+
+    const showAlert = (type, message) => {
+        setAlert({ type, message });
+
+        setTimeout(() => {
+        setAlert({
+            type: "",
+            message: "",
+        });
+        }, 3000);
+    };
 
     useEffect(() => {
         if (!service) return;
 
         const cargarDatos = async () => {
-            try {
+        try {
             setLoading(true);
+
             const data = await service.obtener();
+
             setItems(data);
-            } catch (error) {
+        } catch (error) {
             setServerError(error.message);
-            } finally {
+            showAlert("error", error.message);
+        } finally {
             setLoading(false);
-            }
+        }
         };
 
         cargarDatos();
@@ -54,7 +76,7 @@ export default function CrudTable({
         if (!serverError) return;
 
         const timer = setTimeout(() => {
-            setServerError("");
+        setServerError("");
         }, 5000);
 
         return () => clearTimeout(timer);
@@ -101,6 +123,7 @@ export default function CrudTable({
         });
 
         setErrors(newErrors);
+
         return Object.keys(newErrors).length === 0;
     };
 
@@ -126,31 +149,60 @@ export default function CrudTable({
         if (!validateForm()) return;
 
         try {
-            setServerError("");
+        setServerError("");
 
-            if (service) {
+        if (service) {
             if (isEditing) {
-                const itemId = items[editingIndex].id;
-                const data = await service.actualizar(itemId, formData, items);
-                setItems(data);
-            } else {
-                const data = await service.crear(formData);
-                setItems(data);
-            }
-            } else {
-            if (isEditing) {
-                const updatedItems = [...items];
-                updatedItems[editingIndex] = formData;
-                setItems(updatedItems);
-            } else {
-                setItems([...items, formData]);
-            }
-            }
+            const itemId = items[editingIndex].id;
 
-            resetForm();
-            setShowForm(false);
+            const data = await service.actualizar(
+                itemId,
+                formData,
+                items
+            );
+
+            setItems(data);
+
+            showAlert(
+                "success",
+                "Registro actualizado correctamente."
+            );
+            } else {
+            const data = await service.crear(formData);
+
+            setItems(data);
+
+            showAlert(
+                "success",
+                "Registro creado correctamente."
+            );
+            }
+        } else {
+            if (isEditing) {
+            const updatedItems = [...items];
+
+            updatedItems[editingIndex] = formData;
+
+            setItems(updatedItems);
+
+            showAlert(
+                "success",
+                "Registro actualizado correctamente."
+            );
+            } else {
+            setItems([...items, formData]);
+
+            showAlert(
+                "success",
+                "Registro creado correctamente."
+            );
+            }
+        }
+
+        resetForm();
+        setShowForm(false);
         } catch (error) {
-            setServerError(error.message);
+        showAlert("error", error.message);
         }
     };
 
@@ -163,22 +215,36 @@ export default function CrudTable({
 
     const handleDelete = async (index) => {
         try {
-            setServerError("");
+        setServerError("");
 
-            if (service) {
+        if (service) {
             const itemId = items[index].id;
-            const data = await service.eliminar(itemId, items);
-            setItems(data);
-            } else {
-            setItems(items.filter((_, itemIndex) => itemIndex !== index));
-            }
 
-            if (editingIndex === index) {
+            const data = await service.eliminar(
+            itemId,
+            items
+            );
+
+            setItems(data);
+        } else {
+            setItems(
+            items.filter(
+                (_, itemIndex) => itemIndex !== index
+            )
+            );
+        }
+
+        if (editingIndex === index) {
             resetForm();
             setShowForm(false);
-            }
+        }
+
+        showAlert(
+            "success",
+            "Registro eliminado correctamente."
+        );
         } catch (error) {
-            setServerError(error.message);
+        showAlert("error", error.message);
         }
     };
 
@@ -194,68 +260,73 @@ export default function CrudTable({
 
     if (loading) {
         return (
-            <div className="medico-page">
-                <h1 className="page-title">Especialidades</h1>
-                <LoadingSpinner />
-            </div>
+        <div className="medico-page">
+            <h1 className="page-title">{title}</h1>
+            <LoadingSpinner />
+        </div>
         );
     }
 
     return (
-        <div className="card-container">
+        <>
+        <AlertNotification
+            type={alert.type}
+            message={alert.message}
+        />
 
-        <div className="medico-page">
+        <div className="card-container">
+            <div className="medico-page">
             <div className="crud-page-header">
                 <div className="crud-page-header-top">
-                    <h1 className="page-title">{title}</h1>
+                <h1 className="page-title">{title}</h1>
 
-                    {showCreateButton && (
-                        <div className="crud-page-header-actions">
-                            <Button
-                                variant="contained"
-                                className="medico-action"
-                                onClick={handleToggleForm}
-                                startIcon={!showForm && <AddIcon className="icon-button-add" />}
-                                sx={{
-                                    backgroundColor: "var(--color-primary)",
-                                }}
-                            >
-                                {showForm ? "Cancelar" : buttonText}
-                            </Button>
-                        </div>
-                    )}
+                {showCreateButton && (
+                    <div className="crud-page-header-actions">
+                    <Button
+                        variant="contained"
+                        className="medico-action"
+                        onClick={handleToggleForm}
+                        startIcon={
+                        !showForm && (
+                            <AddIcon className="icon-button-add" />
+                        )
+                        }
+                        sx={{
+                        backgroundColor:
+                            "var(--color-primary)",
+                        }}
+                    >
+                        {showForm ? "Cancelar" : buttonText}
+                    </Button>
+                    </div>
+                )}
                 </div>
 
                 <div className="crud-page-header-copy">
-                    <p className="page-subtitle">
-                        {subtitle}
-                    </p>
+                <p className="page-subtitle">
+                    {subtitle}
+                </p>
                 </div>
             </div>
 
-            {serverError && (
-                <div className="medico-server-error">
-                    {serverError}
-                </div>
-            )}
             <div className="stats-card">
                 <div className="stats-icon">
-                    <StatsIcon />
+                <StatsIcon />
                 </div>
 
                 <div className="stats-content">
-                    <span className="stats-title">
-                        {title} registradas
-                    </span>
+                <span className="stats-title">
+                    {title} registradas
+                </span>
 
-                    <span className="stats-value">
-                        {items.length}
-                    </span>
+                <span className="stats-value">
+                    {items.length}
+                </span>
                 </div>
             </div>
 
             {showForm && inputs.length > 0 && (
-            <CrudForm
+                <CrudForm
                 title={title}
                 buttonText={buttonText}
                 isEditing={isEditing}
@@ -265,27 +336,28 @@ export default function CrudTable({
                 onChange={handleChange}
                 onSubmit={handleSubmit}
                 onCancel={handleCancel}
-            />
+                />
             )}
 
             {items.length === 0 ? (
-            <div className="medico-empty">
+                <div className="medico-empty">
                 <p>
-                {emptyMessage ||
+                    {emptyMessage ||
                     `No hay ${title.toLowerCase()} cargadas. Para poder ver la tabla con casos, usá el botón de agregar.`}
                 </p>
-            </div>
+                </div>
             ) : (
-            <CrudDataTable
+                <CrudDataTable
                 columns={columns}
                 items={items}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 showActions={showActions}
                 mapa={mapa}
-            />
+                />
             )}
+            </div>
         </div>
-        </div>
+        </>
     );
 }
