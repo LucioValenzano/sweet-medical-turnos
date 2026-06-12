@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
+import AlertNotification from "../components/alertNotification";
 import { perfilService } from "../services/perfilService";
 import "../styles/pages/medico.css";
 import "../styles/pages/perfil.css";
@@ -15,8 +16,7 @@ import { especialidadesService } from "../services/especialidadesService";
 import { practicasService } from "../services/practicasService";
 import { sedesService } from "../services/sedesService";
 import { turnosService } from "../services/turnosService";
-import {NavLink} from "react-router-dom";
-
+import { NavLink } from "react-router-dom";
 
 export default function Perfil() {
   const [especialidades, setEspecialidades] = useState([]);
@@ -26,18 +26,36 @@ export default function Perfil() {
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(true);
   const [serverError, setServerError] = useState("");
+
+  const [alert, setAlert] = useState({
+    type: "",
+    message: "",
+  });
+
   const [medico, setMedico] = useState({
     nombre: "",
     matricula: "",
     usuario: "",
   });
+
+  const showAlert = (type, message) => {
+    setAlert({ type, message });
+
+    setTimeout(() => {
+      setAlert({
+        type: "",
+        message: "",
+      });
+    }, 3000);
+  };
+
   useEffect(() => {
     async function cargarEspecialidades() {
       try {
         const data = await especialidadesService.obtener();
         setEspecialidades(data);
       } catch (error) {
-        console.error(error);
+        showAlert("error", error.message);
       }
     }
 
@@ -50,7 +68,7 @@ export default function Perfil() {
         const data = await practicasService.obtener();
         setPracticas(data);
       } catch (error) {
-        console.error(error);
+        showAlert("error", error.message);
       }
     }
 
@@ -63,7 +81,7 @@ export default function Perfil() {
         const data = await sedesService.obtener();
         setSedes(data);
       } catch (error) {
-        console.error(error);
+        showAlert("error", error.message);
       }
     }
 
@@ -72,7 +90,6 @@ export default function Perfil() {
 
   const cargarTurnos = useCallback(async () => {
     try {
-      setLoading(true);
       setServerError("");
 
       const data = await turnosService.obtener({
@@ -88,8 +105,7 @@ export default function Perfil() {
       setTurnos(data.turnos);
     } catch (error) {
       setServerError(error.message);
-    } finally {
-      setLoading(false);
+      showAlert("error", error.message);
     }
   }, []);
 
@@ -101,10 +117,14 @@ export default function Perfil() {
     const cargarPerfil = async () => {
       try {
         setLoading(true);
+        setServerError("");
+
         const data = await perfilService.obtener();
+
         setMedico(data);
       } catch (error) {
         setServerError(error.message);
+        showAlert("error", error.message);
       } finally {
         setLoading(false);
       }
@@ -141,14 +161,22 @@ export default function Perfil() {
       setMedico(data);
       window.dispatchEvent(new Event("perfil-actualizado"));
       setEditando(false);
+
+      showAlert("success", "Perfil actualizado correctamente.");
     } catch (error) {
       setServerError(error.message);
+      showAlert("error", error.message);
     }
   };
 
   if (loading) {
     return (
       <Layout>
+        <AlertNotification
+          type={alert.type}
+          message={alert.message}
+        />
+
         <div className="card-container">
           <div className="medico-page perfil-page">
             <h1 className="page-title">Datos Personales</h1>
@@ -160,163 +188,165 @@ export default function Perfil() {
   }
 
   return (
-      <Layout>
-        <div className="medico-page perfil-page">
-          <div className="page-header">
-            <div>
-              <h1 className="page-title">Datos Personales</h1>
-              <p className="page-subtitle">
-                Gestiona la informacion visible de tu perfil medico.
-              </p>
+    <Layout>
+      <AlertNotification
+        type={alert.type}
+        message={alert.message}
+      />
+
+      <div className="medico-page perfil-page">
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Datos Personales</h1>
+            <p className="page-subtitle">
+              Gestiona la informacion visible de tu perfil medico.
+            </p>
+          </div>
+
+          <Button
+            variant="contained"
+            className="medico-action"
+            onClick={editando ? handleGuardar : () => setEditando(true)}
+            startIcon={<EditIcon className="icon-button-add" />}
+            sx={{
+              backgroundColor: "var(--color-primary)",
+            }}
+          >
+            {editando ? "Guardar Cambios" : "Editar Perfil"}
+          </Button>
+        </div>
+
+        {serverError && (
+          <div className="medico-server-error">
+            {serverError}
+          </div>
+        )}
+
+        <div className="perfil-content">
+          <section className="perfil-data-card">
+            <div className="perfil-card-header">
+              <div className="perfil-card-icon">
+                <AccountCircleOutlinedIcon />
+              </div>
+
+              <div>
+                <h2 className="perfil-card-title">
+                  Informacion de la cuenta
+                </h2>
+
+                <p className="perfil-card-subtitle">
+                  Actualiza tus datos personales y de acceso.
+                </p>
+              </div>
             </div>
 
-            <Button
-                variant="contained"
-                className="medico-action"
-                onClick={editando ? handleGuardar : () => setEditando(true)}
-                startIcon={<EditIcon className="icon-button-add" />}
-                sx={{
-                  backgroundColor: "var(--color-primary)",
-                }}
-            >
-              {editando ? "Guardar Cambios" : "Editar Perfil"}
-            </Button>
-          </div>
+            <div className="perfil-field">
+              <label>Nombre</label>
 
-          {serverError && (
-              <div className="medico-server-error">
-                {serverError}
+              <div className="perfil-input-wrapper">
+                <input
+                  type="text"
+                  name="nombre"
+                  value={medico.nombre}
+                  onChange={handleChange}
+                  disabled={!editando}
+                />
+
+                <PersonOutlineIcon className="perfil-input-icon" />
               </div>
-          )}
+            </div>
 
-          <div className="perfil-content">
+            <div className="perfil-field">
+              <label>Matricula</label>
 
-            {/* CARD IZQUIERDA */}
-            <section className="perfil-data-card">
-              <div className="perfil-card-header">
-                <div className="perfil-card-icon">
-                  <AccountCircleOutlinedIcon />
-                </div>
+              <div className="perfil-input-wrapper">
+                <input
+                  type="text"
+                  name="matricula"
+                  value={medico.matricula}
+                  onChange={handleChange}
+                  disabled={!editando}
+                />
 
-                <div>
-                  <h2 className="perfil-card-title">
-                    Informacion de la cuenta
-                  </h2>
-
-                  <p className="perfil-card-subtitle">
-                    Actualiza tus datos personales y de acceso.
-                  </p>
-                </div>
+                <BadgeOutlinedIcon className="perfil-input-icon" />
               </div>
+            </div>
 
-              <div className="perfil-field">
-                <label>Nombre</label>
+            <div className="perfil-field">
+              <label>Usuario</label>
 
-                <div className="perfil-input-wrapper">
-                  <input
-                      type="text"
-                      name="nombre"
-                      value={medico.nombre}
-                      onChange={handleChange}
-                      disabled={!editando}
-                  />
+              <div className="perfil-input-wrapper">
+                <input
+                  type="text"
+                  name="usuario"
+                  value={medico.usuario}
+                  onChange={handleChange}
+                  disabled={!editando}
+                />
 
-                  <PersonOutlineIcon className="perfil-input-icon" />
-                </div>
+                <AccountCircleOutlinedIcon className="perfil-input-icon" />
               </div>
+            </div>
+          </section>
 
-              <div className="perfil-field">
-                <label>Matricula</label>
-
-                <div className="perfil-input-wrapper">
-                  <input
-                      type="text"
-                      name="matricula"
-                      value={medico.matricula}
-                      onChange={handleChange}
-                      disabled={!editando}
-                  />
-
-                  <BadgeOutlinedIcon className="perfil-input-icon" />
-                </div>
+          <aside className="perfil-summary-card">
+            <div className="perfil-summary-header">
+              <div className="perfil-summary-icon">
+                <AssessmentOutlinedIcon />
               </div>
 
-              <div className="perfil-field">
-                <label>Usuario</label>
-
-                <div className="perfil-input-wrapper">
-                  <input
-                      type="text"
-                      name="usuario"
-                      value={medico.usuario}
-                      onChange={handleChange}
-                      disabled={!editando}
-                  />
-
-                  <AccountCircleOutlinedIcon className="perfil-input-icon" />
-                </div>
+              <div>
+                <h3>Resumen de tu perfil</h3>
+                <p>Información general de tu actividad.</p>
               </div>
-            </section>
+            </div>
 
-            {/* CARD DERECHA */}
-            <aside className="perfil-summary-card">
-              <div className="perfil-summary-header">
-                <div className="perfil-summary-icon">
-                  <AssessmentOutlinedIcon />
-                </div>
+            <div className="perfil-user">
+              <Avatar className="perfil-avatar">
+                {medico.nombre?.charAt(0)}
+              </Avatar>
 
-                <div>
-                  <h3>Resumen de tu perfil</h3>
-                  <p>Información general de tu actividad.</p>
-                </div>
+              <div>
+                <h4>{medico.nombre}</h4>
+                <span>Médico</span>
+              </div>
+            </div>
+
+            <div className="perfil-stats">
+              <div className="perfil-stat">
+                <span>Especialidades</span>
+                <strong>{especialidades.length}</strong>
               </div>
 
-              <div className="perfil-user">
-                <Avatar className="perfil-avatar">
-                  {medico.nombre?.charAt(0)}
-                </Avatar>
-
-                <div>
-                  <h4>{medico.nombre}</h4>
-                  <span>Médico</span>
-                </div>
+              <div className="perfil-stat">
+                <span>Prácticas</span>
+                <strong>{practicas.length}</strong>
               </div>
 
-              <div className="perfil-stats">
-                <div className="perfil-stat">
-                  <span>Especialidades</span>
-                  <strong>{especialidades.length}</strong>
-                </div>
-
-                <div className="perfil-stat">
-                  <span>Prácticas</span>
-                  <strong>{practicas.length}</strong>
-                </div>
-
-                <div className="perfil-stat">
-                  <span>Sedes</span>
-                  <strong>{sedes.length}</strong>
-                </div>
-
-                <div className="perfil-stat">
-                  <span>Turnos asignados</span>
-                  <strong>{turnos.length}</strong>
-                </div>
+              <div className="perfil-stat">
+                <span>Sedes</span>
+                <strong>{sedes.length}</strong>
               </div>
-              <NavLink to="/Disponibilidades" >
-                <Button
-                    fullWidth
-                    variant="outlined"
-                    className="perfil-summary-button"
-                    color="error"
-                >
-                  Ver mi agenda
-                </Button>
-              </NavLink>
-            </aside>
 
-          </div>
+              <div className="perfil-stat">
+                <span>Turnos asignados</span>
+                <strong>{turnos.length}</strong>
+              </div>
+            </div>
+
+            <NavLink to="/disponibilidades">
+              <Button
+                fullWidth
+                variant="outlined"
+                className="perfil-summary-button"
+                color="error"
+              >
+                Ver mi agenda
+              </Button>
+            </NavLink>
+          </aside>
         </div>
-      </Layout>
+      </div>
+    </Layout>
   );
 }
