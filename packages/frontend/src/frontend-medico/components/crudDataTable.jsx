@@ -44,20 +44,13 @@ export default function CrudDataTable({
                                 color="primary"
                                 onClick={() => onEdit(index)}
                                 startIcon={<EditIcon className="icon-button-add" />}
-
-                            >
-
-                            </Button>
+                            />
                             <Button
                                 variant="outlined"
                                 color="error"
-
-                                onClick={() => onEdit(index)}
+                                onClick={() => onDelete(index)}
                                 startIcon={<DeleteIcon className="icon-button-add" />}
-
-                            >
-
-                            </Button>
+                            />
                             </div>
                         </td>
                     ) : null}
