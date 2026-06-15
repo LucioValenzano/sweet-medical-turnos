@@ -15,6 +15,8 @@ import AltaMedico from "./frontend-admin/pages/altaMedico";
 import GestionPacientes from "./frontend-admin/pages/gestionPacientes";
 import GestionMedicos from "./frontend-admin/pages/gestionMedicos";
 import TurnosReservados from "./frontend-admin/pages/turnosReservados";
+import GestionObrasSociales from "./frontend-admin/pages/gestionObrasSociales";
+import GestionPlanes from "./frontend-admin/pages/gestionPlanes";
 import AdminRoute from "./frontend-admin/components/adminRoute";
 import React from "react";
 
@@ -63,6 +65,24 @@ function App() {
         element={
           <AdminRoute>
             <TurnosReservados />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/obras-sociales"
+        element={
+          <AdminRoute>
+            <GestionObrasSociales />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/planes"
+        element={
+          <AdminRoute>
+            <GestionPlanes />
           </AdminRoute>
         }
       />

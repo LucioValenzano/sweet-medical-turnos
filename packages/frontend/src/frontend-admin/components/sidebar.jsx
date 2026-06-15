@@ -4,6 +4,8 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PeopleIcon from "@mui/icons-material/People";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
+import AssignmentIcon from "@mui/icons-material/Assignment";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import "../../frontend-medico/styles/components/sidebar.css";
 
@@ -35,6 +37,16 @@ export default function Sidebar() {
         <NavLink className="sidebar-link" to="/admin/turnos">
           <EventAvailableIcon />
           Turnos reservados
+        </NavLink>
+
+        <NavLink className="sidebar-link" to="/admin/obras-sociales">
+          <HealthAndSafetyIcon />
+          Obras sociales
+        </NavLink>
+
+        <NavLink className="sidebar-link" to="/admin/planes">
+          <AssignmentIcon />
+          Planes
         </NavLink>
 
         <NavLink className="sidebar-link" to="/admin/alta-medico">

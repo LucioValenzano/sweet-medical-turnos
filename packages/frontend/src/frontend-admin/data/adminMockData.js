@@ -55,6 +55,21 @@ export const MOCK_MEDICOS = [
   },
 ];
 
+export const MOCK_OBRAS_SOCIALES = [
+  { id: "os-1", nombre: "OSDE" },
+  { id: "os-2", nombre: "Swiss Medical" },
+  { id: "os-3", nombre: "Galeno" },
+];
+
+export const MOCK_PLANES = [
+  { id: "plan-1", nombre: "210", obraSocialId: "os-1", obraSocial: "OSDE" },
+  { id: "plan-2", nombre: "310", obraSocialId: "os-1", obraSocial: "OSDE" },
+  { id: "plan-3", nombre: "SMG20", obraSocialId: "os-2", obraSocial: "Swiss Medical" },
+  { id: "plan-4", nombre: "SMG30", obraSocialId: "os-2", obraSocial: "Swiss Medical" },
+  { id: "plan-5", nombre: "Oro", obraSocialId: "os-3", obraSocial: "Galeno" },
+  { id: "plan-6", nombre: "Plata", obraSocialId: "os-3", obraSocial: "Galeno" },
+];
+
 export const MOCK_TURNOS_RESERVADOS = [
   {
     id: "turno-1",

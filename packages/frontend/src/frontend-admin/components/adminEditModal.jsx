@@ -38,14 +38,30 @@ export default function AdminEditModal({ open, title, fields, initialValues, onC
           {fields.map((field) => (
             <label key={field.name} className="admin-field">
               <span>{field.label}</span>
-              <input
-                type={field.type || "text"}
-                name={field.name}
-                value={values[field.name] ?? ""}
-                onChange={handleChange}
-                required={field.required !== false}
-                placeholder={field.placeholder}
-              />
+              {field.type === "select" ? (
+                <select
+                  name={field.name}
+                  value={values[field.name] ?? ""}
+                  onChange={handleChange}
+                  required={field.required !== false}
+                >
+                  <option value="">Seleccionar...</option>
+                  {(field.options ?? []).map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={field.type || "text"}
+                  name={field.name}
+                  value={values[field.name] ?? ""}
+                  onChange={handleChange}
+                  required={field.required !== false}
+                  placeholder={field.placeholder}
+                />
+              )}
             </label>
           ))}
 
