@@ -1,4 +1,5 @@
 import pacienteService from "../services/paciente.service.js";
+import authService from "../services/auth.service.js";
 
 class PacienteController {
   buscar = async (req, res, next) => {
@@ -31,7 +32,29 @@ class PacienteController {
   actualizar = async (req, res, next) => {
     try {
       const paciente = await pacienteService.actualizarPaciente(req.params.id, req.body);
+
+      try {
+        await authService.sincronizarNombreUsuarioPerfil({
+          pacienteId: req.params.id,
+          nombreUsuario: paciente.usuario,
+        });
+      } catch (syncError) {
+        if (syncError.name !== "NotFoundError") {
+          throw syncError;
+        }
+      }
+
       res.json(paciente);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  eliminar = async (req, res, next) => {
+    try {
+      await authService.eliminarUsuarioPorPerfil({ pacienteId: req.params.id });
+      const resultado = await pacienteService.eliminarPaciente(req.params.id);
+      res.json(resultado);
     } catch (error) {
       next(error);
     }

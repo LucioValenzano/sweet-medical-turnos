@@ -1,8 +1,9 @@
 import { turnoService } from "../services/turno.service.js";
 import mongoose from "mongoose";
-import { BadRequestError } from "../errors/AppError.js";
+import { BadRequestError, ForbiddenError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
 import EstadoTurno from "../domain/enums/EstadoTurno.js";
+import { RolUsuario } from "../domain/enums/RolUsuario.js";
 
 export class TurnoController {
     constructor({ turnoService: service = turnoService } = {}) {
@@ -12,7 +13,20 @@ export class TurnoController {
     buscarTurnos = async (req, res, next) => {
         try {
             const paginacion = this.#extraerPaginacion(req.query);
-            const filtros = this.#extraerFiltrosGestionTurnos(req.query);
+            const query = { ...req.query };
+
+            if (
+                req.user?.roles?.includes(RolUsuario.MEDICO) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.medicoId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                query.medicoId = req.user.medicoId;
+            }
+
+            const filtros = this.#extraerFiltrosGestionTurnos(query);
 
             const resultado = await this.turnoService.buscarTurnos({
             ...paginacion,

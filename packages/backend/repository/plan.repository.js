@@ -21,4 +21,20 @@ export class PlanRepository {
 
         return await planCreado.save();
     }
+
+    async actualizar(id, datos) {
+        return await this.model.findByIdAndUpdate(
+            id,
+            datos,
+            { returnDocument: "after", runValidators: true },
+        ).populate("obraSocial");
+    }
+
+    async eliminar(id) {
+        return await this.model.findByIdAndDelete(id).populate("obraSocial");
+    }
+
+    async obtenerPorObraSocial(obraSocialId) {
+        return await this.model.find({ obraSocial: obraSocialId });
+    }
 }

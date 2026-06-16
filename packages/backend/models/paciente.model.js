@@ -16,6 +16,10 @@ const pacienteSchema = new Schema(
       trim: true,
       unique: true,
       maxlength: 32,
+      validate: {
+        validator: (valor) => /^\d+$/.test(valor),
+        message: "El DNI solo puede contener números.",
+      },
     },
     nombre: {
       type: String,

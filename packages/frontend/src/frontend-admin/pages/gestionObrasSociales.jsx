@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Layout from "../components/layout";
 import AdminDataTable from "../components/adminDataTable";
 import AdminEditModal from "../components/adminEditModal";
-import { MOCK_OBRAS_SOCIALES } from "../data/adminMockData";
+import { adminService } from "../services/adminService";
 import "../styles/gestion.css";
 
 const OBRA_SOCIAL_FIELDS = [{ name: "nombre", label: "Nombre" }];
@@ -10,16 +10,59 @@ const OBRA_SOCIAL_FIELDS = [{ name: "nombre", label: "Nombre" }];
 const COLUMNS = [{ key: "nombre", label: "Nombre" }];
 
 export default function GestionObrasSociales() {
-  const [obrasSociales, setObrasSociales] = useState(MOCK_OBRAS_SOCIALES);
+  const [obrasSociales, setObrasSociales] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  function handleSave(values) {
-    setObrasSociales((prev) =>
-      prev.map((obraSocial) =>
-        obraSocial.id === editing.id ? { ...obraSocial, ...values } : obraSocial,
-      ),
+  useEffect(() => {
+    cargarObrasSociales();
+  }, []);
+
+  async function cargarObrasSociales() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await adminService.listarObrasSociales();
+      setObrasSociales(data);
+    } catch (loadError) {
+      setError(loadError.message || "No se pudieron cargar las obras sociales");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSave(values) {
+    try {
+      const actualizada = await adminService.actualizarObraSocial(editing.id, values);
+      setObrasSociales((prev) =>
+        prev.map((obraSocial) =>
+          obraSocial.id === editing.id ? actualizada : obraSocial,
+        ),
+      );
+      setEditing(null);
+    } catch (saveError) {
+      setError(saveError.message || "No se pudo guardar la obra social");
+    }
+  }
+
+  async function handleDelete(obraSocial) {
+    const confirmed = window.confirm(
+      `¿Eliminar la obra social "${obraSocial.nombre}"? Se eliminarán también sus planes si no tienen pacientes asociados.`,
     );
-    setEditing(null);
+    if (!confirmed) {
+      return;
+    }
+
+    setError("");
+
+    try {
+      await adminService.eliminarObraSocial(obraSocial.id);
+      setObrasSociales((prev) => prev.filter((item) => item.id !== obraSocial.id));
+    } catch (deleteError) {
+      setError(deleteError.message || "No se pudo eliminar la obra social");
+    }
   }
 
   return (
@@ -27,12 +70,18 @@ export default function GestionObrasSociales() {
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Obras sociales</h1>
-          <p className="admin-page-subtitle">
-            Datos ficticios de demostración. Podés editar cualquier obra social.
-          </p>
+          <p className="admin-page-subtitle">Gestión conectada al backend.</p>
         </header>
 
-        <AdminDataTable columns={COLUMNS} rows={obrasSociales} onEdit={setEditing} />
+        {error ? <p className="login-error">{error}</p> : null}
+        {loading ? <p>Cargando obras sociales...</p> : null}
+
+        <AdminDataTable
+          columns={COLUMNS}
+          rows={obrasSociales}
+          onEdit={setEditing}
+          onDelete={handleDelete}
+        />
 
         <AdminEditModal
           open={Boolean(editing)}

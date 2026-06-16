@@ -41,7 +41,7 @@ export function buildMedicoTestApp(medicoRepository) {
   const app = express();
 
   app.use(express.json());
-  app.use("/v1/medicos", buildMedicoRouter(medicoController));
+  app.use("/v1/medicos", buildMedicoRouter(medicoController, { secure: false }));
   app.use(notFoundHandler);
   app.use(errorLogger);
   app.use(errorHandler);

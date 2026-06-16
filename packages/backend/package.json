@@ -6,6 +6,7 @@
     "start": "node index.js",
     "dev": "node index.js",
     "seed:health": "node scripts/seed-health-data.js",
+    "seed:usuarios": "node scripts/seed-usuarios.js",
     "seed:notifications": "node scripts/seed-notifications.js",
     "seed:turnos": "node scripts/seed-turnos.js",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
@@ -17,9 +18,11 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^17.2.0",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.6.2",
     "react-scripts": "0.0.0"
   },

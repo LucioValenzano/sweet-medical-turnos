@@ -2,12 +2,18 @@ import mongoose from "mongoose";
 import { Errores } from "../domain/enums/Messages.js";
 import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppError.js";
 import { ObraSocialRepository } from "../repository/obraSocial.repository.js";
+import { PlanRepository } from "../repository/plan.repository.js";
+import { PacienteRepository } from "../repository/paciente.repository.js";
 
 export class ObraSocialService {
     constructor({
         obraSocialRepository = new ObraSocialRepository(),
+        planRepository = new PlanRepository(),
+        pacienteRepository = new PacienteRepository(),
     } = {}) {
         this.obraSocialRepository = obraSocialRepository;
+        this.planRepository = planRepository;
+        this.pacienteRepository = pacienteRepository;
     }
 
     async crearObraSocial(payload = {}) {
@@ -38,6 +44,40 @@ export class ObraSocialService {
     async listarObrasSociales() {
         const obrasSociales = await this.obraSocialRepository.obtenerTodas();
         return obrasSociales.map((obraSocial) => this.serializar(obraSocial));
+    }
+
+    async actualizarObraSocial(id, payload = {}) {
+        await this.obtenerEntidadPorId(id);
+        const nombre = this.normalizarNombre(payload.nombre, "nombre");
+
+        try {
+            const actualizada = await this.obraSocialRepository.actualizar(id, { nombre });
+            return this.serializar(actualizada);
+        } catch (error) {
+            this.manejarErrorPersistencia(error);
+        }
+    }
+
+    async eliminarObraSocial(id) {
+        const obraSocial = await this.obtenerEntidadPorId(id);
+
+        const pacientesAsociados = await this.pacienteRepository.contarPorObraSocial(obraSocial._id);
+        if (pacientesAsociados > 0) {
+            throw new ConflictError(Errores.ELEMENTO.EN_USO);
+        }
+
+        const planes = obraSocial.planes ?? [];
+        for (const plan of planes) {
+            const planId = plan._id ?? plan;
+            const pacientesEnPlan = await this.pacienteRepository.contarPorPlan(planId);
+            if (pacientesEnPlan > 0) {
+                throw new ConflictError(Errores.ELEMENTO.EN_USO);
+            }
+            await this.planRepository.eliminar(planId);
+        }
+
+        await this.obraSocialRepository.eliminar(id);
+        return { message: "Obra social eliminada correctamente" };
     }
 
     normalizarObjectId(valor, campo) {

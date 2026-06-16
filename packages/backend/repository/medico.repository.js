@@ -29,6 +29,10 @@ export class MedicoRepository {
         );
     }
 
+    async deleteById(id) {
+        return await this.model.findByIdAndDelete(id).lean();
+    }
+
     // especialidades
 
     async agregarEspecialidad(medicoId, especialidad) {

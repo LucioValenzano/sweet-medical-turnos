@@ -19,7 +19,18 @@ export default function RegistroPaciente() {
           <input type="text" name="apellido" placeholder="Apellido" required />
           <input type="text" name="usuario" placeholder="Nombre de usuario" required />
           <input type="password" name="password" placeholder="Contraseña" required />
-          <input type="text" name="dni" placeholder="DNI" required />
+          <input
+            type="text"
+            name="dni"
+            placeholder="DNI"
+            required
+            inputMode="numeric"
+            pattern="\d+"
+            title="Solo números"
+            onChange={(event) => {
+              event.target.value = event.target.value.replace(/\D/g, "");
+            }}
+          />
 
           <button type="submit">Registrarse</button>
         </form>

@@ -25,9 +25,10 @@ export const Errores = ({
   },
   MEDICO: {
     NO_ENCONTRADO: "El médico buscado no fue encontrado.",
+    ID_INVALIDO: "El identificador del médico no es válido.",
     NO_DISPONIBLE: "El médico no está disponible en ese horario",
     CAMPO_REQUERIDO: "Los campos Usuario, Matrícula y Nombre son requeridos."
-  }, 
+  },
   AGENDA: {
     MEDICO_NO_HABILITADO: "El médico no está habilitado para ese servicio",
   },
@@ -51,6 +52,7 @@ export const Errores = ({
   ELEMENTO: {
     NO_ENCONTRADO: "El elemento buscado no fue encontrado.",
     ENCONTRADO: "El elemento ya existe.",
+    EN_USO: "No se puede eliminar porque tiene registros asociados.",
     CAMPOS_REQUERIDOS: "Faltan campos obligatorios."
   },
   DISPONIBILIDAD: {
@@ -70,5 +72,19 @@ export const Errores = ({
   },
   NOTIFICACION: {
     NO_ENCONTRADA: "La notificación no fue encontrada"
+  },
+  PACIENTE: {
+    DNI_INVALIDO: "El DNI solo puede contener números.",
+  },
+  AUTH: {
+    CREDENCIALES_INVALIDAS: "Usuario o contraseña incorrectos",
+    TOKEN_INVALIDO: "Token inválido o expirado",
+    ROL_NO_AUTORIZADO: "No tenés permisos para acceder a este recurso",
+    USUARIO_EXISTENTE: "El nombre de usuario ya está en uso",
+    PASSWORD_REQUERIDA: "La contraseña es obligatoria",
+    USUARIO_REQUERIDO: "El nombre de usuario es obligatorio",
+    ROL_INVALIDO: "El rol indicado no es válido",
+    PERFIL_NO_ENCONTRADO: "No se encontró el perfil asociado al usuario",
+    CUENTA_NO_ENCONTRADA: "No se encontró una cuenta de acceso para este perfil",
   }
 });

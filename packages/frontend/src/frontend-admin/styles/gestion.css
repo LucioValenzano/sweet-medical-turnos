@@ -69,6 +69,30 @@
   border-color: var(--color-primary);
 }
 
+.admin-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-table-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.admin-table-delete-btn:hover {
+  background: #fef2f2;
+  border-color: #b91c1c;
+}
+
 .admin-badge {
   display: inline-block;
   padding: 0.2rem 0.55rem;
@@ -93,10 +117,16 @@
 .admin-modal {
   width: 100%;
   max-width: min(480px, 100%);
+  max-height: min(90vh, 900px);
+  overflow-y: auto;
   background: var(--color-white);
   border-radius: var(--radius);
   box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
   padding: clamp(1.25rem, 4vw, 1.75rem);
+}
+
+.admin-modal-wide {
+  max-width: min(720px, 100%);
 }
 
 .admin-modal h2 {
@@ -116,6 +146,44 @@
   gap: 0.35rem;
   font-size: 0.9rem;
   color: #4b5563;
+}
+
+.admin-field textarea {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  resize: vertical;
+}
+
+.admin-field-hint {
+  color: var(--color-text-light);
+  font-size: 0.78rem;
+}
+
+.admin-panel {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  max-width: 520px;
+}
+
+.admin-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.admin-form-success {
+  color: #2e7d32;
+  background: #e8f5e9;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
 }
 
 .admin-modal-actions {

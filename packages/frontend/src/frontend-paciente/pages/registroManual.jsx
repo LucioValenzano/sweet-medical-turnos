@@ -38,11 +38,12 @@ export default function RegistroManualPaciente() {
 
   function handleChange(event) {
     const { name, value } = event.target;
+    const nextValue = name === "dni" ? value.replace(/\D/g, "") : value;
     setFeedback("");
     setError("");
     setFormulario((actual) => ({
       ...actual,
-      [name]: value,
+      [name]: nextValue,
       ...(name === "obraSocialId" ? { planId: "" } : {}),
     }));
   }
@@ -102,7 +103,16 @@ export default function RegistroManualPaciente() {
               <div className="paciente-grid paciente-grid--two">
                 <div className="paciente-field">
                   <label htmlFor="registro-dni">DNI</label>
-                  <input id="registro-dni" name="dni" value={formulario.dni} onChange={handleChange} />
+                  <input
+                    id="registro-dni"
+                    name="dni"
+                    value={formulario.dni}
+                    onChange={handleChange}
+                    inputMode="numeric"
+                    pattern="\d+"
+                    title="Solo números"
+                    required
+                  />
                 </div>
 
                 <div className="paciente-field">

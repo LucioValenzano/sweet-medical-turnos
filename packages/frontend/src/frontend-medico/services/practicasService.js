@@ -1,12 +1,11 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
 
-const MEDICO_ID = authService.getMedicoId();
-
 export const practicasService = {
     obtener: async () => {
+        const medicoId = authService.requireMedicoId();
         const practicas = await apiRequest(
-        `/medicos/${MEDICO_ID}/practicas`
+        `/medicos/${medicoId}/practicas`
         );
 
         return practicas.map((practica) => ({
@@ -19,7 +18,8 @@ export const practicasService = {
     },
 
     crear: async (data) => {
-        await apiRequest(`/medicos/${MEDICO_ID}/practicas`, {
+        const medicoId = authService.requireMedicoId();
+        await apiRequest(`/medicos/${medicoId}/practicas`, {
         method: "POST",
         body: JSON.stringify({
             codigo: data.codigo,
@@ -33,8 +33,9 @@ export const practicasService = {
     },
 
     actualizar: async (id, data) => {
+        const medicoId = authService.requireMedicoId();
         await apiRequest(
-        `/medicos/${MEDICO_ID}/practicas/${id}`,
+        `/medicos/${medicoId}/practicas/${id}`,
         {
             method: "PUT",
             body: JSON.stringify({
@@ -48,8 +49,9 @@ export const practicasService = {
     },
 
     eliminar: async (id) => {
+        const medicoId = authService.requireMedicoId();
         await apiRequest(
-        `/medicos/${MEDICO_ID}/practicas/${id}`,
+        `/medicos/${medicoId}/practicas/${id}`,
         {
             method: "DELETE",
         }

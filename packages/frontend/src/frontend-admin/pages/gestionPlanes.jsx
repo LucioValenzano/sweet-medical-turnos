@@ -1,18 +1,21 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Layout from "../components/layout";
 import AdminDataTable from "../components/adminDataTable";
 import AdminEditModal from "../components/adminEditModal";
-import { MOCK_OBRAS_SOCIALES, MOCK_PLANES } from "../data/adminMockData";
+import { adminService } from "../services/adminService";
 import "../styles/gestion.css";
 
 const COLUMNS = [
   { key: "nombre", label: "Nombre" },
-  { key: "obraSocial", label: "Obra social" },
+  { key: "obraSocialNombre", label: "Obra social" },
 ];
 
 export default function GestionPlanes() {
-  const [planes, setPlanes] = useState(MOCK_PLANES);
+  const [planes, setPlanes] = useState([]);
+  const [obrasSociales, setObrasSociales] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const planFields = useMemo(
     () => [
@@ -21,31 +24,82 @@ export default function GestionPlanes() {
         name: "obraSocialId",
         label: "Obra social",
         type: "select",
-        options: MOCK_OBRAS_SOCIALES.map((obraSocial) => ({
+        options: obrasSociales.map((obraSocial) => ({
           value: obraSocial.id,
           label: obraSocial.nombre,
         })),
       },
     ],
-    [],
+    [obrasSociales],
   );
 
-  function handleSave(values) {
-    const obraSocial = MOCK_OBRAS_SOCIALES.find((item) => item.id === values.obraSocialId);
+  useEffect(() => {
+    cargarDatos();
+  }, []);
 
-    setPlanes((prev) =>
-      prev.map((plan) =>
-        plan.id === editing.id
-          ? {
-              ...plan,
-              nombre: values.nombre,
-              obraSocialId: values.obraSocialId,
-              obraSocial: obraSocial?.nombre ?? plan.obraSocial,
-            }
-          : plan,
-      ),
+  async function cargarDatos() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const [planesData, obrasData] = await Promise.all([
+        adminService.listarPlanes(),
+        adminService.listarObrasSociales(),
+      ]);
+
+      const obrasPorId = new Map(obrasData.map((obra) => [obra.id, obra.nombre]));
+
+      setObrasSociales(obrasData);
+      setPlanes(
+        planesData.map((plan) => ({
+          ...plan,
+          obraSocialNombre: obrasPorId.get(plan.obraSocialId) ?? "-",
+        })),
+      );
+    } catch (loadError) {
+      setError(loadError.message || "No se pudieron cargar los planes");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSave(values) {
+    try {
+      const actualizado = await adminService.actualizarPlan(editing.id, values);
+      const obraSocial = obrasSociales.find((item) => item.id === values.obraSocialId);
+
+      setPlanes((prev) =>
+        prev.map((plan) =>
+          plan.id === editing.id
+            ? {
+                ...actualizado,
+                obraSocialNombre: obraSocial?.nombre ?? plan.obraSocialNombre,
+              }
+            : plan,
+        ),
+      );
+      setEditing(null);
+    } catch (saveError) {
+      setError(saveError.message || "No se pudo guardar el plan");
+    }
+  }
+
+  async function handleDelete(plan) {
+    const confirmed = window.confirm(
+      `¿Eliminar el plan "${plan.nombre}"? No se puede eliminar si tiene pacientes asociados.`,
     );
-    setEditing(null);
+    if (!confirmed) {
+      return;
+    }
+
+    setError("");
+
+    try {
+      await adminService.eliminarPlan(plan.id);
+      setPlanes((prev) => prev.filter((item) => item.id !== plan.id));
+    } catch (deleteError) {
+      setError(deleteError.message || "No se pudo eliminar el plan");
+    }
   }
 
   return (
@@ -53,12 +107,18 @@ export default function GestionPlanes() {
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Planes</h1>
-          <p className="admin-page-subtitle">
-            Datos ficticios de demostración. Podés editar cualquier plan.
-          </p>
+          <p className="admin-page-subtitle">Gestión conectada al backend.</p>
         </header>
 
-        <AdminDataTable columns={COLUMNS} rows={planes} onEdit={setEditing} />
+        {error ? <p className="login-error">{error}</p> : null}
+        {loading ? <p>Cargando planes...</p> : null}
+
+        <AdminDataTable
+          columns={COLUMNS}
+          rows={planes}
+          onEdit={setEditing}
+          onDelete={handleDelete}
+        />
 
         <AdminEditModal
           open={Boolean(editing)}

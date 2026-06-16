@@ -85,6 +85,18 @@ describe("PacienteService - Unitarios", () => {
     ).rejects.toThrow(BadRequestError);
   });
 
+  test("lanza error si el DNI contiene letras", async () => {
+    await expect(
+      service.crearPaciente({
+        usuario: "lucas123",
+        dni: "40ABC456",
+        nombre: "Lucas Perez",
+        obraSocialId: 1,
+        planId: 10,
+      }),
+    ).rejects.toThrow(BadRequestError);
+  });
+
   test("lanza error si el plan no pertenece a la obra social", async () => {
     await expect(
       service.crearPaciente({

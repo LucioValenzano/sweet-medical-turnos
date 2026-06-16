@@ -41,10 +41,11 @@ export default function PerfilPaciente() {
 
   function handleChange(event) {
     const { name, value } = event.target;
+    const nextValue = name === "dni" ? value.replace(/\D/g, "") : value;
     setFeedback("");
     setPaciente((actual) => ({
       ...actual,
-      [name]: value,
+      [name]: nextValue,
       ...(name === "obraSocialId" ? { planId: "" } : {}),
     }));
   }
@@ -99,7 +100,16 @@ export default function PerfilPaciente() {
           <div className="paciente-grid paciente-grid--two">
             <div className="paciente-field">
               <label htmlFor="paciente-dni">DNI</label>
-              <input id="paciente-dni" name="dni" value={paciente.dni} onChange={handleChange} />
+              <input
+                id="paciente-dni"
+                name="dni"
+                value={paciente.dni}
+                onChange={handleChange}
+                inputMode="numeric"
+                pattern="\d+"
+                title="Solo números"
+                required
+              />
             </div>
 
             <div className="paciente-field">

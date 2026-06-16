@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
 
-export default function AdminEditModal({ open, title, fields, initialValues, onClose, onSave }) {
+export default function AdminEditModal({
+  open,
+  title,
+  fields,
+  initialValues,
+  confirmFields = [],
+  onClose,
+  onSave,
+  onValuesChange,
+}) {
   const [values, setValues] = useState(initialValues || {});
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     if (open) {
       setValues(initialValues || {});
+      setSubmitError("");
     }
   }, [open, initialValues]);
 
@@ -15,18 +26,65 @@ export default function AdminEditModal({ open, title, fields, initialValues, onC
 
   function handleChange(event) {
     const { name, value } = event.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
+    const field = fields.find((item) => item.name === name);
+    const nextValue = field?.numericOnly ? value.replace(/\D/g, "") : value;
+
+    setValues((prev) => {
+      const next = { ...prev, [name]: nextValue };
+
+      if (name === "obraSocialId") {
+        next.planId = "";
+      }
+
+      onValuesChange?.(name, nextValue, next);
+      return next;
+    });
   }
 
-  function handleSubmit(event) {
+  function confirmCriticalChanges() {
+    for (const field of confirmFields) {
+      const original = initialValues?.[field.name];
+      const actual = values[field.name];
+
+      if (String(original ?? "") !== String(actual ?? "")) {
+        const confirmed = window.confirm(field.message);
+        if (!confirmed) {
+          return false;
+        }
+      }
+    }
+
+    if (values.password?.trim()) {
+      const confirmed = window.confirm(
+        "¿Confirmás el reinicio de la contraseña de acceso de esta cuenta?",
+      );
+      if (!confirmed) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    onSave(values);
+    setSubmitError("");
+
+    if (!confirmCriticalChanges()) {
+      return;
+    }
+
+    try {
+      await onSave(values);
+    } catch (error) {
+      setSubmitError(error?.message || "No se pudo guardar");
+    }
   }
 
   return (
     <div className="admin-modal-overlay" onClick={onClose} role="presentation">
       <div
-        className="admin-modal"
+        className="admin-modal admin-modal-wide"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -38,6 +96,7 @@ export default function AdminEditModal({ open, title, fields, initialValues, onC
           {fields.map((field) => (
             <label key={field.name} className="admin-field">
               <span>{field.label}</span>
+              {field.hint ? <small className="admin-field-hint">{field.hint}</small> : null}
               {field.type === "select" ? (
                 <select
                   name={field.name}
@@ -52,18 +111,33 @@ export default function AdminEditModal({ open, title, fields, initialValues, onC
                     </option>
                   ))}
                 </select>
+              ) : field.type === "textarea" ? (
+                <textarea
+                  name={field.name}
+                  value={values[field.name] ?? ""}
+                  onChange={handleChange}
+                  required={field.required !== false}
+                  placeholder={field.placeholder}
+                  rows={field.rows ?? 5}
+                />
               ) : (
                 <input
                   type={field.type || "text"}
                   name={field.name}
                   value={values[field.name] ?? ""}
                   onChange={handleChange}
-                  required={field.required !== false}
+                  required={field.required !== false && field.type !== "password"}
                   placeholder={field.placeholder}
+                  minLength={field.minLength}
+                  pattern={field.pattern}
+                  inputMode={field.inputMode}
+                  title={field.title}
                 />
               )}
             </label>
           ))}
+
+          {submitError ? <p className="login-error">{submitError}</p> : null}
 
           <div className="admin-modal-actions">
             <button type="button" className="admin-btn-secondary" onClick={onClose}>

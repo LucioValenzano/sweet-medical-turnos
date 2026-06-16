@@ -10,6 +10,7 @@ import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNone
 import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../components/carritoContext";
 import PortalAppBar from "../../components/PortalAppBar";
+import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
 
 export default function PacienteAppBar({
   username = "",
@@ -32,6 +33,7 @@ export default function PacienteAppBar({
 
   const desktopActions = (
     <>
+      <RoleSwitcherDropdown />
       <button
         type="button"
         className="pac-carrito-btn"

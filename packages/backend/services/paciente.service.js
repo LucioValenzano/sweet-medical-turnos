@@ -66,7 +66,7 @@ class PacienteService {
     }
 
     const usuario = this.#obtenerValor(payload, "usuario", existente.usuario);
-    const dni = this.#obtenerValor(payload, "dni", existente.dni);
+    const dni = this.#normalizarDni(this.#obtenerValor(payload, "dni", existente.dni));
     const nombre = this.#obtenerValor(payload, "nombre", existente.nombre);
     const obraSocial = await this.#resolverObraSocial(
       this.#obtenerValor(payload, "obraSocialId", String(existente.obraSocial._id)),
@@ -91,6 +91,16 @@ class PacienteService {
     }
 
     return this.#serializar(actualizado);
+  }
+
+  async eliminarPaciente(id) {
+    const existente = await this.pacienteRepository.obtenerPorId(id);
+    if (!existente) {
+      throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
+    }
+
+    await this.pacienteRepository.eliminar(id);
+    return { message: "Paciente eliminado correctamente" };
   }
 
   #obtenerValor(payload, key, valorActual) {
@@ -175,7 +185,23 @@ class PacienteService {
     const obraSocial = await this.#resolverObraSocial(obraSocialId);
     const plan = await this.#resolverPlan(planId, String(obraSocial._id));
 
-    return { usuario, dni, nombre, obraSocial, plan };
+    return {
+      usuario,
+      dni: this.#normalizarDni(dni),
+      nombre,
+      obraSocial,
+      plan,
+    };
+  }
+
+  #normalizarDni(dni) {
+    const valor = String(dni ?? "").trim();
+
+    if (!/^\d+$/.test(valor)) {
+      throw new BadRequestError(Errores.PACIENTE.DNI_INVALIDO);
+    }
+
+    return valor;
   }
 
   async #resolverObraSocial(obraSocialId) {

@@ -28,4 +28,24 @@ export class ObraSocialRepository {
             { returnDocument: "after", runValidators: true },
         ).populate("planes");
     }
+
+    async actualizar(id, datos) {
+        return await this.model.findByIdAndUpdate(
+            id,
+            datos,
+            { returnDocument: "after", runValidators: true },
+        ).populate("planes");
+    }
+
+    async eliminar(id) {
+        return await this.model.findByIdAndDelete(id).populate("planes");
+    }
+
+    async quitarPlan(obraSocialId, planId) {
+        return await this.model.findByIdAndUpdate(
+            obraSocialId,
+            { $pull: { planes: planId } },
+            { returnDocument: "after", runValidators: true },
+        ).populate("planes");
+    }
 }

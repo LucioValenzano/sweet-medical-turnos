@@ -7,6 +7,7 @@ import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import PortalAppBar from "../../components/PortalAppBar";
+import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
 
 export default function MedicoAppBar({
   username = "",
@@ -17,6 +18,7 @@ export default function MedicoAppBar({
     const navigate = useNavigate();
   const desktopActions = (
     <>
+      <RoleSwitcherDropdown />
       <IconButton
         size="large"
         aria-label="Notificaciones"

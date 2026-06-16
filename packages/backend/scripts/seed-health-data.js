@@ -35,11 +35,14 @@ const demoPlanes = [
   { _id: ids.planSwiss20, nombre: "SMG20 DEMO", obraSocial: ids.obraSocialSwiss },
 ];
 
+const DEMO_PACIENTE_DNIS = ["30111001", "30111002", "30111003"];
+const DEMO_PACIENTE_DNIS_LEGACY = ["DEMO-DNI-0001", "DEMO-DNI-0002", "DEMO-DNI-0003"];
+
 const demoPacientes = [
   {
     _id: ids.pacienteUno,
     usuario: "paciente.demo.1",
-    dni: "DEMO-DNI-0001",
+    dni: DEMO_PACIENTE_DNIS[0],
     nombre: "Paciente Demo Uno",
     obraSocial: ids.obraSocialOsde,
     plan: ids.planOsde210,
@@ -47,7 +50,7 @@ const demoPacientes = [
   {
     _id: ids.pacienteDos,
     usuario: "paciente.demo.2",
-    dni: "DEMO-DNI-0002",
+    dni: DEMO_PACIENTE_DNIS[1],
     nombre: "Paciente Demo Dos",
     obraSocial: ids.obraSocialOsde,
     plan: ids.planOsde310,
@@ -55,7 +58,7 @@ const demoPacientes = [
   {
     _id: ids.pacienteTres,
     usuario: "paciente.demo.3",
-    dni: "DEMO-DNI-0003",
+    dni: DEMO_PACIENTE_DNIS[2],
     nombre: "Paciente Demo Tres",
     obraSocial: ids.obraSocialSwiss,
     plan: ids.planSwiss20,
@@ -73,7 +76,10 @@ async function seedHealthData() {
   const pacienteIds = demoPacientes.map((paciente) => paciente._id);
 
   await PacienteModel.deleteMany({
-    $or: [{ dni: { $in: pacienteDnis } }, { _id: { $in: pacienteIds } }],
+    $or: [
+      { dni: { $in: [...pacienteDnis, ...DEMO_PACIENTE_DNIS_LEGACY] } },
+      { _id: { $in: pacienteIds } },
+    ],
   });
   await PlanModel.deleteMany({
     $or: [{ nombre: { $in: planNames } }, { _id: { $in: planIds } }],

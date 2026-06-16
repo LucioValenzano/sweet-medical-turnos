@@ -1,9 +1,5 @@
-import { Navigate } from "react-router-dom";
+import ProtectedRoute from "../../components/ProtectedRoute";
 
 export default function AdminRoute({ children }) {
-  if (sessionStorage.getItem("adminSession") !== "true") {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
+  return <ProtectedRoute roles={["superadmin"]}>{children}</ProtectedRoute>;
 }

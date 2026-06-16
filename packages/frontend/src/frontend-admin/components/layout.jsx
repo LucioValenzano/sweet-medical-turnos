@@ -5,6 +5,8 @@ import IconButton from "@mui/material/IconButton";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import Sidebar from "./sidebar";
 import PortalAppBar from "../../components/PortalAppBar";
+import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
+import { authService } from "../../services/authService";
 import "../styles/layout.css";
 
 export default function Layout({ children }) {
@@ -17,6 +19,8 @@ export default function Layout({ children }) {
     return window.innerWidth > 768;
   });
 
+  const username = authService.getUsuario()?.nombreUsuario ?? "Admin";
+
   useEffect(() => {
     function handleResize() {
       setSidebarOpen(window.innerWidth > 768);
@@ -26,18 +30,19 @@ export default function Layout({ children }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const username = "Admin";
-
   const desktopActions = (
-    <IconButton
-      size="large"
-      edge="end"
-      aria-label="Cuenta del administrador"
-      className="portal-topbar-icon-button"
-      onClick={() => navigate("/admin/pacientes")}
-    >
-      <AccountCircle />
-    </IconButton>
+    <>
+      <RoleSwitcherDropdown />
+      <IconButton
+        size="large"
+        edge="end"
+        aria-label="Cuenta del administrador"
+        className="portal-topbar-icon-button"
+        onClick={() => navigate("/admin/pacientes")}
+      >
+        <AccountCircle />
+      </IconButton>
+    </>
   );
 
   return (

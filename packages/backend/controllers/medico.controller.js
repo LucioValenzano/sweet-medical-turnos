@@ -1,4 +1,5 @@
 import medicoServiceDefault from "../services/medico.service.js";
+import authService from "../services/auth.service.js";
 import { Errores } from "../domain/enums/Messages.js";
 
 export class MedicoController {
@@ -38,10 +39,32 @@ export class MedicoController {
   actualizar = async (req, res, next) => {
     try {
       const medico = await this.medicoService.actualizarMedico(req.params.medicoId, req.body);
+
+      try {
+        await authService.sincronizarNombreUsuarioPerfil({
+          medicoId: req.params.medicoId,
+          nombreUsuario: medico.usuario,
+        });
+      } catch (syncError) {
+        if (syncError.name !== "NotFoundError") {
+          throw syncError;
+        }
+      }
+
       res.json(medico);
     } catch (error) {
         next(error);
       }
+  };
+
+  eliminar = async (req, res, next) => {
+    try {
+      await authService.eliminarUsuarioPorPerfil({ medicoId: req.params.medicoId });
+      const resultado = await this.medicoService.eliminarMedico(req.params.medicoId);
+      res.json(resultado);
+    } catch (error) {
+      next(error);
+    }
   };
 
   consultarDisponibilidadPorServicio = async (req, res, next) => {

@@ -4,16 +4,18 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PeopleIcon from "@mui/icons-material/People";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import AutorenewIcon from "@mui/icons-material/Autorenew";
 import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
+import { authService } from "../../services/authService";
 import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function Sidebar() {
   const navigate = useNavigate();
 
   function cerrarSesion() {
-    sessionStorage.removeItem("adminSession");
+    authService.logout();
     navigate("/login");
   }
 
@@ -37,6 +39,11 @@ export default function Sidebar() {
         <NavLink className="sidebar-link" to="/admin/turnos">
           <EventAvailableIcon />
           Turnos reservados
+        </NavLink>
+
+        <NavLink className="sidebar-link" to="/admin/generar-turnos">
+          <AutorenewIcon />
+          Generar turnos
         </NavLink>
 
         <NavLink className="sidebar-link" to="/admin/obras-sociales">

@@ -57,9 +57,11 @@ function crearFechaRelativa(diasDesdeHoy, hora, minutos = 0) {
   return fecha;
 }
 
+const DEMO_PACIENTE_DNIS = ["30111001", "30111002", "30111003"];
+
 async function obtenerPacientesDemo() {
   const pacientes = await PacienteModel.find({
-    dni: { $in: ["DEMO-DNI-0001", "DEMO-DNI-0002", "DEMO-DNI-0003"] },
+    dni: { $in: DEMO_PACIENTE_DNIS },
   })
     .populate("obraSocial")
     .populate("plan")
@@ -93,8 +95,8 @@ async function seedTurnos() {
   await MongoDBClient.connect();
 
   const pacientes = await obtenerPacientesDemo();
-  const pacienteUno = mapearPacienteTurno(pacientes.get("DEMO-DNI-0001"));
-  const pacienteDos = mapearPacienteTurno(pacientes.get("DEMO-DNI-0002"));
+  const pacienteUno = mapearPacienteTurno(pacientes.get(DEMO_PACIENTE_DNIS[0]));
+  const pacienteDos = mapearPacienteTurno(pacientes.get(DEMO_PACIENTE_DNIS[1]));
 
   const turnosDemo = [
     {

@@ -1,28 +1,29 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PortalLogo from "../../components/PortalLogo";
+import { authService } from "../../services/authService";
 import "../styles/login.css";
-
-const ADMIN_USUARIO = "admin";
-const ADMIN_PASSWORD = "admin123";
 
 export default function Login() {
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setLoading(true);
 
-    if (usuario === ADMIN_USUARIO && password === ADMIN_PASSWORD) {
-      sessionStorage.setItem("adminSession", "true");
-      navigate("/admin/pacientes");
-      return;
+    try {
+      await authService.login(usuario, password);
+      navigate(authService.getDefaultRoute(), { replace: true });
+    } catch (loginError) {
+      setError(loginError.message || "Usuario o contraseña incorrectos");
+    } finally {
+      setLoading(false);
     }
-
-    setError("Usuario o contraseña incorrectos");
   }
 
   return (
@@ -39,6 +40,7 @@ export default function Login() {
             value={usuario}
             onChange={(event) => setUsuario(event.target.value)}
             required
+            autoComplete="username"
           />
 
           <input
@@ -47,11 +49,14 @@ export default function Login() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
+            autoComplete="current-password"
           />
 
           {error && <p className="login-error">{error}</p>}
 
-          <button type="submit">Ingresar</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Ingresando..." : "Ingresar"}
+          </button>
         </form>
 
         <p className="login-footer">
