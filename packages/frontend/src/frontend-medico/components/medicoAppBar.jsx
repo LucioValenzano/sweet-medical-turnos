@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import MenuItem from "@mui/material/MenuItem";
-import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import PortalAppBar from "../../components/PortalAppBar";
@@ -13,8 +12,10 @@ export default function MedicoAppBar({
   menuOpen = false,
   onMenuClick,
   onProfileClick,
+  notificacionesSinLeer = 0,
 }) {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
   const desktopActions = (
     <>
       <IconButton
@@ -23,7 +24,7 @@ export default function MedicoAppBar({
         className="portal-topbar-icon-button"
         onClick={() => navigate("/notificaciones")}
       >
-        <Badge badgeContent={17} color="error">
+        <Badge badgeContent={notificacionesSinLeer || null} color="error">
           <NotificationsNoneOutlinedIcon />
         </Badge>
       </IconButton>
@@ -41,14 +42,14 @@ export default function MedicoAppBar({
 
   const mobileMenuItems = (
     <>
-        <MenuItem onClick={() => navigate("/notificaciones")}>
-            <IconButton size="large" aria-label="Notificaciones" color="inherit">
-                <Badge badgeContent={17} color="error">
-                    <NotificationsNoneOutlinedIcon />
-                </Badge>
-            </IconButton>
-            <p>Notificaciones</p>
-        </MenuItem>
+      <MenuItem onClick={() => navigate("/notificaciones")}>
+        <IconButton size="large" aria-label="Notificaciones" color="inherit">
+          <Badge badgeContent={notificacionesSinLeer || null} color="error">
+            <NotificationsNoneOutlinedIcon />
+          </Badge>
+        </IconButton>
+        <p>Notificaciones</p>
+      </MenuItem>
       <MenuItem
         onClick={() => {
           onProfileClick?.();
