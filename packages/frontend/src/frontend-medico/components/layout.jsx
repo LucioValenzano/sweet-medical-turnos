@@ -4,12 +4,10 @@ import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
 import MedicoAppBar from "./medicoAppBar";
 import { perfilService } from "../services/perfilService";
-import { notificacionesService } from "../services/notificacionesService";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
-  const [notificacionesSinLeer, setNotificacionesSinLeer] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === "undefined") {
       return true;
@@ -56,31 +54,6 @@ export default function Layout({ children }) {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-
-    const cargarNotificaciones = async () => {
-      try {
-        const cantidad = await notificacionesService.contarSinLeer();
-        if (active) {
-          setNotificacionesSinLeer(cantidad);
-        }
-      } catch {
-        if (active) {
-          setNotificacionesSinLeer(0);
-        }
-      }
-    };
-
-    cargarNotificaciones();
-    window.addEventListener("notificaciones-actualizadas", cargarNotificaciones);
-
-    return () => {
-      active = false;
-      window.removeEventListener("notificaciones-actualizadas", cargarNotificaciones);
-    };
-  }, []);
-
   function goToProfile() {
     navigate("/perfil");
   }
@@ -92,7 +65,6 @@ export default function Layout({ children }) {
         menuOpen={sidebarOpen}
         onMenuClick={() => setSidebarOpen((open) => !open)}
         onProfileClick={goToProfile}
-        notificacionesSinLeer={notificacionesSinLeer}
       />
 
       <div className="portal-layout">
@@ -107,7 +79,7 @@ export default function Layout({ children }) {
           <button
             type="button"
             className="portal-layout-backdrop"
-            aria-label="Cerrar menu lateral"
+            aria-label="Cerrar menú lateral"
             onClick={() => setSidebarOpen(false)}
           />
         </div>

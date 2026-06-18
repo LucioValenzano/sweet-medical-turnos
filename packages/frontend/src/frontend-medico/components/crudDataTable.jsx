@@ -12,8 +12,6 @@ export default function CrudDataTable({
     onDelete,
     mapa = false,
     showActions = true,
-    expandedRowRender,
-    expandedRowKey,
 }) {
     return (
         <div className="medico-table-wrapper">
@@ -29,65 +27,50 @@ export default function CrudDataTable({
                 </thead>
 
                 <tbody>
-                {items.map((item, index) => {
-                    const isExpanded = expandedRowKey !== undefined && expandedRowKey === item.id;
-                    const extraColumns = (showActions ? 1 : 0) + (mapa ? 1 : 0);
-                    const colSpan = columns.length + extraColumns;
+                {items.map((item, index) => (
+                    <tr key={index}>
+                    {columns.map((column) => (
+                        <td key={column.key}>
+                            {column.render ? column.render(item[column.key], item, index) : item[column.key]}
+                        </td>
+                    ))}
 
-                    return (
-                        <React.Fragment key={item.id ?? index}>
-                            <tr>
-                                {columns.map((column) => (
-                                    <td key={column.key}>
-                                        {column.render ? column.render(item[column.key], item, index) : item[column.key]}
-                                    </td>
-                                ))}
+                    {showActions ? (
+                        <td>
+                            <div className="medico-table-actions">
 
-                                {showActions ? (
-                                    <td>
-                                        <div className="medico-table-actions">
+                            <Button
+                                variant="outlined"
+                                color="primary"
+                                onClick={() => onEdit(index)}
+                                startIcon={<EditIcon className="icon-button-add" />}
+                            />
+                            <Button
+                                variant="outlined"
+                                color="error"
+                                onClick={() => onDelete(index)}
+                                startIcon={<DeleteIcon className="icon-button-add" />}
+                            />
+                            </div>
+                        </td>
+                    ) : null}
+                        {mapa ?  (
+                        <td>
+                            <Button
+                                variant="outlined"
+                                color="black"
+                                onClick={() =>   window.open(
+                                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.direccion)}`,
+                                    "_blank"
+                                )}
+                                startIcon={<PlaceOutlinedIcon className="icon-button-add" />}
 
-                                        <Button
-                                            variant="outlined"
-                                            color="primary"
-                                            onClick={() => onEdit(index)}
-                                            startIcon={<EditIcon className="icon-button-add" />}
-                                        />
-                                        <Button
-                                            variant="outlined"
-                                            color="error"
-                                            onClick={() => onDelete(index)}
-                                            startIcon={<DeleteIcon className="icon-button-add" />}
-                                        />
-                                        </div>
-                                    </td>
-                                ) : null}
-                                    {mapa ?  (
-                                    <td>
-                                        <Button
-                                            variant="outlined"
-                                            color="black"
-                                            onClick={() =>   window.open(
-                                                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.direccion)}`,
-                                                "_blank"
-                                            )}
-                                            startIcon={<PlaceOutlinedIcon className="icon-button-add" />}
-
-                                        >
-                                            Ver en el mapa
-                                        </Button>
-                                    </td>): null}
-                            </tr>
-                            {isExpanded && expandedRowRender ? (
-                                <tr>
-                                    <td colSpan={colSpan}>
-                                        {expandedRowRender(item, index)}
-                                    </td>
-                                </tr>
-                            ) : null}
-                        </React.Fragment>
-                    );
-                })}
+                            >
+                                Ver en el mapa
+                            </Button>
+                        </td>): null}
+                    </tr>
+                ))}
                 </tbody>
             </table>
         </div>

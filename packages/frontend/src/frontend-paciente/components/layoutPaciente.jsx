@@ -4,15 +4,13 @@ import Box from "@mui/material/Box";
 import PacienteAppBar from "./pacienteAppBar";
 import PacienteSidebar from "./pacienteSideBar";
 import { pacienteService } from "../services/pacienteService";
-import { notificacionesService } from "../services/notificacionesService";
 import "../styles/components/layout.css";
 
 export default function PacienteLayout({ children }) {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
-  const [notificacionesSinLeer, setNotificacionesSinLeer] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(
-    () => (typeof window !== "undefined" ? window.innerWidth > 768 : true),
+    () => (typeof window !== "undefined" ? window.innerWidth > 768 : true)
   );
 
   useEffect(() => {
@@ -26,47 +24,17 @@ export default function PacienteLayout({ children }) {
     const cargar = async () => {
       try {
         const data = await pacienteService.obtener();
-        if (active) {
-          setUsername(data.nombre || data.usuario || "");
-        }
+        if (active) setUsername(data.nombre || data.usuario || "");
       } catch {
-        if (active) {
-          setUsername("");
-        }
+        if (active) setUsername("");
       }
     };
-
     cargar();
     const onPerfilActualizado = () => cargar();
     window.addEventListener("perfil-paciente-actualizado", onPerfilActualizado);
     return () => {
       active = false;
       window.removeEventListener("perfil-paciente-actualizado", onPerfilActualizado);
-    };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-
-    const cargarNotificaciones = async () => {
-      try {
-        const cantidad = await notificacionesService.contarSinLeer();
-        if (active) {
-          setNotificacionesSinLeer(cantidad);
-        }
-      } catch {
-        if (active) {
-          setNotificacionesSinLeer(0);
-        }
-      }
-    };
-
-    cargarNotificaciones();
-    window.addEventListener("notificaciones-actualizadas", cargarNotificaciones);
-
-    return () => {
-      active = false;
-      window.removeEventListener("notificaciones-actualizadas", cargarNotificaciones);
     };
   }, []);
 
@@ -77,7 +45,6 @@ export default function PacienteLayout({ children }) {
         menuOpen={sidebarOpen}
         onMenuClick={() => setSidebarOpen((o) => !o)}
         onProfileClick={() => navigate("/paciente/perfil")}
-        notificacionesSinLeer={notificacionesSinLeer}
       />
 
       <div className="portal-layout">
@@ -92,7 +59,7 @@ export default function PacienteLayout({ children }) {
           <button
             type="button"
             className="portal-layout-backdrop"
-            aria-label="Cerrar menu lateral"
+            aria-label="Cerrar menú lateral"
             onClick={() => setSidebarOpen(false)}
           />
         </div>
