@@ -1,9 +1,23 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
 
 const CarritoContext = createContext(null);
+const STORAGE_KEY = "sweetmedical_carrito";
+
+function leerCarritoInicial() {
+  try {
+    const guardado = localStorage.getItem(STORAGE_KEY);
+    return guardado ? JSON.parse(guardado) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CarritoProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState([leerCarritoInicial]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
 
   const agregar = useCallback((turno) => {
     setItems((prev) => {
