@@ -6,6 +6,7 @@ import { useCarrito } from "../components/carritoContext";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
 import PacienteLayout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
+import AlertNotification from "../components/alertNotification";
 
 export default function Carrito() {
   const navigate = useNavigate();
@@ -14,6 +15,17 @@ export default function Carrito() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState(false);
+  const [alerta, setAlerta] = useState(null);
+
+  const mostrarAlerta = (type, message) => {
+    setAlerta({ type, message });
+    etTimeout(() => setAlerta(null), 3000);
+  };
+
+  const handleQuitar = (turnoId) => {
+    quitar(turnoId);
+    mostrarAlerta("info", "Turno quitado de la preselección.");
+  };
 
   const handleConfirmar = async () => {
     setCargando(true);
@@ -25,9 +37,12 @@ export default function Carrito() {
         )
       );
       vaciar();
-      setExito(true);
+      navigate("/paciente/mis-turnos", {
+        state: { alerta: { type: "success", message: "Turnos reservados correctamente." } },
+      });
     } catch (e) {
       setError(e.message || "Error al confirmar los turnos.");
+      mostrarAlerta("error", e.message || "Error al confirmar los turnos.");
     } finally {
       setCargando(false);
     }
@@ -59,6 +74,7 @@ export default function Carrito() {
 
   return (
     <PacienteLayout>
+      <AlertNotification type={alerta?.type} message={alerta?.message} />
       <div className="pac-page">
         <h1 className="pac-page-title">Preselección de turnos</h1>
         <p className="pac-page-subtitle">
@@ -107,7 +123,7 @@ export default function Carrito() {
                   </div>
                   <button
                     className="pac-btn-quitar"
-                    onClick={() => quitar(turno.id)}
+                    onClick={() => handleQuitar(turno.id)}
                   >
                     <DeleteOutlineIcon fontSize="small" />
                     Quitar
