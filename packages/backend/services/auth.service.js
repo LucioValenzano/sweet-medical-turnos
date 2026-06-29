@@ -213,6 +213,7 @@ export class AuthService {
       token: jwt.sign(
         {
           sub: serializado.id,
+          nombreUsuario: serializado.nombreUsuario,
           roles: serializado.roles,
           pacienteId: serializado.pacienteId,
           medicoId: serializado.medicoId,

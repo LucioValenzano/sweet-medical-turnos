@@ -16,6 +16,18 @@ export async function apiRequest(endpoint, options = {}) {
 
   const data = await response.json().catch(() => null);
 
+  if (response.status === 401) {
+    authService.logout();
+    if (
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/login") &&
+      !window.location.pathname.startsWith("/register")
+    ) {
+      window.location.assign("/login");
+    }
+    throw new Error(data?.message || "Sesión expirada. Volvé a iniciar sesión.");
+  }
+
   if (!response.ok) {
     throw new Error(data?.message || data?.error?.message || "Error inesperado del servidor");
   }

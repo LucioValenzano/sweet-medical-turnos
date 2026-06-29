@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../components/carritoContext";
 import PortalAppBar from "../../components/PortalAppBar";
 import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
+import { authService } from "../../services/authService";
 
 export default function PacienteAppBar({
   username = "",
@@ -26,6 +27,11 @@ export default function PacienteAppBar({
 
   const handleProfileMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+  const handleLogout = () => {
+    handleMenuClose();
+    authService.logout();
+    navigate("/login", { replace: true });
+  };
   const handleProfileClick = () => {
     handleMenuClose();
     onProfileClick?.();
@@ -123,7 +129,7 @@ export default function PacienteAppBar({
         onClose={handleMenuClose}
       >
         <MenuItem onClick={handleProfileClick}>Mi perfil</MenuItem>
-        <MenuItem onClick={handleMenuClose}>Cerrar sesión</MenuItem>
+        <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
       </Menu>
     </>
   );

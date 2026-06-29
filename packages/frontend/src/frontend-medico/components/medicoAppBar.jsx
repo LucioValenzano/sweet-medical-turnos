@@ -11,6 +11,7 @@ import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
 
 export default function MedicoAppBar({
   username = "",
+  notificacionesSinLeer = 0,
   menuOpen = false,
   onMenuClick,
   onProfileClick,
@@ -25,7 +26,7 @@ export default function MedicoAppBar({
         className="portal-topbar-icon-button"
         onClick={() => navigate("/notificaciones")}
       >
-        <Badge badgeContent={17} color="error">
+        <Badge badgeContent={notificacionesSinLeer || null} color="error">
           <NotificationsNoneOutlinedIcon />
         </Badge>
       </IconButton>
@@ -45,7 +46,7 @@ export default function MedicoAppBar({
     <>
         <MenuItem onClick={() => navigate("/notificaciones")}>
             <IconButton size="large" aria-label="Notificaciones" color="inherit">
-                <Badge badgeContent={17} color="error">
+                <Badge badgeContent={notificacionesSinLeer || null} color="error">
                     <NotificationsNoneOutlinedIcon />
                 </Badge>
             </IconButton>

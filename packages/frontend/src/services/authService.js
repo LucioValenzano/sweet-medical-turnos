@@ -35,6 +35,24 @@ function persistSession({ token, usuario }) {
   }
 }
 
+async function cargarContextoPacienteSiCorresponde() {
+  if (!authService.getRoles().includes("paciente")) {
+    return;
+  }
+
+  const pacienteId = authService.getPacienteId();
+  if (!pacienteId) {
+    return;
+  }
+
+  try {
+    const { pacienteService } = await import("../frontend-paciente/services/pacienteService.js");
+    await pacienteService.obtener();
+  } catch {
+    // El contexto se completará al entrar al portal paciente.
+  }
+}
+
 export const authService = {
   async login(nombreUsuario, password) {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -50,6 +68,7 @@ export const authService = {
     }
 
     persistSession(data);
+    await cargarContextoPacienteSiCorresponde();
     return data;
   },
 
@@ -67,6 +86,7 @@ export const authService = {
     }
 
     persistSession(data);
+    await cargarContextoPacienteSiCorresponde();
     return data;
   },
 

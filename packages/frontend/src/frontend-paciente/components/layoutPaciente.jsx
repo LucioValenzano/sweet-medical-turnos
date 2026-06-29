@@ -4,11 +4,13 @@ import Box from "@mui/material/Box";
 import PacienteAppBar from "./pacienteAppBar";
 import PacienteSidebar from "./pacienteSideBar";
 import { pacienteService } from "../services/pacienteService";
+import { notificacionService } from "../../services/notificacionService";
 import "../styles/components/layout.css";
 
 export default function PacienteLayout({ children }) {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
+  const [notificacionesSinLeer, setNotificacionesSinLeer] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => (typeof window !== "undefined" ? window.innerWidth > 768 : true)
   );
@@ -23,10 +25,19 @@ export default function PacienteLayout({ children }) {
     let active = true;
     const cargar = async () => {
       try {
-        const data = await pacienteService.obtener();
-        if (active) setUsername(data.nombre || data.usuario || "");
+        const [data, sinLeer] = await Promise.all([
+          pacienteService.obtener(),
+          notificacionService.contarSinLeer().catch(() => 0),
+        ]);
+        if (active) {
+          setUsername(data.nombre || data.usuario || "");
+          setNotificacionesSinLeer(sinLeer);
+        }
       } catch {
-        if (active) setUsername("");
+        if (active) {
+          setUsername("");
+          setNotificacionesSinLeer(0);
+        }
       }
     };
     cargar();
@@ -42,6 +53,7 @@ export default function PacienteLayout({ children }) {
     <Box className="portal-layout-shell">
       <PacienteAppBar
         username={username}
+        notificacionesSinLeer={notificacionesSinLeer}
         menuOpen={sidebarOpen}
         onMenuClick={() => setSidebarOpen((o) => !o)}
         onProfileClick={() => navigate("/paciente/perfil")}

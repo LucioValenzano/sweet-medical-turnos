@@ -16,12 +16,20 @@ const requireGestionTurnos = [
   authorizeRoles(RolUsuario.SUPERADMIN, RolUsuario.MEDICO),
 ];
 
+const requirePaciente = authorizeRoles(RolUsuario.PACIENTE, RolUsuario.SUPERADMIN);
+const requirePacienteOMedico = authorizeRoles(
+  RolUsuario.PACIENTE,
+  RolUsuario.MEDICO,
+  RolUsuario.SUPERADMIN,
+);
+const requireMedico = authorizeRoles(RolUsuario.MEDICO, RolUsuario.SUPERADMIN);
+
 router.get("/", ...requireGestionTurnos, turnoController.buscarTurnos);
 router.get("/disponibles", turnoController.buscarDisponibles);
-router.get("/historial", turnoController.historialPaciente);
-router.patch("/:turnoId/reservar", turnoController.reservar);
-router.patch("/:turnoId/cancelar", turnoController.cancelar);
-router.patch("/:turnoId/realizar", turnoController.realizar);
+router.get("/historial", requirePaciente, turnoController.historialPaciente);
+router.patch("/:turnoId/reservar", requirePaciente, turnoController.reservar);
+router.patch("/:turnoId/cancelar", requirePacienteOMedico, turnoController.cancelar);
+router.patch("/:turnoId/realizar", requireMedico, turnoController.realizar);
 router.post("/generar-disponibles", ...requireSuperadmin, turnoController.generarDisponibles);
 router.post("/generar-nuevos-disponibles", ...requireSuperadmin, turnoController.regenerarPorCambioDisponibilidad);
 

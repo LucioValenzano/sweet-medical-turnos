@@ -1,30 +1,16 @@
 import Layout from "../components/layoutPaciente";
 import CrudTable from "../../frontend-medico/components/crudTable.jsx";
+import { notificacionesTableService } from "../../services/notificacionService";
 import "../styles/pages/paciente.css";
-import NotificationsIcon from '@mui/icons-material/Notifications';
+import NotificationsIcon from "@mui/icons-material/Notifications";
 
-const notificaciones = [
-  {
-    id: 1,
-    fecha: "5/06/2026",
-    detalle: "Se reservó el turno para Cardiologia en la sede Central.",
-    estado: "Leida",
-  },
-  {
-    id: 2,
-    fecha: "14/05/2026",
-    detalle: "Se cancelo exitosamente el turno para Electrocardiografia en la sede Central.",
-    estado: "Leida",
-  },
-];
-
-export default function Notificaciones() {
+export default function NotificacionesPaciente() {
   return (
     <Layout>
       <CrudTable
         title="Notificaciones"
-        subtitle="Gestioná las notificaciones que ofrecés en tu perfil médico."
-        initialData={notificaciones}
+        subtitle="Consultá las novedades de tus turnos y reservas."
+        service={notificacionesTableService}
         columns={[
           { key: "fecha", label: "Fecha" },
           { key: "detalle", label: "Detalle" },
@@ -33,9 +19,7 @@ export default function Notificaciones() {
             label: "Estado",
             render: (value) => (
               <span
-                className={`estado ${
-                  value === "Sin leer" ? "reservado" : "disponible"
-                }`}
+                className={`estado ${value === "Sin leer" ? "reservado" : "disponible"}`}
               >
                 {value}
               </span>
