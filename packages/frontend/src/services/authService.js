@@ -152,10 +152,14 @@ export const authService = {
 
     if (paciente.obraSocial?.id) {
       localStorage.setItem("obraSocialId", paciente.obraSocial.id);
+    } else {
+      localStorage.removeItem("obraSocialId");
     }
 
     if (paciente.plan?.id) {
       localStorage.setItem("planId", paciente.plan.id);
+    } else {
+      localStorage.removeItem("planId");
     }
   },
 

@@ -30,13 +30,13 @@ const pacienteSchema = new Schema(
     obraSocial: {
       type: Schema.Types.ObjectId,
       ref: "ObraSocial",
-      required: true,
+      default: null,
       index: true,
     },
     plan: {
       type: Schema.Types.ObjectId,
       ref: "Plan",
-      required: true,
+      default: null,
       index: true,
     },
   },

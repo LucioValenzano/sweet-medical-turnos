@@ -50,8 +50,12 @@ describe("PacienteService - Unitarios", () => {
           usuario: paciente.usuario,
           dni: paciente.dni,
           nombre: paciente.nombre,
-          obraSocial: { _id: "obra-1", nombre: "OSDE" },
-          plan: { _id: "plan-10", nombre: "210", obraSocial: { _id: "obra-1" } },
+          obraSocial: paciente.obraSocial
+            ? { _id: "obra-1", nombre: "OSDE" }
+            : null,
+          plan: paciente.plan
+            ? { _id: "plan-10", nombre: "210", obraSocial: { _id: "obra-1" } }
+            : null,
         };
       },
       obtenerTodos: async () => [],
@@ -75,10 +79,21 @@ describe("PacienteService - Unitarios", () => {
     expect(paciente.plan).toEqual({ id: "plan-10", nombre: "210", obraSocialId: "obra-1" });
   });
 
-  test("lanza error si faltan ids requeridos", async () => {
+  test("crea paciente sin cobertura cuando no se envían obra social ni plan", async () => {
+    const paciente = await service.crearPaciente({
+      usuario: "lucas123",
+      dni: "40123456",
+      nombre: "Lucas Perez",
+    });
+
+    expect(paciente.usuario).toBe("lucas123");
+    expect(paciente.obraSocial).toBeNull();
+    expect(paciente.plan).toBeNull();
+  });
+
+  test("lanza error si faltan datos obligatorios", async () => {
     await expect(
       service.crearPaciente({
-        usuario: "lucas123",
         dni: "40123456",
         nombre: "Lucas Perez",
       }),

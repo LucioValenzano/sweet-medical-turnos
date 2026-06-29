@@ -24,8 +24,8 @@ class PacienteService {
         usuario,
         dni,
         nombre,
-        obraSocial: obraSocial._id,
-        plan: plan._id,
+        obraSocial: obraSocial?._id ?? null,
+        plan: plan?._id ?? null,
       });
     } catch (error) {
       this.#manejarErrorPersistencia(error);
@@ -68,13 +68,9 @@ class PacienteService {
     const usuario = this.#obtenerValor(payload, "usuario", existente.usuario);
     const dni = this.#normalizarDni(this.#obtenerValor(payload, "dni", existente.dni));
     const nombre = this.#obtenerValor(payload, "nombre", existente.nombre);
-    const obraSocial = await this.#resolverObraSocial(
-      this.#obtenerValor(payload, "obraSocialId", String(existente.obraSocial._id)),
-    );
-    const plan = await this.#resolverPlan(
-      this.#obtenerValor(payload, "planId", String(existente.plan._id)),
-      String(obraSocial._id),
-    );
+    const { obraSocialId, planId } = this.#resolverCoberturaActualizacion(payload, existente);
+    const obraSocial = obraSocialId ? await this.#resolverObraSocial(obraSocialId) : null;
+    const plan = planId ? await this.#resolverPlan(planId, String(obraSocial._id)) : null;
 
     let actualizado;
 
@@ -83,8 +79,8 @@ class PacienteService {
         usuario,
         dni,
         nombre,
-        obraSocial: obraSocial._id,
-        plan: plan._id,
+        obraSocial: obraSocial?._id ?? null,
+        plan: plan?._id ?? null,
       });
     } catch (error) {
       this.#manejarErrorPersistencia(error);
@@ -178,12 +174,24 @@ class PacienteService {
   async #resolverPayloadPaciente(payload) {
     const { usuario, dni, nombre, obraSocialId, planId } = payload ?? {};
 
-    if (!usuario || dni === undefined || dni === null || dni === "" || !nombre || !obraSocialId || !planId) {
-      throw new BadRequestError("usuario, dni, nombre, obraSocialId y planId son obligatorios");
+    if (!usuario || dni === undefined || dni === null || dni === "" || !nombre) {
+      throw new BadRequestError("usuario, dni y nombre son obligatorios");
     }
 
-    const obraSocial = await this.#resolverObraSocial(obraSocialId);
-    const plan = await this.#resolverPlan(planId, String(obraSocial._id));
+    const tieneObraSocial = Boolean(obraSocialId);
+    const tienePlan = Boolean(planId);
+
+    if (tieneObraSocial !== tienePlan) {
+      throw new BadRequestError("Debe indicar obra social y plan juntos");
+    }
+
+    let obraSocial = null;
+    let plan = null;
+
+    if (tieneObraSocial && tienePlan) {
+      obraSocial = await this.#resolverObraSocial(obraSocialId);
+      plan = await this.#resolverPlan(planId, String(obraSocial._id));
+    }
 
     return {
       usuario,
@@ -192,6 +200,31 @@ class PacienteService {
       obraSocial,
       plan,
     };
+  }
+
+  #resolverCoberturaActualizacion(payload, existente) {
+    const obraSocialIdActual = existente.obraSocial?._id ? String(existente.obraSocial._id) : "";
+    const planIdActual = existente.plan?._id ? String(existente.plan._id) : "";
+
+    let obraSocialId = obraSocialIdActual;
+    let planId = planIdActual;
+
+    if (payload && Object.hasOwn(payload, "obraSocialId")) {
+      obraSocialId = payload.obraSocialId ?? "";
+    }
+
+    if (payload && Object.hasOwn(payload, "planId")) {
+      planId = payload.planId ?? "";
+    }
+
+    const tieneObraSocial = Boolean(obraSocialId);
+    const tienePlan = Boolean(planId);
+
+    if (tieneObraSocial !== tienePlan) {
+      throw new BadRequestError("Debe indicar obra social y plan juntos");
+    }
+
+    return { obraSocialId, planId };
   }
 
   #normalizarDni(dni) {

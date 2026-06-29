@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Layout from "../components/layoutPaciente";
 import Loader from "../components/Loader";
 import { pacienteService } from "../services/pacienteService";
@@ -7,6 +7,7 @@ import "../styles/pages/paciente.css";
 
 export default function PerfilPaciente() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [paciente, setPaciente] = useState(null);
   const [obrasSociales, setObrasSociales] = useState([]);
   const [planes, setPlanes] = useState([]);
@@ -47,6 +48,9 @@ export default function PerfilPaciente() {
     () => planes.filter((plan) => plan.obraSocialId === paciente?.obraSocialId),
     [paciente?.obraSocialId, planes],
   );
+
+  const faltaCobertura = !paciente?.obraSocialId || !paciente?.planId;
+  const mostrarAvisoCobertura = faltaCobertura || location.state?.configurarCobertura;
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -114,6 +118,14 @@ export default function PerfilPaciente() {
             </p>
           </div>
         </header>
+
+        {mostrarAvisoCobertura ? (
+          <div className="paciente-feedback paciente-feedback--error" role="alert">
+            {faltaCobertura
+              ? "Seleccioná tu obra social y plan para poder buscar y reservar turnos."
+              : "Guardá tu cobertura para continuar con la reserva de turnos."}
+          </div>
+        ) : null}
 
         {feedback ? (
           <div className="paciente-feedback paciente-feedback--success" role="status">
@@ -203,6 +215,7 @@ export default function PerfilPaciente() {
               className="paciente-button"
               type="button"
               onClick={() => navigate("/paciente/busqueda")}
+              disabled={faltaCobertura}
             >
               Volver a buscar turnos
             </button>

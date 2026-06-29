@@ -1,24 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PortalLogo from "../../components/PortalLogo";
 import { authService } from "../../services/authService";
-import { apiRequest } from "../../services/api";
 import "../styles/login.css";
-
-function normalizarObraSocial(obra) {
-  return {
-    id: obra.id ?? obra._id,
-    nombre: obra.nombre,
-  };
-}
-
-function normalizarPlan(plan) {
-  return {
-    id: plan.id ?? plan._id,
-    nombre: plan.nombre,
-    obraSocialId: plan.obraSocialId ?? plan.obraSocial?.id ?? plan.obraSocial,
-  };
-}
 
 export default function RegistroPaciente() {
   const navigate = useNavigate();
@@ -27,39 +11,9 @@ export default function RegistroPaciente() {
     usuario: "",
     password: "",
     dni: "",
-    obraSocialId: "",
-    planId: "",
   });
-  const [obrasSociales, setObrasSociales] = useState([]);
-  const [planes, setPlanes] = useState([]);
-  const [loadingCobertura, setLoadingCobertura] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function cargarCobertura() {
-      try {
-        const [obrasResponse, planesResponse] = await Promise.all([
-          apiRequest("/obras-sociales"),
-          apiRequest("/planes"),
-        ]);
-
-        setObrasSociales((obrasResponse?.data ?? obrasResponse ?? []).map(normalizarObraSocial));
-        setPlanes((planesResponse?.data ?? planesResponse ?? []).map(normalizarPlan));
-      } catch (loadError) {
-        setError(loadError.message || "No se pudo cargar la cobertura.");
-      } finally {
-        setLoadingCobertura(false);
-      }
-    }
-
-    cargarCobertura();
-  }, []);
-
-  const planesDisponibles = useMemo(
-    () => planes.filter((plan) => plan.obraSocialId === form.obraSocialId),
-    [form.obraSocialId, planes],
-  );
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -69,7 +23,6 @@ export default function RegistroPaciente() {
     setForm((actual) => ({
       ...actual,
       [name]: nextValue,
-      ...(name === "obraSocialId" ? { planId: "" } : {}),
     }));
   }
 
@@ -84,12 +37,13 @@ export default function RegistroPaciente() {
         password: form.password,
         nombre: form.nombre.trim(),
         dni: form.dni.trim(),
-        obraSocialId: form.obraSocialId,
-        planId: form.planId,
       });
 
       authService.setActiveRole("paciente");
-      navigate("/paciente/perfil", { replace: true });
+      navigate("/paciente/perfil", {
+        replace: true,
+        state: { configurarCobertura: true },
+      });
     } catch (registerError) {
       setError(registerError.message || "No se pudo completar el registro.");
     } finally {
@@ -142,38 +96,9 @@ export default function RegistroPaciente() {
             required
           />
 
-          {loadingCobertura ? (
-            <p>Cargando obras sociales y planes...</p>
-          ) : (
-            <>
-              <select
-                name="obraSocialId"
-                value={form.obraSocialId}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Obra social</option>
-                {obrasSociales.map((obra) => (
-                  <option key={obra.id} value={obra.id}>
-                    {obra.nombre}
-                  </option>
-                ))}
-              </select>
-
-              <select name="planId" value={form.planId} onChange={handleChange} required>
-                <option value="">Plan</option>
-                {planesDisponibles.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.nombre}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-
           {error && <p className="login-error">{error}</p>}
 
-          <button type="submit" disabled={loading || loadingCobertura}>
+          <button type="submit" disabled={loading}>
             {loading ? "Registrando..." : "Registrarse"}
           </button>
         </form>

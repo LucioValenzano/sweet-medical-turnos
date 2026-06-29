@@ -19,7 +19,7 @@ export default function Carrito() {
 
   const mostrarAlerta = (type, message) => {
     setAlerta({ type, message });
-    etTimeout(() => setAlerta(null), 3000);
+    setTimeout(() => setAlerta(null), 3000);
   };
 
   const handleQuitar = (turnoId) => {
