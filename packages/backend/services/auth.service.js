@@ -122,10 +122,14 @@ export class AuthService {
 
   async reiniciarPassword({ medicoId = null, pacienteId = null, password } = {}) {
     const passwordNormalizada = this.#normalizarPassword(password);
-    const usuario = await this.#obtenerUsuarioPorPerfil({ medicoId, pacienteId });
     const passwordHash = await bcrypt.hash(passwordNormalizada, BCRYPT_ROUNDS);
+    const usuario = await this.#buscarUsuarioPorPerfil({ medicoId, pacienteId });
 
-    await this.usuarioRepository.updateById(usuario._id, { passwordHash });
+    if (usuario) {
+      await this.usuarioRepository.updateById(usuario._id, { passwordHash });
+    } else {
+      await this.#crearUsuarioPorPerfil({ medicoId, pacienteId, passwordHash });
+    }
 
     return { message: "Contraseña actualizada correctamente" };
   }
@@ -154,20 +158,56 @@ export class AuthService {
   }
 
   async #obtenerUsuarioPorPerfil({ medicoId, pacienteId }) {
+    const usuario = await this.#buscarUsuarioPorPerfil({ medicoId, pacienteId });
+
+    if (!usuario) {
+      throw new NotFoundError(Errores.AUTH.CUENTA_NO_ENCONTRADA);
+    }
+
+    return usuario;
+  }
+
+  async #buscarUsuarioPorPerfil({ medicoId, pacienteId }) {
     if (medicoId) {
-      const usuario = await this.usuarioRepository.findByMedicoId(medicoId);
-      if (!usuario) {
-        throw new NotFoundError(Errores.AUTH.CUENTA_NO_ENCONTRADA);
-      }
-      return usuario;
+      return this.usuarioRepository.findByMedicoId(medicoId);
     }
 
     if (pacienteId) {
-      const usuario = await this.usuarioRepository.findByPacienteId(pacienteId);
-      if (!usuario) {
-        throw new NotFoundError(Errores.AUTH.CUENTA_NO_ENCONTRADA);
-      }
-      return usuario;
+      return this.usuarioRepository.findByPacienteId(pacienteId);
+    }
+
+    throw new BadRequestError("Debe indicar medicoId o pacienteId");
+  }
+
+  async #crearUsuarioPorPerfil({ medicoId, pacienteId, passwordHash }) {
+    if (medicoId) {
+      const medico = await this.medicoService.obtenerMedicoPorId(medicoId);
+      const nombreUsuario = this.#normalizarNombreUsuario(medico.usuario);
+
+      await this.#asegurarUsuarioDisponible(nombreUsuario);
+
+      return this.usuarioRepository.save({
+        nombreUsuario,
+        passwordHash,
+        roles: [RolUsuario.MEDICO],
+        pacienteId: null,
+        medicoId: String(medico._id ?? medico.id ?? medicoId),
+      });
+    }
+
+    if (pacienteId) {
+      const paciente = await this.pacienteService.obtenerPacientePorId(pacienteId);
+      const nombreUsuario = this.#normalizarNombreUsuario(paciente.usuario);
+
+      await this.#asegurarUsuarioDisponible(nombreUsuario);
+
+      return this.usuarioRepository.save({
+        nombreUsuario,
+        passwordHash,
+        roles: [RolUsuario.PACIENTE],
+        pacienteId: paciente.id,
+        medicoId: null,
+      });
     }
 
     throw new BadRequestError("Debe indicar medicoId o pacienteId");

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { UsuarioModel } from "../models/usuario.model.js";
 
 export class UsuarioRepository {
@@ -5,16 +6,34 @@ export class UsuarioRepository {
     this.model = model;
   }
 
+  #toObjectId(id) {
+    if (!mongoose.isValidObjectId(id)) {
+      return null;
+    }
+
+    return new mongoose.Types.ObjectId(String(id));
+  }
+
   async findByNombreUsuario(nombreUsuario) {
     return this.model.findOne({ nombreUsuario }).lean();
   }
 
   async findByMedicoId(medicoId) {
-    return this.model.findOne({ medicoId }).lean();
+    const objectId = this.#toObjectId(medicoId);
+    if (!objectId) {
+      return null;
+    }
+
+    return this.model.findOne({ medicoId: objectId }).lean();
   }
 
   async findByPacienteId(pacienteId) {
-    return this.model.findOne({ pacienteId }).lean();
+    const objectId = this.#toObjectId(pacienteId);
+    if (!objectId) {
+      return null;
+    }
+
+    return this.model.findOne({ pacienteId: objectId }).lean();
   }
 
   async findById(id) {
@@ -38,11 +57,21 @@ export class UsuarioRepository {
   }
 
   async deleteByMedicoId(medicoId) {
-    return this.model.findOneAndDelete({ medicoId }).lean();
+    const objectId = this.#toObjectId(medicoId);
+    if (!objectId) {
+      return null;
+    }
+
+    return this.model.findOneAndDelete({ medicoId: objectId }).lean();
   }
 
   async deleteByPacienteId(pacienteId) {
-    return this.model.findOneAndDelete({ pacienteId }).lean();
+    const objectId = this.#toObjectId(pacienteId);
+    if (!objectId) {
+      return null;
+    }
+
+    return this.model.findOneAndDelete({ pacienteId: objectId }).lean();
   }
 }
 

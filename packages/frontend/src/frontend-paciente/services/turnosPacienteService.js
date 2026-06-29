@@ -1,21 +1,49 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
 
-function parseFechaHora(fechaHoraRaw) {
-  const date = new Date(fechaHoraRaw);
+function toFechaIsoLocal(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
 
-  if (Number.isNaN(date.getTime())) {
-    return { fecha: String(fechaHoraRaw ?? ""), hora: "-" };
+  return `${year}-${month}-${day}`;
+}
+
+function parseFechaHora(fechaHoraRaw) {
+  if (fechaHoraRaw == null || fechaHoraRaw === "") {
+    return { fecha: "", hora: "-" };
   }
 
-  return {
-    fecha: date.toISOString().slice(0, 10),
-    hora: date.toLocaleTimeString("es-AR", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }),
-  };
+  const date = new Date(fechaHoraRaw);
+
+  if (!Number.isNaN(date.getTime())) {
+    return {
+      fecha: toFechaIsoLocal(date),
+      hora: date.toLocaleTimeString("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
+    };
+  }
+
+  const localeMatch = String(fechaHoraRaw).match(
+    /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s*(\d{1,2}:\d{2}))?/,
+  );
+
+  if (localeMatch) {
+    const [, day, month, year, hora = "-"] = localeMatch;
+    const parsed = new Date(Number(year), Number(month) - 1, Number(day));
+
+    if (!Number.isNaN(parsed.getTime())) {
+      return {
+        fecha: toFechaIsoLocal(parsed),
+        hora,
+      };
+    }
+  }
+
+  return { fecha: "", hora: "-" };
 }
 
 function mapearEstadoUi(turno) {
@@ -37,14 +65,26 @@ function mapearEstadoUi(turno) {
   return "pasado";
 }
 
+function resolverTexto(valor) {
+  return typeof valor === "string" && valor.trim() ? valor : null;
+}
+
 export function mapearTurnoHistorial(turno) {
   const { fecha, hora } = parseFechaHora(turno.fechaHora);
 
   return {
     id: turno.id,
-    profesional: turno.medico?.nombre ?? "Profesional",
-    especialidad: turno.especialidad?.nombre ?? turno.practica?.nombre ?? "Consulta",
-    sede: turno.sede?.nombre ?? "-",
+    profesional:
+      resolverTexto(turno.profesional) ??
+      turno.medico?.nombre ??
+      "Profesional",
+    especialidad:
+      resolverTexto(turno.especialidad) ??
+      turno.especialidad?.nombre ??
+      resolverTexto(turno.practica) ??
+      turno.practica?.nombre ??
+      "Consulta",
+    sede: resolverTexto(turno.sede) ?? turno.sede?.nombre ?? "-",
     fecha,
     hora,
     estado: mapearEstadoUi(turno),
@@ -67,5 +107,5 @@ export async function cancelarTurnoPaciente(turnoId, motivo = "Cancelado por el 
     body: JSON.stringify({ pacienteId, motivo }),
   });
 
-  return mapearTurnoHistorial(response);
+  return mapearTurnoHistorial(response?.data ?? response);
 }
