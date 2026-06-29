@@ -7,6 +7,7 @@ import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
 import { useCarrito } from "../components/carritoContext";
 import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
+import AlertNotification from "../components/alertNotification";
 
 const ITEMS_POR_PAGINA = 10;
 
@@ -37,6 +38,12 @@ export default function BusquedaTurnos() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [buscado, setBuscado] = useState(false);
+  const [alerta, setAlerta] = useState(null);
+
+  const mostrarAlerta = (type, message) => {
+    setAlerta({ type, message });
+    setTimeout(() => setAlerta(null), 3000);
+  };
 
   useEffect(() => {
     apiRequest("/medicos")
@@ -116,6 +123,7 @@ export default function BusquedaTurnos() {
       setPaginaActual(pagina);
     } catch (e) {
       setError(e.message || "Error al buscar turnos.");
+      mostrarAlerta("error", e.message || "Error al buscar turnos.");
       setTurnos([]);
       setPaginacion(null);
     } finally {
@@ -174,6 +182,7 @@ export default function BusquedaTurnos() {
 
   return (
     <Layout>
+      <AlertNotification type={alerta?.type} message={alerta?.message} />
       <div className="pac-page">
         <h1 className="pac-page-title">Buscar turnos</h1>
         <p className="pac-page-subtitle">
@@ -414,7 +423,15 @@ export default function BusquedaTurnos() {
                 )}
                 <button
                   className={`pac-btn-presel ${enCarrito ? "en" : ""}`}
-                  onClick={() => enCarrito ? quitar(turno.id) : agregar(turno)}
+                  onClick={() => {
+                    if (enCarrito) {
+                      quitar(turno.id);
+                      mostrarAlerta("info", "Turno quitado de la preselección.");
+                    } else {
+                      agregar(turno);
+                      mostrarAlerta("success", "Turno agregado a la preselección.");
+                    }
+                  }}
                 >
                   {enCarrito ? "Quitar" : "Preseleccionar"}
                 </button>
