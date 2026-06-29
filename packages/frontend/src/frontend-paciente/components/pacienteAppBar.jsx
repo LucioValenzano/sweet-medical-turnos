@@ -44,10 +44,10 @@ export default function PacienteAppBar({
         type="button"
         className="pac-carrito-btn"
         onClick={() => navigate("/paciente/carrito")}
-        aria-label="Ver preselección de turnos"
+        aria-label="Ver preseleccion de turnos"
       >
         <ShoppingCartOutlinedIcon sx={{ fontSize: "1.1rem" }} />
-        <span className="pac-carrito-label">Preselección</span>
+        <span className="pac-carrito-label">Preseleccion</span>
         {cantidad > 0 ? <span className="pac-carrito-badge">{cantidad}</span> : null}
       </button>
 
@@ -80,7 +80,7 @@ export default function PacienteAppBar({
       <IconButton
         size="large"
         onClick={() => navigate("/paciente/carrito")}
-        aria-label="Ver preselección"
+        aria-label="Ver preseleccion"
         className="portal-topbar-icon-button"
       >
         <Badge badgeContent={cantidad || null} color="error">
@@ -98,7 +98,15 @@ export default function PacienteAppBar({
             <ShoppingCartOutlinedIcon />
           </Badge>
         </IconButton>
-        <p>Preselección</p>
+        <p>Preseleccion</p>
+      </MenuItem>
+      <MenuItem onClick={() => navigate("/paciente/notificaciones")}>
+        <IconButton size="large" color="inherit">
+          <Badge badgeContent={notificacionesSinLeer || null} color="error">
+            <NotificationsNoneOutlinedIcon />
+          </Badge>
+        </IconButton>
+        <p>Notificaciones</p>
       </MenuItem>
       <MenuItem onClick={handleProfileClick}>
         <IconButton size="large" color="inherit">

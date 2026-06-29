@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
 import MedicoAppBar from "./medicoAppBar";
 import { perfilService } from "../services/perfilService";
-import { notificacionService } from "../../services/notificacionService";
+import { notificacionesService } from "../services/notificacionesService";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
@@ -32,18 +32,13 @@ export default function Layout({ children }) {
 
     const cargarUsuario = async () => {
       try {
-        const [data, sinLeer] = await Promise.all([
-          perfilService.obtener(),
-          notificacionService.contarSinLeer().catch(() => 0),
-        ]);
+        const data = await perfilService.obtener();
         if (active) {
           setUsername(data.usuario || "");
-          setNotificacionesSinLeer(sinLeer);
         }
       } catch {
         if (active) {
           setUsername("");
-          setNotificacionesSinLeer(0);
         }
       }
     };
@@ -61,6 +56,31 @@ export default function Layout({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+
+    const cargarNotificaciones = async () => {
+      try {
+        const cantidad = await notificacionesService.contarSinLeer();
+        if (active) {
+          setNotificacionesSinLeer(cantidad);
+        }
+      } catch {
+        if (active) {
+          setNotificacionesSinLeer(0);
+        }
+      }
+    };
+
+    cargarNotificaciones();
+    window.addEventListener("notificaciones-actualizadas", cargarNotificaciones);
+
+    return () => {
+      active = false;
+      window.removeEventListener("notificaciones-actualizadas", cargarNotificaciones);
+    };
+  }, []);
+
   function goToProfile() {
     navigate("/perfil");
   }
@@ -69,10 +89,10 @@ export default function Layout({ children }) {
     <Box className="portal-layout-shell">
       <MedicoAppBar
         username={username}
-        notificacionesSinLeer={notificacionesSinLeer}
         menuOpen={sidebarOpen}
         onMenuClick={() => setSidebarOpen((open) => !open)}
         onProfileClick={goToProfile}
+        notificacionesSinLeer={notificacionesSinLeer}
       />
 
       <div className="portal-layout">
@@ -87,7 +107,7 @@ export default function Layout({ children }) {
           <button
             type="button"
             className="portal-layout-backdrop"
-            aria-label="Cerrar menú lateral"
+            aria-label="Cerrar menu lateral"
             onClick={() => setSidebarOpen(false)}
           />
         </div>

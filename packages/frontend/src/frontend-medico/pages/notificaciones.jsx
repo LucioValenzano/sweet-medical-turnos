@@ -1,36 +1,13 @@
 import Layout from "../components/layout";
-import CrudTable from "../components/crudTable";
-import { notificacionesTableService } from "../../services/notificacionService";
-import "../styles/pages/medico.css";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import NotificationsBoard from "../../components/NotificationsBoard";
+import { notificacionesService } from "../services/notificacionesService";
 
 export default function Notificaciones() {
   return (
     <Layout>
-      <CrudTable
-        title="Notificaciones"
-        subtitle="Consultá las notificaciones de tu cuenta médica."
-        service={notificacionesTableService}
-        columns={[
-          { key: "fecha", label: "Fecha" },
-          { key: "detalle", label: "Detalle" },
-          {
-            key: "estado",
-            label: "Estado",
-            render: (value) => (
-              <span
-                className={`estado ${value === "Sin leer" ? "reservado" : "disponible"}`}
-              >
-                {value}
-              </span>
-            ),
-          },
-        ]}
-        inputs={[]}
-        statsIcon={NotificationsIcon}
-        showCreateButton={false}
-        showActions={false}
-        emptyMessage="No hay notificaciones para mostrar."
+      <NotificationsBoard
+        service={notificacionesService}
+        subtitle="Consulta y administra las notificaciones de tu perfil medico."
       />
     </Layout>
   );

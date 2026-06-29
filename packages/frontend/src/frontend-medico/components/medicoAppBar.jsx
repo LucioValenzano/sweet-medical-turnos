@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import MenuItem from "@mui/material/MenuItem";
-import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import PortalAppBar from "../../components/PortalAppBar";
@@ -11,12 +10,13 @@ import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
 
 export default function MedicoAppBar({
   username = "",
-  notificacionesSinLeer = 0,
   menuOpen = false,
   onMenuClick,
   onProfileClick,
+  notificacionesSinLeer = 0,
 }) {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
   const desktopActions = (
     <>
       <RoleSwitcherDropdown />
@@ -44,14 +44,14 @@ export default function MedicoAppBar({
 
   const mobileMenuItems = (
     <>
-        <MenuItem onClick={() => navigate("/notificaciones")}>
-            <IconButton size="large" aria-label="Notificaciones" color="inherit">
-                <Badge badgeContent={notificacionesSinLeer || null} color="error">
-                    <NotificationsNoneOutlinedIcon />
-                </Badge>
-            </IconButton>
-            <p>Notificaciones</p>
-        </MenuItem>
+      <MenuItem onClick={() => navigate("/notificaciones")}>
+        <IconButton size="large" aria-label="Notificaciones" color="inherit">
+          <Badge badgeContent={notificacionesSinLeer || null} color="error">
+            <NotificationsNoneOutlinedIcon />
+          </Badge>
+        </IconButton>
+        <p>Notificaciones</p>
+      </MenuItem>
       <MenuItem
         onClick={() => {
           onProfileClick?.();
