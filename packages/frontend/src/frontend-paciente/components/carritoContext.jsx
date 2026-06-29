@@ -6,14 +6,19 @@ const STORAGE_KEY = "sweetmedical_carrito";
 function leerCarritoInicial() {
   try {
     const guardado = localStorage.getItem(STORAGE_KEY);
-    return guardado ? JSON.parse(guardado) : [];
+    const parsed = guardado ? JSON.parse(guardado) : [];
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed.filter((item) => item && typeof item === "object" && item.id);
   } catch {
     return [];
   }
 }
 
 export function CarritoProvider({ children }) {
-  const [items, setItems] = useState([leerCarritoInicial]);
+  const [items, setItems] = useState(leerCarritoInicial);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));

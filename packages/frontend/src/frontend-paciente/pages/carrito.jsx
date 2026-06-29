@@ -8,6 +8,18 @@ import PacienteLayout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
 import AlertNotification from "../components/alertNotification";
 
+function formatearMonto(monto) {
+  if (monto === null || monto === undefined) {
+    return "-";
+  }
+
+  if (monto === 0) {
+    return "Gratis";
+  }
+
+  return `$${Number(monto).toLocaleString("es-AR")}`;
+}
+
 export default function Carrito() {
   const navigate = useNavigate();
   const { items, quitar, vaciar, totalAPagar, totalAhorro } = useCarrito();
@@ -112,12 +124,12 @@ export default function Carrito() {
                     </div>
                   </div>
                   <div className="pac-citem-costo">
-                    {turno.montoPaciente === 0
-                      ? "Gratis"
-                      : `$${turno.montoPaciente.toLocaleString("es-AR")}`}
-                    {turno.costo !== turno.montoPaciente && (
+                    {formatearMonto(turno.montoPaciente)}
+                    {turno.costo != null
+                      && turno.montoPaciente != null
+                      && turno.costo !== turno.montoPaciente && (
                       <div className="pac-citem-costo-orig">
-                        ${turno.costo.toLocaleString("es-AR")}
+                        {formatearMonto(turno.costo)}
                       </div>
                     )}
                   </div>
@@ -144,11 +156,7 @@ export default function Carrito() {
               )}
               <div className="pac-resumen-total">
                 <span>Total a pagar</span>
-                <span>
-                  {totalAPagar === 0
-                    ? "Gratis"
-                    : `$${totalAPagar.toLocaleString("es-AR")}`}
-                </span>
+                <span>{formatearMonto(totalAPagar)}</span>
               </div>
               <div className="pac-resumen-actions">
                 <button
