@@ -2,7 +2,7 @@ import medicoService from "./medico.service.js";
 import { turnoService } from "./turno.service.js";
 import DisponibilidadHoraria from "../domain/entities/DisponibilidadHoraria.js";
 import { Errores } from "../domain/enums/Messages.js";
-import { DiaSemana } from "../domain/enums/diaSemana.js";
+import { DiaSemana } from "../domain/enums/DiaSemana.js";
 import { BadRequestError, UnprocessableEntityError } from "../errors/AppError.js";
 
 export class DisponibilidadService {
