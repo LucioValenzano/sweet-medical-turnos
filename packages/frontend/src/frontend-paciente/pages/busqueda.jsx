@@ -117,7 +117,7 @@ export default function BusquedaTurnos() {
       });
   }, []);
 
-  const buscar = useCallback(async (pagina = 1) => {
+  const buscar = useCallback(async (pagina = 1, opciones = {}) => {
     if (faltaCobertura) {
       setError("Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
       return;
@@ -144,8 +144,8 @@ export default function BusquedaTurnos() {
         sede,
         fechaDesde,
         fechaHasta,
-        ordenarPor,
-        direccion,
+        ordenarPor: opciones.ordenarPor ?? ordenarPor,
+        direccion: opciones.direccion ?? direccion,
       });
       setTurnos(resultado.turnos);
       setPaginacion(resultado.paginacion);
@@ -160,11 +160,6 @@ export default function BusquedaTurnos() {
     }
   }, [faltaCobertura, tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
 
-  useEffect(() => {
-    if (!buscado || turnos.length === 0) return;
-    buscar(paginaActual);
-  }, [ordenarPor, direccion]);
-
   const handleBuscar = (e) => {
     e.preventDefault();
     buscar(1);
@@ -174,6 +169,9 @@ export default function BusquedaTurnos() {
     const [campo, dir] = valor.split("-");
     setOrdenarPor(campo);
     setDireccion(dir);
+    if (buscado) {
+      buscar(paginaActual, { ordenarPor: campo, direccion: dir });
+    }
   };
 
   const abrirCalendario = (inputRef) => {
