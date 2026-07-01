@@ -9,6 +9,8 @@
     "seed:usuarios": "node scripts/seed-usuarios.js",
     "seed:notifications": "node scripts/seed-notifications.js",
     "seed:turnos": "node scripts/seed-turnos.js",
+    "db:dump": "powershell -ExecutionPolicy Bypass -File scripts/db-dump.ps1",
+    "db:restore:atlas": "powershell -ExecutionPolicy Bypass -File scripts/db-restore-atlas.ps1",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
     "cron:turnos": "node jobs/generarTurnos.js"
