@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "./apiConfig.js";
+
 const STORAGE_KEYS = {
   token: "token",
   usuario: "usuario",
@@ -9,8 +11,6 @@ const ROLE_ROUTES = {
   medico: "/perfil",
   paciente: "/paciente/perfil",
 };
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000/v1";
 
 function readUsuario() {
   const raw = localStorage.getItem(STORAGE_KEYS.usuario);
