@@ -29,6 +29,10 @@ export default function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
+        <Link to="/" className="login-home-link">
+          ← Volver al inicio
+        </Link>
+        
         <PortalLogo className="portal-auth-logo" />
         <h1>Iniciar sesión</h1>
         <p>Ingresá con tu usuario y contraseña</p>

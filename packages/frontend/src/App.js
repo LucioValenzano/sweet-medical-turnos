@@ -7,7 +7,6 @@ import Disponibilidades from "./frontend-medico/pages/disponibilidades";
 import Sedes from "./frontend-medico/pages/sedes";
 import Turnos from "./frontend-medico/pages/turnos";
 import Notificaciones from "./frontend-medico/pages/notificaciones";
-
 import Login from "./frontend-admin/pages/login";
 import RegistroPaciente from "./frontend-admin/pages/registroPaciente";
 import AltaMedico from "./frontend-admin/pages/altaMedico";
@@ -19,7 +18,7 @@ import GestionPlanes from "./frontend-admin/pages/gestionPlanes";
 import GeneracionTurnos from "./frontend-admin/pages/generacionTurnos";
 import AdminRoute from "./frontend-admin/components/adminRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
-
+import Home from "./frontend-home/pages/home";
 import BusquedaTurnos from "./frontend-paciente/pages/busqueda";
 import Carrito from "./frontend-paciente/pages/carrito";
 import PerfilPaciente from "./frontend-paciente/pages/perfil";
@@ -30,7 +29,7 @@ import { CarritoProvider } from "./frontend-paciente/components/carritoContext";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<RegistroPaciente />} />
 

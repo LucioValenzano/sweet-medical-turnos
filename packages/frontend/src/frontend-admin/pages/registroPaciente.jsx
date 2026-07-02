@@ -54,6 +54,10 @@ export default function RegistroPaciente() {
   return (
     <div className="login-page">
       <div className="login-card">
+        <Link to="/" className="login-home-link">
+          ← Volver al inicio
+        </Link>
+        
         <PortalLogo className="portal-auth-logo" />
         <h1>Registro</h1>
         <p>Creá tu cuenta de paciente</p>
