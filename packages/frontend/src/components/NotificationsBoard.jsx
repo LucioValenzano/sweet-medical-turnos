@@ -3,7 +3,7 @@ import Button from "@mui/material/Button";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import AlertNotification from "../frontend-medico/components/alertNotification";
+import AlertNotification from "./alertNotification";
 import CrudDataTable from "../frontend-medico/components/crudDataTable";
 import LoadingSpinner from "../frontend-medico/components/loadingSpinner";
 import "../frontend-medico/styles/pages/medico.css";

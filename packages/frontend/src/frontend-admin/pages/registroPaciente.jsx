@@ -57,13 +57,15 @@ export default function RegistroPaciente() {
         <Link to="/" className="login-home-link">
           ← Volver al inicio
         </Link>
-        
+
         <PortalLogo className="portal-auth-logo" />
         <h1>Registro</h1>
         <p>Creá tu cuenta de paciente</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <label htmlFor="registro-nombre">Nombre completo</label>
           <input
+            id="registro-nombre"
             type="text"
             name="nombre"
             placeholder="Nombre completo"
@@ -71,7 +73,10 @@ export default function RegistroPaciente() {
             onChange={handleChange}
             required
           />
+
+          <label htmlFor="registro-usuario">Nombre de usuario</label>
           <input
+            id="registro-usuario"
             type="text"
             name="usuario"
             placeholder="Nombre de usuario"
@@ -79,7 +84,10 @@ export default function RegistroPaciente() {
             onChange={handleChange}
             required
           />
+
+          <label htmlFor="registro-password">Contraseña</label>
           <input
+            id="registro-password"
             type="password"
             name="password"
             placeholder="Contraseña (mínimo 6 caracteres)"
@@ -88,7 +96,10 @@ export default function RegistroPaciente() {
             minLength={6}
             required
           />
+
+          <label htmlFor="registro-dni">DNI</label>
           <input
+            id="registro-dni"
             type="text"
             name="dni"
             placeholder="DNI"
@@ -100,9 +111,13 @@ export default function RegistroPaciente() {
             required
           />
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p id="registro-error" className="login-error" role="alert">
+              {error}
+            </p>
+          )}
 
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading} aria-busy={loading}>
             {loading ? "Registrando..." : "Registrarse"}
           </button>
         </form>

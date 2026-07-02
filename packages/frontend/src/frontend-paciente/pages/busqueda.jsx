@@ -10,7 +10,7 @@ import { authService } from "../../services/authService";
 import { useCarrito } from "../components/carritoContext";
 import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 const ITEMS_POR_PAGINA = 10;
 

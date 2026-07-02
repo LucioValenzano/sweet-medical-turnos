@@ -8,7 +8,7 @@ import { sedesService } from "../services/sedesService";
 import "../styles/pages/medico.css";
 import "../styles/pages/turnos.css";
 import "../styles/pages/estados.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 export default function Turnos() {
   const [turnos, setTurnos] = useState([]);

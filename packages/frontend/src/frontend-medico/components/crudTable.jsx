@@ -3,7 +3,7 @@ import Button from "@mui/material/Button";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
-import AlertNotification from "./alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 import "../styles/pages/medico.css";
 import "../styles/components/crudTable.css";

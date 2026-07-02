@@ -16,43 +16,54 @@ export default function CrudForm({
       <h2>{isEditing ? `Editar ${title}` : buttonText}</h2>
 
       <div className="medico-form-grid">
-        {inputs.map((input) => (
-          <div className="medico-form-group" key={input.name}>
-            <label>{input.label}</label>
+        {inputs.map((input) => {
+          const fieldId = `field-${input.name}`;
+          const errorId = `${fieldId}-error`;
 
-            {input.type === "select" ? (
-              <select
-                name={input.name}
-                value={formData[input.name] || ""}
-                onChange={onChange}
-                disabled={isEditing && input.disabledOnEdit}
-              >
-                <option value="">
-                  Seleccionar {input.label}
-                </option>
+          return (
+            <div className="medico-form-group" key={input.name}>
+              <label htmlFor={fieldId}>{input.label}</label>
 
-                {input.options?.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type={input.type}
-                name={input.name}
-                value={formData[input.name] || ""}
-                onChange={onChange}
-                placeholder={input.label}
-                disabled={isEditing && input.disabledOnEdit}
-              />
-            )}
+              {input.type === "select" ? (
+                <select
+                  id={fieldId}
+                  name={input.name}
+                  value={formData[input.name] || ""}
+                  onChange={onChange}
+                  disabled={isEditing && input.disabledOnEdit}
+                  aria-invalid={Boolean(errors[input.name])}
+                  aria-describedby={errors[input.name] ? errorId : undefined}
+                >
+                  <option value="">Seleccionar {input.label}</option>
 
-            {errors[input.name] && (
-              <p className="medico-error">{errors[input.name]}</p>
-            )}
-          </div>
-        ))}
+                  {input.options?.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={fieldId}
+                  type={input.type}
+                  name={input.name}
+                  value={formData[input.name] || ""}
+                  onChange={onChange}
+                  placeholder={input.label}
+                  disabled={isEditing && input.disabledOnEdit}
+                  aria-invalid={Boolean(errors[input.name])}
+                  aria-describedby={errors[input.name] ? errorId : undefined}
+                />
+              )}
+
+              {errors[input.name] && (
+                <p id={errorId} className="medico-error">
+                  {errors[input.name]}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="medico-form-actions">

@@ -6,7 +6,7 @@ import { useCarrito } from "../components/carritoContext";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
 import PacienteLayout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 function formatearMonto(monto) {
   if (monto === null || monto === undefined) {

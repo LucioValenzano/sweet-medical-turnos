@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 import { perfilService } from "../services/perfilService";
 import "../styles/pages/medico.css";
 import "../styles/pages/perfil.css";

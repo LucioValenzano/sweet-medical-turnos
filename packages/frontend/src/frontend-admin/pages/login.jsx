@@ -32,33 +32,43 @@ export default function Login() {
         <Link to="/" className="login-home-link">
           ← Volver al inicio
         </Link>
-        
+
         <PortalLogo className="portal-auth-logo" />
         <h1>Iniciar sesión</h1>
         <p>Ingresá con tu usuario y contraseña</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <label htmlFor="login-usuario">Usuario</label>
           <input
+            id="login-usuario"
             type="text"
             placeholder="Usuario"
             value={usuario}
             onChange={(event) => setUsuario(event.target.value)}
             required
             autoComplete="username"
+            aria-describedby={error ? "login-error" : undefined}
           />
 
+          <label htmlFor="login-password">Contraseña</label>
           <input
+            id="login-password"
             type="password"
             placeholder="Contraseña"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
             autoComplete="current-password"
+            aria-describedby={error ? "login-error" : undefined}
           />
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p id="login-error" className="login-error" role="alert">
+              {error}
+            </p>
+          )}
 
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading} aria-busy={loading}>
             {loading ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
