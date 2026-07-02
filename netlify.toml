@@ -1,7 +1,7 @@
 # Frontend en Netlify (sin Docker).
 # Configura en el panel de Netlify:
 #   Site settings -> Environment variables
-#     REACT_APP_API_URL = https://two026-1c-1c-lu-sa-grupo-06.onrender.com
+#     REACT_APP_API_URL = https://tu-api.onrender.com/v1
 [build]
   base = "."
   command = "npm ci && npm run build --workspace=frontend"
