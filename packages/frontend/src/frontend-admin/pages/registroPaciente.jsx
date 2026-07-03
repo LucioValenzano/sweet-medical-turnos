@@ -1,10 +1,54 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import PortalLogo from "../../components/PortalLogo";
+import { authService } from "../../services/authService";
 import "../styles/login.css";
 
 export default function RegistroPaciente() {
-  function handleSubmit(event) {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    nombre: "",
+    usuario: "",
+    password: "",
+    dni: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    const nextValue = name === "dni" ? value.replace(/\D/g, "") : value;
+
+    setError("");
+    setForm((actual) => ({
+      ...actual,
+      [name]: nextValue,
+    }));
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      await authService.register({
+        usuario: form.usuario.trim(),
+        password: form.password,
+        nombre: form.nombre.trim(),
+        dni: form.dni.trim(),
+      });
+
+      authService.setActiveRole("paciente");
+      navigate("/paciente/perfil", {
+        replace: true,
+        state: { configurarCobertura: true },
+      });
+    } catch (registerError) {
+      setError(registerError.message || "No se pudo completar el registro.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -15,13 +59,48 @@ export default function RegistroPaciente() {
         <p>Creá tu cuenta de paciente</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
-          <input type="text" name="nombre" placeholder="Nombre" required />
-          <input type="text" name="apellido" placeholder="Apellido" required />
-          <input type="text" name="usuario" placeholder="Nombre de usuario" required />
-          <input type="password" name="password" placeholder="Contraseña" required />
-          <input type="text" name="dni" placeholder="DNI" required />
+          <input
+            type="text"
+            name="nombre"
+            placeholder="Nombre completo"
+            value={form.nombre}
+            onChange={handleChange}
+            required
+          />
+          <input
+            type="text"
+            name="usuario"
+            placeholder="Nombre de usuario"
+            value={form.usuario}
+            onChange={handleChange}
+            required
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Contraseña (mínimo 6 caracteres)"
+            value={form.password}
+            onChange={handleChange}
+            minLength={6}
+            required
+          />
+          <input
+            type="text"
+            name="dni"
+            placeholder="DNI"
+            value={form.dni}
+            onChange={handleChange}
+            inputMode="numeric"
+            pattern="\d+"
+            title="Solo números"
+            required
+          />
 
-          <button type="submit">Registrarse</button>
+          {error && <p className="login-error">{error}</p>}
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Registrando..." : "Registrarse"}
+          </button>
         </form>
 
         <p className="login-footer">

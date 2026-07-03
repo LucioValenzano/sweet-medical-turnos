@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
 import "../styles/components/sidebar.css";
 import CircleNotificationsIcon from '@mui/icons-material/CircleNotifications';
 import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
@@ -12,6 +13,13 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import React from 'react';
 
 export default function Sidebar() {
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    authService.logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -61,10 +69,10 @@ export default function Sidebar() {
           <span>Cambiar rol</span>
         </NavLink>
         </div>
-        <NavLink to="/login" className="sidebar-link">
+        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout}>
           <LogoutIcon className="sidebar-link-icon" />
           <span>Cerrar sesión</span>
-        </NavLink>
+        </button>
       </nav>
     </aside>
   );

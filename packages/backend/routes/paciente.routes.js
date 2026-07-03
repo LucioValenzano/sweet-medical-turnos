@@ -1,11 +1,16 @@
 import { Router } from "express";
 import pacienteController from "../controllers/paciente.controller.js";
+import {
+  requirePacientePropioOAdmin,
+  requireSuperadmin,
+} from "../middlewares/auth.middleware.js";
 
 const pacienteRouter = Router();
 
-pacienteRouter.get("/", pacienteController.buscar);
-pacienteRouter.get("/:id", pacienteController.obtenerPorId);
-pacienteRouter.post("/", pacienteController.crear);
-pacienteRouter.put("/:id", pacienteController.actualizar);
+pacienteRouter.get("/", ...requireSuperadmin, pacienteController.buscar);
+pacienteRouter.get("/:id", requirePacientePropioOAdmin, pacienteController.obtenerPorId);
+pacienteRouter.post("/", ...requireSuperadmin, pacienteController.crear);
+pacienteRouter.put("/:id", requirePacientePropioOAdmin, pacienteController.actualizar);
+pacienteRouter.delete("/:id", ...requireSuperadmin, pacienteController.eliminar);
 
 export default pacienteRouter;

@@ -26,7 +26,7 @@ function mapearTurno(turno) {
 
 export const turnosService = {
     obtener: async ({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) => {
-        const medicoId = authService.getMedicoId();
+        const medicoId = authService.requireMedicoId();
 
         const hoy = new Date();
         hoy.setHours(0, 0, 0, 0);
@@ -51,7 +51,7 @@ export const turnosService = {
     },
 
     cancelar: async (turnoId, motivo) => {
-        const medicoId = authService.getMedicoId();
+        const medicoId = authService.requireMedicoId();
 
         return await apiRequest(`/turnos/${turnoId}/cancelar`, {
         method: "PATCH",
@@ -63,7 +63,7 @@ export const turnosService = {
     },
 
     realizar: async (turnoId) => {
-        const medicoId = authService.getMedicoId();
+        const medicoId = authService.requireMedicoId();
 
         return await apiRequest(`/turnos/${turnoId}/realizar`, {
         method: "PATCH",

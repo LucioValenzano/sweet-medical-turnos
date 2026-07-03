@@ -33,6 +33,26 @@ class ObraSocialController {
       next(error);
     }
   };
+
+  actualizar = async (req, res, next) => {
+    try {
+      res.status(200).json({
+        status: "success",
+        data: await obraSocialService.actualizarObraSocial(req.params.id, req.body),
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  eliminar = async (req, res, next) => {
+    try {
+      const resultado = await obraSocialService.eliminarObraSocial(req.params.id);
+      res.status(200).json({ status: "success", ...resultado });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export default new ObraSocialController();

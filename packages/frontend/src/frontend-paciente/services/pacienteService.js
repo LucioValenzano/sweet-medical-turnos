@@ -1,69 +1,72 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
-import {
-  obrasSocialesPacienteMock,
-  pacienteMock,
-  planesPacienteMock,
-  turnosDisponiblesPacienteMock,
-} from "../mocks/pacienteMock";
 
-const MOCK_DELAY_MS = 350;
+function normalizarObraSocial(obra) {
+  return {
+    id: obra.id ?? obra._id,
+    nombre: obra.nombre,
+  };
+}
 
-function responderMock(data) {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(data), MOCK_DELAY_MS);
-  });
+function normalizarPlan(plan) {
+  return {
+    id: plan.id ?? plan._id,
+    nombre: plan.nombre,
+    obraSocialId: plan.obraSocialId ?? plan.obraSocial?.id ?? plan.obraSocial,
+  };
 }
 
 export const pacienteService = {
-    obtener: async () => {
+  async obtener() {
     const pacienteId = authService.getPacienteId();
+    if (!pacienteId) {
+      throw new Error("No hay un perfil de paciente asociado a esta cuenta.");
+    }
+
     const paciente = await apiRequest(`/pacientes/${pacienteId}`);
     authService.guardarContextoPaciente(paciente);
     return paciente;
   },
 
   obtenerPerfil() {
-    return responderMock({ ...pacienteMock });
+    return pacienteService.obtener();
   },
 
-  actualizarPerfil(payload) {
-    return responderMock({ ...payload });
+  async obtenerCobertura() {
+    const [obrasResponse, planesResponse] = await Promise.all([
+      apiRequest("/obras-sociales"),
+      apiRequest("/planes"),
+    ]);
+
+    const obrasRaw = obrasResponse?.data ?? obrasResponse ?? [];
+    const planesRaw = planesResponse?.data ?? planesResponse ?? [];
+
+    return {
+      obrasSociales: obrasRaw.map(normalizarObraSocial),
+      planes: planesRaw.map(normalizarPlan),
+    };
   },
 
-  obtenerCobertura() {
-    return responderMock({
-      obrasSociales: obrasSocialesPacienteMock,
-      planes: planesPacienteMock,
-    });
-  },
+  async actualizarPerfil(payload) {
+    const pacienteId = authService.getPacienteId();
+    if (!pacienteId) {
+      throw new Error("No hay un perfil de paciente asociado a esta cuenta.");
+    }
 
-  registrarManual(payload) {
-    return responderMock({
-      id: `paciente-${Date.now()}`,
-      ...payload,
-    });
-  },
-
-  buscarTurnosDisponibles(filtros = {}) {
-    const normalizar = (valor) => String(valor || "").toLowerCase();
-
-    const resultados = turnosDisponiblesPacienteMock.filter((turno) => {
-      const profesional = normalizar(turno.profesional);
-      const especialidad = normalizar(turno.especialidad);
-      const sede = normalizar(turno.sede);
-
-      return (
-        profesional.includes(normalizar(filtros.profesional)) &&
-        especialidad.includes(normalizar(filtros.especialidad)) &&
-        sede.includes(normalizar(filtros.sede))
-      );
+    const actualizado = await apiRequest(`/pacientes/${pacienteId}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        nombre: payload.nombre?.trim(),
+        dni: payload.dni?.trim(),
+        obraSocialId: payload.obraSocialId,
+        planId: payload.planId,
+      }),
     });
 
-    return responderMock(resultados.map((turno) => ({ ...turno })));
+    authService.guardarContextoPaciente(actualizado);
+    window.dispatchEvent(new Event("perfil-paciente-actualizado"));
+    return actualizado;
   },
-
-  
 };
 
 export const sedesService = {

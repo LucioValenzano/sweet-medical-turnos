@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { Link } from "react-router-dom";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import SearchIcon from "@mui/icons-material/SearchOutlined";
 import { apiRequest } from "../services/api";
 import LocationIcon from "@mui/icons-material/LocationOnOutlined";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
+import { pacienteService } from "../services/pacienteService";
+import { authService } from "../../services/authService";
 import { useCarrito } from "../components/carritoContext";
 import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
+import AlertNotification from "../components/alertNotification";
 
 const ITEMS_POR_PAGINA = 10;
 
@@ -37,6 +41,33 @@ export default function BusquedaTurnos() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [buscado, setBuscado] = useState(false);
+  const [alerta, setAlerta] = useState(null);
+  const [faltaCobertura, setFaltaCobertura] = useState(false);
+
+  const actualizarEstadoCobertura = useCallback(() => {
+    setFaltaCobertura(!authService.getObraSocialId() || !authService.getPlanId());
+  }, []);
+
+  const mostrarAlerta = (type, message) => {
+    setAlerta({ type, message });
+    setTimeout(() => setAlerta(null), 3000);
+  };
+
+  useEffect(() => {
+    async function cargarCoberturaPaciente() {
+      try {
+        await pacienteService.obtener();
+      } catch {
+        // Se informará al intentar buscar turnos.
+      } finally {
+        actualizarEstadoCobertura();
+      }
+    }
+
+    cargarCoberturaPaciente();
+    window.addEventListener("perfil-paciente-actualizado", actualizarEstadoCobertura);
+    return () => window.removeEventListener("perfil-paciente-actualizado", actualizarEstadoCobertura);
+  }, [actualizarEstadoCobertura]);
 
   useEffect(() => {
     apiRequest("/medicos")
@@ -86,7 +117,12 @@ export default function BusquedaTurnos() {
       });
   }, []);
 
-  const buscar = useCallback(async (pagina = 1) => {
+  const buscar = useCallback(async (pagina = 1, opciones = {}) => {
+    if (faltaCobertura) {
+      setError("Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
+      return;
+    }
+
     const lista = tipoServicio === "especialidad" ? especialidades : practicas;
     const servicio = lista.find((item) => item.nombre === servicioNombre) ?? null;
 
@@ -108,25 +144,21 @@ export default function BusquedaTurnos() {
         sede,
         fechaDesde,
         fechaHasta,
-        ordenarPor,
-        direccion,
+        ordenarPor: opciones.ordenarPor ?? ordenarPor,
+        direccion: opciones.direccion ?? direccion,
       });
       setTurnos(resultado.turnos);
       setPaginacion(resultado.paginacion);
       setPaginaActual(pagina);
     } catch (e) {
       setError(e.message || "Error al buscar turnos.");
+      mostrarAlerta("error", e.message || "Error al buscar turnos.");
       setTurnos([]);
       setPaginacion(null);
     } finally {
       setCargando(false);
     }
-  }, [tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
-
-  useEffect(() => {
-    if (!buscado || turnos.length === 0) return;
-    buscar(paginaActual);
-  }, [ordenarPor, direccion]);
+  }, [faltaCobertura, tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -137,6 +169,9 @@ export default function BusquedaTurnos() {
     const [campo, dir] = valor.split("-");
     setOrdenarPor(campo);
     setDireccion(dir);
+    if (buscado) {
+      buscar(paginaActual, { ordenarPor: campo, direccion: dir });
+    }
   };
 
   const abrirCalendario = (inputRef) => {
@@ -174,11 +209,19 @@ export default function BusquedaTurnos() {
 
   return (
     <Layout>
+      <AlertNotification type={alerta?.type} message={alerta?.message} />
       <div className="pac-page">
         <h1 className="pac-page-title">Buscar turnos</h1>
         <p className="pac-page-subtitle">
           Selecciona una especialidad o practica para ver turnos disponibles
         </p>
+
+        {faltaCobertura ? (
+          <div className="paciente-feedback paciente-feedback--error" role="alert">
+            Para buscar turnos primero tenés que elegir tu obra social y plan en{" "}
+            <Link to="/paciente/perfil">Datos personales</Link>.
+          </div>
+        ) : null}
 
         <form className="pac-search-panel" onSubmit={handleBuscar}>
           <div className="pac-filtros-row" style={{ gridTemplateColumns: "auto 1fr" }}>
@@ -414,7 +457,15 @@ export default function BusquedaTurnos() {
                 )}
                 <button
                   className={`pac-btn-presel ${enCarrito ? "en" : ""}`}
-                  onClick={() => enCarrito ? quitar(turno.id) : agregar(turno)}
+                  onClick={() => {
+                    if (enCarrito) {
+                      quitar(turno.id);
+                      mostrarAlerta("info", "Turno quitado de la preselección.");
+                    } else {
+                      agregar(turno);
+                      mostrarAlerta("success", "Turno agregado a la preselección.");
+                    }
+                  }}
                 >
                   {enCarrito ? "Quitar" : "Preseleccionar"}
                 </button>

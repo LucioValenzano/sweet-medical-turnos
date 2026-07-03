@@ -1,0 +1,33 @@
+# Blueprint de Render para el backend (Node nativo, sin Docker).
+# Documentacion: https://render.com/docs/blueprint-spec
+#
+# Variables sensibles en el dashboard de Render:
+# - MONGODB_URI   -> connection string de MongoDB Atlas (sin nombre de DB al final)
+# - JWT_SECRET
+# - ALLOWED_ORIGINS -> URL del frontend en Netlify
+
+services:
+  - type: web
+    name: sweet-medical-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: .
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start --workspace=backend
+    healthCheckPath: /v1/healthcheck
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: MONGODB_DB_NAME
+        value: sweetMedical
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

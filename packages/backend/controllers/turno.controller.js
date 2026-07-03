@@ -1,8 +1,9 @@
 import { turnoService } from "../services/turno.service.js";
 import mongoose from "mongoose";
-import { BadRequestError } from "../errors/AppError.js";
+import { BadRequestError, ForbiddenError } from "../errors/AppError.js";
 import { Errores } from "../domain/enums/Messages.js";
 import EstadoTurno from "../domain/enums/EstadoTurno.js";
+import { RolUsuario } from "../domain/enums/RolUsuario.js";
 
 export class TurnoController {
     constructor({ turnoService: service = turnoService } = {}) {
@@ -12,7 +13,20 @@ export class TurnoController {
     buscarTurnos = async (req, res, next) => {
         try {
             const paginacion = this.#extraerPaginacion(req.query);
-            const filtros = this.#extraerFiltrosGestionTurnos(req.query);
+            const query = { ...req.query };
+
+            if (
+                req.user?.roles?.includes(RolUsuario.MEDICO) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.medicoId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                query.medicoId = req.user.medicoId;
+            }
+
+            const filtros = this.#extraerFiltrosGestionTurnos(query);
 
             const resultado = await this.turnoService.buscarTurnos({
             ...paginacion,
@@ -96,7 +110,19 @@ export class TurnoController {
 
     historialPaciente = async (req, res, next) => {
         try {
-            const pacienteId = this.#validarObjectId(req.query.pacienteId, "pacienteId");
+            let pacienteId = req.query.pacienteId;
+
+            if (
+                req.user?.roles?.includes(RolUsuario.PACIENTE) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.pacienteId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+                pacienteId = req.user.pacienteId;
+            }
+
+            pacienteId = this.#validarObjectId(pacienteId, "pacienteId");
             const paginacion = this.#extraerPaginacion(req.query);
             const filtros = this.#extraerFiltrosHistorial(req.query);
             const resultado = await this.turnoService.obtenerHistorialPorPaciente(pacienteId, {
@@ -311,7 +337,23 @@ export class TurnoController {
     reservar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
-            const { pacienteId, servicio } = req.body
+            const { servicio } = req.body
+            let { pacienteId } = req.body ?? {}
+
+            if (
+                req.user?.roles?.includes(RolUsuario.PACIENTE) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.pacienteId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                if (pacienteId && String(pacienteId) !== String(req.user.pacienteId)) {
+                    throw new ForbiddenError(Errores.TURNO.PACIENTE_NO_AUTORIZADO);
+                }
+
+                pacienteId = req.user.pacienteId;
+            }
 
             const resultado = await this.turnoService.reservarTurno(turnoId, pacienteId, servicio)
 
@@ -324,7 +366,38 @@ export class TurnoController {
     cancelar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
-            const { pacienteId, medicoId, motivo } = req.body ?? {}
+            let { pacienteId, medicoId, motivo } = req.body ?? {}
+
+            if (
+                req.user?.roles?.includes(RolUsuario.PACIENTE) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN) &&
+                !req.user.roles.includes(RolUsuario.MEDICO)
+            ) {
+                if (!req.user.pacienteId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                if (pacienteId && String(pacienteId) !== String(req.user.pacienteId)) {
+                    throw new ForbiddenError(Errores.TURNO.PACIENTE_NO_AUTORIZADO);
+                }
+
+                pacienteId = req.user.pacienteId;
+                medicoId = undefined;
+            } else if (
+                req.user?.roles?.includes(RolUsuario.MEDICO) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.medicoId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                if (medicoId && String(medicoId) !== String(req.user.medicoId)) {
+                    throw new ForbiddenError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+                }
+
+                medicoId = req.user.medicoId;
+                pacienteId = undefined;
+            }
 
             const resultado = await this.turnoService.cancelarTurno(turnoId, {
                 pacienteId,
@@ -341,7 +414,22 @@ export class TurnoController {
     realizar = async (req, res, next) => {
         try {
             const { turnoId } = req.params
-            const { medicoId } = req.body
+            let { medicoId } = req.body ?? {}
+
+            if (
+                req.user?.roles?.includes(RolUsuario.MEDICO) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.medicoId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                if (medicoId && String(medicoId) !== String(req.user.medicoId)) {
+                    throw new ForbiddenError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+                }
+
+                medicoId = req.user.medicoId;
+            }
 
             const resultado = await this.turnoService.marcarTurnoComoRealizado(turnoId, medicoId)
 

@@ -1,7 +1,10 @@
-export class Usuario{
-    constructor(nombreUsuario, password){
-        this.id = ""; // supongo que se genera un valor unico
+export class Usuario {
+    constructor(nombreUsuario, passwordHash, roles = []) {
+        this.id = "";
         this.nombreUsuario = nombreUsuario;
-        this.password = password;
+        this.passwordHash = passwordHash;
+        this.roles = roles;
+        this.pacienteId = null;
+        this.medicoId = null;
     }
 }

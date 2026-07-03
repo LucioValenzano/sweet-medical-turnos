@@ -75,7 +75,7 @@ function GestionTurnosPage() {
       setFeedback("El turno fue cancelado correctamente.");
       setTurnoAConfirmar(null);
     } catch (cancelError) {
-      setError("No se pudo cancelar el turno seleccionado.");
+      setError(cancelError.message || "No se pudo cancelar el turno seleccionado.");
     } finally {
       setTurnoCancelandoId("");
     }

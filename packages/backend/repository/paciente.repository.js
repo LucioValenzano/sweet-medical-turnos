@@ -39,4 +39,16 @@ export class PacienteRepository {
         populate: { path: "obraSocial" },
       });
   }
+
+  async eliminar(id) {
+    return await this.model.findByIdAndDelete(id);
+  }
+
+  async contarPorObraSocial(obraSocialId) {
+    return await this.model.countDocuments({ obraSocial: obraSocialId });
+  }
+
+  async contarPorPlan(planId) {
+    return await this.model.countDocuments({ plan: planId });
+  }
 }

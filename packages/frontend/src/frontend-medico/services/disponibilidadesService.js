@@ -6,8 +6,6 @@ import {
 } from "../constants/diasSemana";
 import { authService } from "./authService";
 
-const MEDICO_ID = authService.getMedicoId();
-
 function obtenerDiaSemana(diaSemana) {
     if (typeof diaSemana === "number") {
         return DIAS_SEMANA[diaSemana];
@@ -64,8 +62,9 @@ function mapearHaciaBack(disponibilidad) {
 
 export const disponibilidadesService = {
     obtener: async () => {
+        const medicoId = authService.requireMedicoId();
         const disponibilidades = await apiRequest(
-        `/medicos/${MEDICO_ID}/disponibilidades`
+        `/medicos/${medicoId}/disponibilidades`
         );
 
         return ordenarDisponibilidades(
@@ -74,7 +73,8 @@ export const disponibilidadesService = {
     },
 
     crear: async (data) => {
-        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        const medicoId = authService.requireMedicoId();
+        await apiRequest(`/medicos/${medicoId}/disponibilidades`, {
         method: "POST",
         body: JSON.stringify({
             diaSemana: data.diaSemana,
@@ -88,6 +88,7 @@ export const disponibilidadesService = {
     },
 
     actualizar: async (id, data, items) => {
+        const medicoId = authService.requireMedicoId();
         const disponibilidadesActualizadas = items.map((item) => {
         if (item.id !== id) return item;
 
@@ -99,7 +100,7 @@ export const disponibilidadesService = {
         };
         });
 
-        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        await apiRequest(`/medicos/${medicoId}/disponibilidades`, {
         method: "PUT",
         body: JSON.stringify({
             disponibilidades: disponibilidadesActualizadas.map(mapearHaciaBack),
@@ -110,11 +111,12 @@ export const disponibilidadesService = {
     },
 
     eliminar: async (id, items) => {
+        const medicoId = authService.requireMedicoId();
         const disponibilidadesActualizadas = items.filter(
         (item) => item.id !== id
         );
 
-        await apiRequest(`/medicos/${MEDICO_ID}/disponibilidades`, {
+        await apiRequest(`/medicos/${medicoId}/disponibilidades`, {
         method: "PUT",
         body: JSON.stringify({
             disponibilidades: disponibilidadesActualizadas.map(mapearHaciaBack),

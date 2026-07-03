@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { authService } from "../../services/authService";
 import SearchIcon from "@mui/icons-material/Search";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import CircleNotificationsIcon from "@mui/icons-material/CircleNotifications";
@@ -8,6 +9,13 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import "../../frontend-medico/styles/components/sidebar.css";
 
 export default function PacienteSidebar() {
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    authService.logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -36,10 +44,10 @@ export default function PacienteSidebar() {
             Ayuda
           </NavLink>
         </div>
-        <NavLink className="sidebar-link" to="/login">
+        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout}>
           <LogoutIcon />
           Cerrar sesión
-        </NavLink>
+        </button>
       </nav>
     </aside>
   );

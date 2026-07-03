@@ -11,11 +11,25 @@ const buildMongoUri = () => {
     throw new Error("Falta definir la variable MONGODB_DB_NAME");
   }
 
-  const normalizedUri = MONGODB_URI.endsWith("/")
-    ? MONGODB_URI.slice(0, -1)
-    : MONGODB_URI;
+  const uri = MONGODB_URI.trim();
+  const questionIndex = uri.indexOf("?");
+  const base = (questionIndex === -1 ? uri : uri.slice(0, questionIndex)).replace(/\/+$/, "");
+  const query = questionIndex === -1 ? "" : uri.slice(questionIndex + 1);
 
-  return `${normalizedUri}/${MONGODB_DB_NAME}?authSource=admin`;
+  const hasCredentials = base.includes("@");
+  let pathBase = base;
+
+  if (!base.endsWith(`/${MONGODB_DB_NAME}`)) {
+    pathBase = `${base}/${MONGODB_DB_NAME}`;
+  }
+
+  const params = new URLSearchParams(query);
+  if (hasCredentials && !params.has("authSource")) {
+    params.set("authSource", "admin");
+  }
+
+  const queryString = params.toString();
+  return queryString ? `${pathBase}?${queryString}` : pathBase;
 };
 
 export class MongoDBClient {

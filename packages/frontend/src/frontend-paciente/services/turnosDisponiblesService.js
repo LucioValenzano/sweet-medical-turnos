@@ -138,7 +138,7 @@ export const turnosDisponiblesService = {
     const obraSocialId = authService.getObraSocialId();
     const planId = authService.getPlanId();
     if (!obraSocialId || !planId) {
-      throw new Error("No se encontró obra social o plan del paciente.");
+      throw new Error("Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
     }
 
     const params = new URLSearchParams({

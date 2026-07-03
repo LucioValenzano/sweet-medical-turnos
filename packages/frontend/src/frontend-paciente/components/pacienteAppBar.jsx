@@ -10,6 +10,8 @@ import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNone
 import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../components/carritoContext";
 import PortalAppBar from "../../components/PortalAppBar";
+import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
+import { authService } from "../../services/authService";
 
 export default function PacienteAppBar({
   username = "",
@@ -25,6 +27,11 @@ export default function PacienteAppBar({
 
   const handleProfileMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
+  const handleLogout = () => {
+    handleMenuClose();
+    authService.logout();
+    navigate("/login", { replace: true });
+  };
   const handleProfileClick = () => {
     handleMenuClose();
     onProfileClick?.();
@@ -32,14 +39,15 @@ export default function PacienteAppBar({
 
   const desktopActions = (
     <>
+      <RoleSwitcherDropdown />
       <button
         type="button"
         className="pac-carrito-btn"
         onClick={() => navigate("/paciente/carrito")}
-        aria-label="Ver preselección de turnos"
+        aria-label="Ver preseleccion de turnos"
       >
         <ShoppingCartOutlinedIcon sx={{ fontSize: "1.1rem" }} />
-        <span className="pac-carrito-label">Preselección</span>
+        <span className="pac-carrito-label">Preseleccion</span>
         {cantidad > 0 ? <span className="pac-carrito-badge">{cantidad}</span> : null}
       </button>
 
@@ -72,7 +80,7 @@ export default function PacienteAppBar({
       <IconButton
         size="large"
         onClick={() => navigate("/paciente/carrito")}
-        aria-label="Ver preselección"
+        aria-label="Ver preseleccion"
         className="portal-topbar-icon-button"
       >
         <Badge badgeContent={cantidad || null} color="error">
@@ -90,7 +98,15 @@ export default function PacienteAppBar({
             <ShoppingCartOutlinedIcon />
           </Badge>
         </IconButton>
-        <p>Preselección</p>
+        <p>Preseleccion</p>
+      </MenuItem>
+      <MenuItem onClick={() => navigate("/paciente/notificaciones")}>
+        <IconButton size="large" color="inherit">
+          <Badge badgeContent={notificacionesSinLeer || null} color="error">
+            <NotificationsNoneOutlinedIcon />
+          </Badge>
+        </IconButton>
+        <p>Notificaciones</p>
       </MenuItem>
       <MenuItem onClick={handleProfileClick}>
         <IconButton size="large" color="inherit">
@@ -121,7 +137,7 @@ export default function PacienteAppBar({
         onClose={handleMenuClose}
       >
         <MenuItem onClick={handleProfileClick}>Mi perfil</MenuItem>
-        <MenuItem onClick={handleMenuClose}>Cerrar sesión</MenuItem>
+        <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
       </Menu>
     </>
   );

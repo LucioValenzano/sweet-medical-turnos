@@ -12,7 +12,7 @@ import { MongoDBClient } from "./config/database.js";
 const app = express();
 const swaggerDocument = YAML.load("../common/Docs/openapi.yaml");
 
-const PORT = process.env.SERVER_PORT || 8000;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 8000;
 
 const start = async () => {
   try {

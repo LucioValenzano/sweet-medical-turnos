@@ -16,6 +16,10 @@ const pacienteSchema = new Schema(
       trim: true,
       unique: true,
       maxlength: 32,
+      validate: {
+        validator: (valor) => /^\d+$/.test(valor),
+        message: "El DNI solo puede contener números.",
+      },
     },
     nombre: {
       type: String,
@@ -26,13 +30,13 @@ const pacienteSchema = new Schema(
     obraSocial: {
       type: Schema.Types.ObjectId,
       ref: "ObraSocial",
-      required: true,
+      default: null,
       index: true,
     },
     plan: {
       type: Schema.Types.ObjectId,
       ref: "Plan",
-      required: true,
+      default: null,
       index: true,
     },
   },

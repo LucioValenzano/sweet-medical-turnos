@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import mongoose from "mongoose";
 import Medico from "../domain/entities/Medico.js";
 import Especialidad from "../domain/entities/Especialidad.js";
 import Practica from "../domain/entities/Practica.js";
@@ -16,8 +16,6 @@ export class MedicoService {
   async crearMedico(payload) {
     const medico = this.#crearEntidadMedico(payload);
 
-    medico.id = randomUUID();
-
     const medicoGuardado = await this.medicoRepository.save(
       this.#serializar(medico),
     );
@@ -26,6 +24,8 @@ export class MedicoService {
   }
 
   async obtenerMedicoPorId(id) {
+    this.#validarMedicoId(id);
+
     const medico = await this.medicoRepository.findById(id);
 
     if (!medico) {
@@ -36,6 +36,8 @@ export class MedicoService {
   }
 
   async obtenerEntidadMedicoPorId(id) {
+    this.#validarMedicoId(id);
+
     const medicoPersistido = await this.medicoRepository.findById(id);
 
     if (!medicoPersistido) {
@@ -118,6 +120,13 @@ export class MedicoService {
     );
 
     return medicoActualizado;
+  }
+
+  async eliminarMedico(id) {
+    this.#validarMedicoId(id);
+    await this.obtenerMedicoPorId(id);
+    await this.medicoRepository.deleteById(id);
+    return { message: "Médico eliminado correctamente" };
   }
 
   async consultarDisponibilidadPorServicio(medicoId, filtros = {}) {
@@ -494,7 +503,6 @@ export class MedicoService {
 
   #serializar(medico) {
     return {
-      id: medico.id,
       usuario: medico.usuario,
       matricula: medico.matricula,
       nombre: medico.nombre,
@@ -503,6 +511,17 @@ export class MedicoService {
       sedes: medico.sedes,
       disponibilidades: medico.disponibilidades,
     };
+  }
+
+  #validarMedicoId(medicoId) {
+    if (
+      typeof medicoId !== "string" ||
+      medicoId.trim() === "" ||
+      medicoId === "null" ||
+      !mongoose.isValidObjectId(medicoId)
+    ) {
+      throw new BadRequestError(Errores.MEDICO.ID_INVALIDO);
+    }
   }
 
   #serializarDisponibilidad(disponibilidad) {

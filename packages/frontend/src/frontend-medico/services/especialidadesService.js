@@ -1,12 +1,11 @@
 import { apiRequest } from "./api";
 import { authService } from "./authService";
 
-const MEDICO_ID = authService.getMedicoId();
-
 export const especialidadesService = {
     obtener: async () => {
+        const medicoId = authService.requireMedicoId();
         const especialidades = await apiRequest(
-        `/medicos/${MEDICO_ID}/especialidades`
+        `/medicos/${medicoId}/especialidades`
         );
 
         return especialidades.map((especialidad) => ({
@@ -18,7 +17,8 @@ export const especialidadesService = {
     },
 
     crear: async (data) => {
-        await apiRequest(`/medicos/${MEDICO_ID}/especialidades`, {
+        const medicoId = authService.requireMedicoId();
+        await apiRequest(`/medicos/${medicoId}/especialidades`, {
         method: "POST",
         body: JSON.stringify({
             nombre: data.especialidad,
@@ -31,7 +31,8 @@ export const especialidadesService = {
     },
 
     actualizar: async (id, data) => {
-        await apiRequest(`/medicos/${MEDICO_ID}/especialidades/${id}`, {
+        const medicoId = authService.requireMedicoId();
+        await apiRequest(`/medicos/${medicoId}/especialidades/${id}`, {
         method: "PUT",
         body: JSON.stringify({
             duracionTurnoEnMins: Number(data.duracion),
@@ -43,7 +44,8 @@ export const especialidadesService = {
     },
 
     eliminar: async (id) => {
-        await apiRequest(`/medicos/${MEDICO_ID}/especialidades/${id}`, {
+        const medicoId = authService.requireMedicoId();
+        await apiRequest(`/medicos/${medicoId}/especialidades/${id}`, {
         method: "DELETE",
         });
 

@@ -3,7 +3,7 @@ import { authService } from "./authService";
 
 export const perfilService = {
     obtener: async () => {
-        const medicoId = authService.getMedicoId();
+        const medicoId = authService.requireMedicoId();
         const medico = await apiRequest(`/medicos/${medicoId}`);
 
         return {
@@ -14,7 +14,7 @@ export const perfilService = {
     },
 
     actualizar: async (data) => {
-        const medicoId = authService.getMedicoId();
+        const medicoId = authService.requireMedicoId();
 
         const medicoActual = await apiRequest(`/medicos/${medicoId}`);
 
