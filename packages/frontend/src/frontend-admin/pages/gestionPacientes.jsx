@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import AdminDataTable from "../components/adminDataTable";
 import AdminEditModal from "../components/adminEditModal";
@@ -176,6 +177,7 @@ export default function GestionPacientes() {
 
   return (
     <Layout>
+      <AlertNotification type="error" message={error} />
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Cuentas de pacientes</h1>
@@ -184,7 +186,6 @@ export default function GestionPacientes() {
           </p>
         </header>
 
-        {error ? <p className="login-error" role="alert">{error}</p> : null}
         {loading ? <p role="status">Cargando pacientes...</p> : null}
 
         <AdminDataTable

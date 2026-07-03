@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AlertNotification from "../../components/alertNotification";
 import PortalLogo from "../../components/PortalLogo";
 import { authService } from "../../services/authService";
 import "../styles/login.css";
@@ -53,6 +54,7 @@ export default function RegistroPaciente() {
 
   return (
     <div className="login-page">
+      <AlertNotification type="error" message={error} />
       <div className="login-card">
         <Link to="/" className="login-home-link">
           ← Volver al inicio
@@ -72,7 +74,6 @@ export default function RegistroPaciente() {
             value={form.nombre}
             onChange={handleChange}
             required
-            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-usuario">Nombre de usuario</label>
@@ -84,7 +85,6 @@ export default function RegistroPaciente() {
             value={form.usuario}
             onChange={handleChange}
             required
-            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-password">Contraseña</label>
@@ -97,7 +97,6 @@ export default function RegistroPaciente() {
             onChange={handleChange}
             minLength={6}
             required
-            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-dni">DNI</label>
@@ -112,14 +111,7 @@ export default function RegistroPaciente() {
             pattern="\d+"
             title="Solo números"
             required
-            aria-describedby={error ? "registro-error" : undefined}
           />
-
-          {error && (
-            <p id="registro-error" className="login-error" role="alert">
-              {error}
-            </p>
-          )}
 
           <button type="submit" disabled={loading} aria-busy={loading} aria-label="Registrarse como paciente">
             {loading ? "Registrando..." : "Registrarse"}

@@ -25,7 +25,6 @@ export default function Perfil() {
   const [turnos, setTurnos] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState("");
 
   const [alert, setAlert] = useState({
     type: "",
@@ -90,8 +89,6 @@ export default function Perfil() {
 
   const cargarTurnos = useCallback(async () => {
     try {
-      setServerError("");
-
       const data = await turnosService.obtener({
         numeroPagina: 1,
         limitePorPagina: 10,
@@ -104,7 +101,6 @@ export default function Perfil() {
 
       setTurnos(data.turnos);
     } catch (error) {
-      setServerError(error.message);
       showAlert("error", error.message);
     }
   }, []);
@@ -117,13 +113,11 @@ export default function Perfil() {
     const cargarPerfil = async () => {
       try {
         setLoading(true);
-        setServerError("");
 
         const data = await perfilService.obtener();
 
         setMedico(data);
       } catch (error) {
-        setServerError(error.message);
         showAlert("error", error.message);
       } finally {
         setLoading(false);
@@ -132,16 +126,6 @@ export default function Perfil() {
 
     cargarPerfil();
   }, []);
-
-  useEffect(() => {
-    if (!serverError) return;
-
-    const timer = setTimeout(() => {
-      setServerError("");
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [serverError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -154,8 +138,6 @@ export default function Perfil() {
 
   const handleGuardar = async () => {
     try {
-      setServerError("");
-
       const data = await perfilService.actualizar(medico);
 
       setMedico(data);
@@ -164,7 +146,6 @@ export default function Perfil() {
 
       showAlert("success", "Perfil actualizado correctamente.");
     } catch (error) {
-      setServerError(error.message);
       showAlert("error", error.message);
     }
   };
@@ -217,12 +198,6 @@ export default function Perfil() {
             {editando ? "Guardar Cambios" : "Editar Perfil"}
           </Button>
         </div>
-
-        {serverError && (
-          <div className="medico-server-error" role="alert">
-            {serverError}
-          </div>
-        )}
 
         <div className="perfil-content">
           <section className="perfil-data-card">

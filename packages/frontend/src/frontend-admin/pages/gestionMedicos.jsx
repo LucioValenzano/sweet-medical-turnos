@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 
 import Layout from "../components/layout";
 
@@ -411,6 +412,7 @@ export default function GestionMedicos() {
   return (
 
     <Layout>
+      <AlertNotification type="error" message={error} />
 
       <div className="admin-page">
 
@@ -427,8 +429,6 @@ export default function GestionMedicos() {
         </header>
 
 
-
-        {error ? <p className="login-error" role="alert">{error}</p> : null}
 
         {loading ? <p role="status">Cargando médicos...</p> : null}
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import { adminService } from "../services/adminService";
 import "../styles/forms.css";
@@ -39,6 +40,10 @@ export default function AltaMedico() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error ? "error" : altaOk ? "success" : "success"}
+        message={error || (altaOk ? "Médico dado de alta correctamente." : "")}
+      />
       <div className="admin-page">
         <h1>Alta de médico</h1>
 
@@ -73,8 +78,6 @@ export default function AltaMedico() {
             <input id="alta-medico-matricula" type="text" name="matricula" placeholder="Matrícula" required aria-label="Matrícula" />
             <label htmlFor="alta-medico-nombre" className="sr-only">Nombre completo</label>
             <input id="alta-medico-nombre" type="text" name="nombre" placeholder="Nombre completo" required aria-label="Nombre completo" />
-
-            {error ? <p className="login-error" role="alert">{error}</p> : null}
 
             <button type="submit" disabled={loading} aria-busy={loading} aria-label="Dar de alta médico">
               {loading ? "Guardando..." : "Dar de alta"}

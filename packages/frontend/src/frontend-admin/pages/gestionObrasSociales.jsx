@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import AdminDataTable from "../components/adminDataTable";
 import AdminEditModal from "../components/adminEditModal";
@@ -67,13 +68,13 @@ export default function GestionObrasSociales() {
 
   return (
     <Layout>
+      <AlertNotification type="error" message={error} />
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Obras sociales</h1>
           <p className="admin-page-subtitle">Gestión conectada al backend.</p>
         </header>
 
-        {error ? <p className="login-error" role="alert">{error}</p> : null}
         {loading ? <p role="status">Cargando obras sociales...</p> : null}
 
         <AdminDataTable

@@ -16,7 +16,6 @@ export default function Turnos() {
   const [paginacion, setPaginacion] = useState(null);
   const [numeroPagina, setNumeroPagina] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState("");
   const [sedesOptions, setSedesOptions] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
@@ -46,7 +45,6 @@ export default function Turnos() {
   const cargarTurnos = useCallback(async () => {
     try {
       setLoading(true);
-      setServerError("");
 
       const data = await turnosService.obtener({
         numeroPagina,
@@ -57,7 +55,7 @@ export default function Turnos() {
       setTurnos(data.turnos);
       setPaginacion(data.paginacion);
     } catch (error) {
-      setServerError(error.message);
+      showAlert("error", error.message);
     } finally {
       setLoading(false);
     }
@@ -69,7 +67,7 @@ export default function Turnos() {
         const sedes = await sedesService.obtener();
         setSedesOptions(sedes);
       } catch (error) {
-        setServerError(error.message);
+        showAlert("error", error.message);
       }
     };
 
@@ -79,16 +77,6 @@ export default function Turnos() {
   useEffect(() => {
     cargarTurnos();
   }, [cargarTurnos]);
-
-  useEffect(() => {
-    if (!serverError) return;
-
-    const timer = setTimeout(() => {
-      setServerError("");
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [serverError]);
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
@@ -128,7 +116,6 @@ export default function Turnos() {
 
     try {
       setProcessingTurnoId(turnoSeleccionado.id);
-      setServerError("");
 
       await turnosService.cancelar(
         turnoSeleccionado.id,
@@ -146,7 +133,6 @@ export default function Turnos() {
       await cargarTurnos();
     } catch (error) {
       showAlert("error", error.message);
-      setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
     }
@@ -167,7 +153,6 @@ export default function Turnos() {
 
     try {
       setProcessingTurnoId(turno.id);
-      setServerError("");
 
       await turnosService.realizar(turno.id);
       showAlert(
@@ -177,7 +162,6 @@ export default function Turnos() {
       await cargarTurnos();
     } catch (error) {
       showAlert("error", error.message);
-      setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
     }
@@ -260,12 +244,6 @@ export default function Turnos() {
           <p className="page-subtitle">
             Consultá, filtrá y gestioná los turnos médicos programados.
           </p>
-
-        {serverError && (
-          <div className="medico-server-error" role="alert">
-            {serverError}
-          </div>
-        )}
 
         <TurnosFiltros
           filtros={filtros}
@@ -432,6 +410,4 @@ export default function Turnos() {
     </Layout>
   );
 }
-
-
 

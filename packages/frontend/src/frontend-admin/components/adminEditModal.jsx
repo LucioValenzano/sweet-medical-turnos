@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 
 export default function AdminEditModal({
   open,
@@ -83,6 +84,7 @@ export default function AdminEditModal({
 
   return (
     <div className="admin-modal-overlay" onClick={onClose} role="presentation">
+      <AlertNotification type="error" message={submitError} />
       <div
         className="admin-modal admin-modal-wide"
         onClick={(event) => event.stopPropagation()}
@@ -142,8 +144,6 @@ export default function AdminEditModal({
               )}
             </label>
           ))}
-
-          {submitError ? <p className="login-error" role="alert">{submitError}</p> : null}
 
           <div className="admin-modal-actions">
             <button

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import { adminService } from "../services/adminService";
 import "../styles/gestion.css";
@@ -81,6 +82,10 @@ export default function GeneracionTurnos() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error ? "error" : mensaje ? "success" : "success"}
+        message={error || mensaje}
+      />
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Generación de turnos</h1>
@@ -89,9 +94,6 @@ export default function GeneracionTurnos() {
             disponibilidades de cada médico.
           </p>
         </header>
-
-        {error ? <p className="login-error" role="alert">{error}</p> : null}
-        {mensaje ? <p className="admin-form-success" role="status">{mensaje}</p> : null}
 
         <div className="admin-panel">
           <form className="admin-form" onSubmit={generarParaMedico}>

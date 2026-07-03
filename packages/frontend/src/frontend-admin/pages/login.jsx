@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AlertNotification from "../../components/alertNotification";
 import PortalLogo from "../../components/PortalLogo";
 import { authService } from "../../services/authService";
 import "../styles/login.css";
@@ -28,6 +29,7 @@ export default function Login() {
 
   return (
     <div className="login-page">
+      <AlertNotification type="error" message={error} />
       <div className="login-card">
         <Link to="/" className="login-home-link">
           ← Volver al inicio
@@ -47,7 +49,6 @@ export default function Login() {
             onChange={(event) => setUsuario(event.target.value)}
             required
             autoComplete="username"
-            aria-describedby={error ? "login-error" : undefined}
           />
 
           <label htmlFor="login-password">Contraseña</label>
@@ -59,14 +60,7 @@ export default function Login() {
             onChange={(event) => setPassword(event.target.value)}
             required
             autoComplete="current-password"
-            aria-describedby={error ? "login-error" : undefined}
           />
-
-          {error && (
-            <p id="login-error" className="login-error" role="alert">
-              {error}
-            </p>
-          )}
 
           <button type="submit" disabled={loading} aria-busy={loading}>
             {loading ? "Ingresando..." : "Ingresar"}

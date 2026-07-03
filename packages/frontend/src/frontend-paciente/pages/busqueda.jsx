@@ -39,7 +39,6 @@ export default function BusquedaTurnos() {
   const [paginacion, setPaginacion] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
   const [buscado, setBuscado] = useState(false);
   const [alerta, setAlerta] = useState(null);
   const [faltaCobertura, setFaltaCobertura] = useState(false);
@@ -119,7 +118,7 @@ export default function BusquedaTurnos() {
 
   const buscar = useCallback(async (pagina = 1, opciones = {}) => {
     if (faltaCobertura) {
-      setError("Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
+      mostrarAlerta("error", "Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
       return;
     }
 
@@ -127,12 +126,11 @@ export default function BusquedaTurnos() {
     const servicio = lista.find((item) => item.nombre === servicioNombre) ?? null;
 
     if (!servicio) {
-      setError("Selecciona una especialidad o practica antes de buscar.");
+      mostrarAlerta("error", "Selecciona una especialidad o practica antes de buscar.");
       return;
     }
 
     setCargando(true);
-    setError("");
     setBuscado(true);
 
     try {
@@ -151,7 +149,6 @@ export default function BusquedaTurnos() {
       setPaginacion(resultado.paginacion);
       setPaginaActual(pagina);
     } catch (e) {
-      setError(e.message || "Error al buscar turnos.");
       mostrarAlerta("error", e.message || "Error al buscar turnos.");
       setTurnos([]);
       setPaginacion(null);
@@ -201,7 +198,6 @@ export default function BusquedaTurnos() {
     setTurnos([]);
     setPaginacion(null);
     setBuscado(false);
-    setError("");
   };
 
   const opcionesServicio = tipoServicio === "especialidad" ? especialidades : practicas;
@@ -217,10 +213,9 @@ export default function BusquedaTurnos() {
         </p>
 
         {faltaCobertura ? (
-          <div className="paciente-feedback paciente-feedback--error" role="alert">
-            Para buscar turnos primero tenés que elegir tu obra social y plan en{" "}
-            <Link to="/paciente/perfil">Datos personales</Link>.
-          </div>
+          <p className="pac-page-subtitle">
+            Completá tu cobertura en <Link to="/paciente/perfil">Datos personales</Link> para habilitar la búsqueda.
+          </p>
         ) : null}
 
         <form className="pac-search-panel" onSubmit={handleBuscar}>
@@ -372,8 +367,6 @@ export default function BusquedaTurnos() {
             </p>
           )}
         </form>
-
-        {error && <div className="pac-server-error" role="alert">{error}</div>}
 
         {buscado && !cargando && (
           <div className="pac-results-bar">
