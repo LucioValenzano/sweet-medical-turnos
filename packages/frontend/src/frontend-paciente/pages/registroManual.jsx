@@ -146,7 +146,7 @@ export default function RegistroManualPaciente() {
               </div>
 
               <div className="paciente-actions">
-                <button className="paciente-button paciente-button--primary" type="submit" disabled={saving}>
+                <button className="paciente-button paciente-button--primary" type="submit" disabled={saving} aria-busy={saving} aria-label="Registrar paciente">
                   {saving ? "Registrando..." : "Registrar paciente"}
                 </button>
               </div>

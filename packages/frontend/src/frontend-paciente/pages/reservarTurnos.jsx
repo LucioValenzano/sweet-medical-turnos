@@ -136,10 +136,10 @@ export default function ReservarTurnos() {
               </div>
 
               <div className="paciente-actions">
-                <button className="paciente-button paciente-button--secondary" type="button" onClick={() => setFiltros(filtrosIniciales)}>
+                <button className="paciente-button paciente-button--secondary" type="button" onClick={() => setFiltros(filtrosIniciales)} aria-label="Limpiar filtros">
                   Limpiar
                 </button>
-                <button className="paciente-button paciente-button--primary" type="submit">
+                <button className="paciente-button paciente-button--primary" type="submit" aria-label="Buscar turnos disponibles">
                   Buscar
                 </button>
               </div>
@@ -171,6 +171,7 @@ export default function ReservarTurnos() {
                           type="button"
                           onClick={() => agregarTurno(turno)}
                           disabled={yaSeleccionado}
+                          aria-label={yaSeleccionado ? `Turno de ${turno.profesional} ya preseleccionado` : `Preseleccionar turno de ${turno.profesional}`}
                         >
                           {yaSeleccionado ? "Preseleccionado" : "Preseleccionar"}
                         </button>
@@ -196,7 +197,7 @@ export default function ReservarTurnos() {
                     <strong>{turno.profesional}</strong>
                     <span>{formatearFechaTurno(turno.fecha)} - {turno.hora}</span>
                     <span>{formatearCosto(turno.costo)}</span>
-                    <button className="paciente-button paciente-button--secondary" type="button" onClick={() => quitarTurno(turno.id)}>
+                    <button className="paciente-button paciente-button--secondary" type="button" onClick={() => quitarTurno(turno.id)} aria-label={`Quitar turno de ${turno.profesional}`}>
                       Quitar
                     </button>
                   </div>

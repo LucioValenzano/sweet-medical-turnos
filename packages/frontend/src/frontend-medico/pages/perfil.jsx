@@ -211,13 +211,15 @@ export default function Perfil() {
             sx={{
               backgroundColor: "var(--color-primary)",
             }}
+            aria-label={editando ? "Guardar cambios del perfil" : "Editar perfil"}
+            title={editando ? "Guardar cambios del perfil" : "Editar perfil"}
           >
             {editando ? "Guardar Cambios" : "Editar Perfil"}
           </Button>
         </div>
 
         {serverError && (
-          <div className="medico-server-error">
+          <div className="medico-server-error" role="alert">
             {serverError}
           </div>
         )}
@@ -241,15 +243,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Nombre</label>
+              <label htmlFor="perfil-nombre">Nombre</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-nombre"
                   type="text"
                   name="nombre"
                   value={medico.nombre}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Nombre del médico"
                 />
 
                 <PersonOutlineIcon className="perfil-input-icon" />
@@ -257,15 +261,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Matricula</label>
+              <label htmlFor="perfil-matricula">Matricula</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-matricula"
                   type="text"
                   name="matricula"
                   value={medico.matricula}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Matrícula del médico"
                 />
 
                 <BadgeOutlinedIcon className="perfil-input-icon" />
@@ -273,15 +279,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Usuario</label>
+              <label htmlFor="perfil-usuario">Usuario</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-usuario"
                   type="text"
                   name="usuario"
                   value={medico.usuario}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Usuario del médico"
                 />
 
                 <AccountCircleOutlinedIcon className="perfil-input-icon" />
@@ -340,6 +348,8 @@ export default function Perfil() {
                 variant="outlined"
                 className="perfil-summary-button"
                 color="error"
+                aria-label="Ver mi agenda"
+                title="Ver mi agenda"
               >
                 Ver mi agenda
               </Button>

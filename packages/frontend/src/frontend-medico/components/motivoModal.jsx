@@ -33,6 +33,7 @@ export default function MotivoModal({
                 className="medico-secondary-action"
                 onClick={onCancel}
                 aria-label="Cancelar acción"
+                title="Cancelar acción"
             >
                 Cancelar
             </button>
@@ -42,6 +43,7 @@ export default function MotivoModal({
                 className="medico-action motivo-modal-confirm"
                 onClick={onConfirm}
                 aria-label="Confirmar acción"
+                title="Confirmar acción"
             >
                 Confirmar
             </button>

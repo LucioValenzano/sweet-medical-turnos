@@ -184,14 +184,15 @@ export default function GestionPacientes() {
           </p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {loading ? <p>Cargando pacientes...</p> : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
+        {loading ? <p role="status">Cargando pacientes...</p> : null}
 
         <AdminDataTable
           columns={COLUMNS}
           rows={pacientes}
           onEdit={abrirEdicion}
           onDelete={handleDelete}
+          tableLabel="Tabla de cuentas de pacientes"
         />
 
         <AdminEditModal

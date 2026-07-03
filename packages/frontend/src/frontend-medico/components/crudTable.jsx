@@ -295,6 +295,8 @@ export default function CrudTable({
                         backgroundColor:
                             "var(--color-primary)",
                         }}
+                        aria-label={showForm ? "Cancelar formulario" : buttonText}
+                        title={showForm ? "Cancelar formulario" : buttonText}
                     >
                         {showForm ? "Cancelar" : buttonText}
                     </Button>
@@ -354,6 +356,7 @@ export default function CrudTable({
                 onDelete={handleDelete}
                 showActions={showActions}
                 mapa={mapa}
+                tableLabel={`Tabla de ${title.toLowerCase()}`}
                 />
             )}
             </div>

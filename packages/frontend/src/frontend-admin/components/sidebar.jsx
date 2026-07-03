@@ -25,49 +25,49 @@ export default function Sidebar() {
         <h2>Portal Admin</h2>
       </div>
 
-      <nav>
-        <NavLink className="sidebar-link" to="/admin/pacientes">
+      <nav aria-label="Navegación de administración">
+        <NavLink className="sidebar-link" to="/admin/pacientes" aria-label="Ir a pacientes">
           <PeopleIcon />
           Pacientes
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/medicos">
+        <NavLink className="sidebar-link" to="/admin/medicos" aria-label="Ir a médicos">
           <LocalHospitalIcon />
           Médicos
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/turnos">
+        <NavLink className="sidebar-link" to="/admin/turnos" aria-label="Ir a turnos reservados">
           <EventAvailableIcon />
           Turnos reservados
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/generar-turnos">
+        <NavLink className="sidebar-link" to="/admin/generar-turnos" aria-label="Ir a generar turnos">
           <AutorenewIcon />
           Generar turnos
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/obras-sociales">
+        <NavLink className="sidebar-link" to="/admin/obras-sociales" aria-label="Ir a obras sociales">
           <HealthAndSafetyIcon />
           Obras sociales
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/planes">
+        <NavLink className="sidebar-link" to="/admin/planes" aria-label="Ir a planes">
           <AssignmentIcon />
           Planes
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/admin/alta-medico">
+        <NavLink className="sidebar-link" to="/admin/alta-medico" aria-label="Ir a alta de médico">
           <PersonAddIcon />
           Alta médico
         </NavLink>
 
         <div className="sidebar-divider">
-          <NavLink to="/roles" className="sidebar-link">
+          <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
             <HelpOutlineOutlinedIcon />
             Cambiar rol
           </NavLink>
 
-          <button type="button" className="sidebar-link" onClick={cerrarSesion}>
+          <button type="button" className="sidebar-link" onClick={cerrarSesion} aria-label="Cerrar sesión" title="Cerrar sesión">
             <LogoutIcon />
             Cerrar sesión
           </button>

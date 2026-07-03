@@ -73,14 +73,15 @@ export default function GestionObrasSociales() {
           <p className="admin-page-subtitle">Gestión conectada al backend.</p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {loading ? <p>Cargando obras sociales...</p> : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
+        {loading ? <p role="status">Cargando obras sociales...</p> : null}
 
         <AdminDataTable
           columns={COLUMNS}
           rows={obrasSociales}
           onEdit={setEditing}
           onDelete={handleDelete}
+          tableLabel="Tabla de obras sociales"
         />
 
         <AdminEditModal

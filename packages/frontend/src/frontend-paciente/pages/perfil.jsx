@@ -216,6 +216,7 @@ export default function PerfilPaciente() {
               type="button"
               onClick={() => navigate("/paciente/busqueda")}
               disabled={faltaCobertura}
+              aria-label="Volver a buscar turnos"
             >
               Volver a buscar turnos
             </button>

@@ -428,9 +428,9 @@ export default function GestionMedicos() {
 
 
 
-        {error ? <p className="login-error">{error}</p> : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
 
-        {loading ? <p>Cargando médicos...</p> : null}
+        {loading ? <p role="status">Cargando médicos...</p> : null}
 
 
 
@@ -439,6 +439,7 @@ export default function GestionMedicos() {
           rows={medicos}
           onEdit={abrirEdicion}
           onDelete={handleDelete}
+          tableLabel="Tabla de cuentas de médicos"
         />
 
 
@@ -474,4 +475,3 @@ export default function GestionMedicos() {
   );
 
 }
-

@@ -8,6 +8,7 @@ export default function AlertNotification({ type = "success", message }) {
       className={`alert-notification ${type}`}
       role="alert"
       aria-live="assertive"
+      aria-atomic="true"
     >
       <p>{message}</p>
     </div>

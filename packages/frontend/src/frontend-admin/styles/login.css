@@ -44,6 +44,11 @@
   font-size: 16px;
 }
 
+.login-form input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(165, 49, 49, 0.14);
+}
+
 .login-form button {
   width: 100%;
   background: var(--color-primary);
@@ -74,4 +79,9 @@
 
 .login-footer a {
   color: var(--color-primary);
+}
+
+.login-home-link:focus-visible,
+.login-footer a:focus-visible {
+  border-radius: 6px;
 }

@@ -71,10 +71,12 @@ export default function Carrito() {
             <br />
             <button
               className="pac-btn-primary"
+              type="button"
               onClick={() => {
                 setExito(false);
                 navigate("/paciente/mis-turnos");
               }}
+              aria-label="Ver mis turnos"
             >
               Ver mis turnos
             </button>
@@ -93,7 +95,7 @@ export default function Carrito() {
           Revisá los turnos que querés reservar
         </p>
 
-        {error && <div className="pac-server-error">{error}</div>}
+        {error && <div className="pac-server-error" role="alert">{error}</div>}
 
         {items.length === 0 ? (
           <div className="pac-empty">
@@ -103,7 +105,9 @@ export default function Carrito() {
             <br />
             <button
               className="pac-btn-primary"
+              type="button"
               onClick={() => navigate("/paciente/busqueda")}
+              aria-label="Buscar turnos"
             >
               <SearchIcon fontSize="small" />
               Buscar turnos
@@ -135,7 +139,9 @@ export default function Carrito() {
                   </div>
                   <button
                     className="pac-btn-quitar"
+                    type="button"
                     onClick={() => handleQuitar(turno.id)}
+                    aria-label={`Quitar turno de ${turno.medico}`}
                   >
                     <DeleteOutlineIcon fontSize="small" />
                     Quitar
@@ -161,14 +167,19 @@ export default function Carrito() {
               <div className="pac-resumen-actions">
                 <button
                   className="pac-btn-secondary"
+                  type="button"
                   onClick={() => navigate("/paciente/busqueda")}
+                  aria-label="Seguir buscando turnos"
                 >
                   Seguir buscando
                 </button>
                 <button
                   className="pac-btn-primary"
+                  type="button"
                   onClick={handleConfirmar}
                   disabled={cargando}
+                  aria-busy={cargando}
+                  aria-label="Confirmar turnos seleccionados"
                 >
                   {cargando ? "Confirmando..." : "Confirmar turnos"}
                 </button>

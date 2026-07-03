@@ -7,6 +7,7 @@ export default function Notificaciones() {
     <Layout>
       <NotificationsBoard
         service={notificacionesService}
+        title="Notificaciones del paciente"
         subtitle="Consulta el historial de avisos relacionados con tus turnos."
       />
     </Layout>

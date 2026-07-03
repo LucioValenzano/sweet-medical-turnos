@@ -15,8 +15,8 @@
 }
 
 .turnos-paginacion-numero {
-  min-width: 40px;
-  height: 40px;
+  min-width: 44px;
+  height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -24,6 +24,12 @@
   color: var(--color-text);
   font-weight: 600;
   cursor: pointer;
+}
+
+.turnos-paginacion-numero:focus-visible,
+.turnos-paginacion button:focus-visible,
+.turnos-acciones button:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .turnos-paginacion-numero.is-active {

@@ -28,11 +28,14 @@ export default function RoleSwitcherDropdown() {
 
   return (
     <FormControl size="small" className="role-switcher-dropdown">
+      <label htmlFor="role-switcher-select" className="sr-only">Seleccionar portal</label>
       <Select
+        id="role-switcher-select"
         value={activeRole}
         onChange={handleChange}
         displayEmpty
         aria-label="Seleccionar portal"
+        title="Seleccionar portal"
       >
         {roles.map((role) => (
           <MenuItem key={role} value={role}>

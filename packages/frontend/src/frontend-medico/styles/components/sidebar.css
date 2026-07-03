@@ -87,6 +87,11 @@
   border-radius: 0;
 }
 
+.sidebar-link:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateX(3px);
+}
+
 .sidebar-link.active {
   background: var(--color-white);
   color: var(--color-primary);
@@ -110,6 +115,7 @@ button.sidebar-link {
   border: none;
   cursor: pointer;
   font: inherit;
+  min-height: 44px;
   text-align: left;
 }
 

@@ -14,10 +14,12 @@ export default function CrudDataTable({
     showActions = true,
     expandedRowRender,
     expandedRowKey,
+    tableLabel = "Tabla de datos médicos",
 }) {
     return (
         <div className="medico-table-wrapper">
-            <table className="medico-table">
+            <table className="medico-table" aria-label={tableLabel}>
+                <caption className="sr-only">{tableLabel}</caption>
                 <thead>
                 <tr>
                     {columns.map((column) => (
@@ -89,6 +91,7 @@ export default function CrudDataTable({
                                     <PlaceOutlinedIcon className="icon-button-add" />
                                     }
                                     aria-label={`Ver ${item.nombre || "sede"} en el mapa`}
+                                    title={`Ver ${item.nombre || "sede"} en el mapa`}
                                 >
                                     Ver en el mapa
                                 </Button>

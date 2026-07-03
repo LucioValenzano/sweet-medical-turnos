@@ -17,6 +17,7 @@ function PacienteNavigation({ activeSection = "turnos" }) {
           }
           href={accion.href}
           aria-current={accion.id === activeSection ? "page" : undefined}
+          title={accion.label}
         >
           {accion.label}
         </a>

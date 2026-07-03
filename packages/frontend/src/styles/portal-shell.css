@@ -12,6 +12,10 @@
   margin: 20px auto 1.25rem;
 }
 
+img {
+  max-width: 100%;
+}
+
 @media (max-width: 768px) {
   .portal-logo {
     height: 32px;

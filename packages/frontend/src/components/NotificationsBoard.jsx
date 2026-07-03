@@ -122,6 +122,8 @@ export default function NotificationsBoard({
         size="small"
         startIcon={expanded ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
         onClick={() => abrirOCerrarMensaje(item)}
+        aria-label={expanded ? "Ocultar mensaje de la notificación" : "Ver mensaje de la notificación"}
+        title={expanded ? "Ocultar mensaje de la notificación" : "Ver mensaje de la notificación"}
       >
         {expanded ? "Ocultar mensaje" : "Ver mensaje"}
       </Button>
@@ -199,6 +201,7 @@ export default function NotificationsBoard({
               showActions={false}
               expandedRowKey={expandedNotificationId}
               expandedRowRender={renderMensajeExpandido}
+              tableLabel="Tabla de notificaciones"
             />
           )}
         </div>

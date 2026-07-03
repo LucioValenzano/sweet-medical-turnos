@@ -110,14 +110,15 @@ export default function GestionPlanes() {
           <p className="admin-page-subtitle">Gestión conectada al backend.</p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {loading ? <p>Cargando planes...</p> : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
+        {loading ? <p role="status">Cargando planes...</p> : null}
 
         <AdminDataTable
           columns={COLUMNS}
           rows={planes}
           onEdit={setEditing}
           onDelete={handleDelete}
+          tableLabel="Tabla de planes"
         />
 
         <AdminEditModal

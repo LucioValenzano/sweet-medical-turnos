@@ -72,6 +72,7 @@ export default function RegistroPaciente() {
             value={form.nombre}
             onChange={handleChange}
             required
+            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-usuario">Nombre de usuario</label>
@@ -83,6 +84,7 @@ export default function RegistroPaciente() {
             value={form.usuario}
             onChange={handleChange}
             required
+            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-password">Contraseña</label>
@@ -95,6 +97,7 @@ export default function RegistroPaciente() {
             onChange={handleChange}
             minLength={6}
             required
+            aria-describedby={error ? "registro-error" : undefined}
           />
 
           <label htmlFor="registro-dni">DNI</label>
@@ -109,6 +112,7 @@ export default function RegistroPaciente() {
             pattern="\d+"
             title="Solo números"
             required
+            aria-describedby={error ? "registro-error" : undefined}
           />
 
           {error && (
@@ -117,13 +121,13 @@ export default function RegistroPaciente() {
             </p>
           )}
 
-          <button type="submit" disabled={loading} aria-busy={loading}>
+          <button type="submit" disabled={loading} aria-busy={loading} aria-label="Registrarse como paciente">
             {loading ? "Registrando..." : "Registrarse"}
           </button>
         </form>
 
         <p className="login-footer">
-          ¿Ya tenés cuenta? <Link to="/login">Iniciar sesión</Link>
+          ¿Ya tenés cuenta? <Link to="/login" aria-label="Ir a iniciar sesión">Iniciar sesión</Link>
         </p>
       </div>
     </div>

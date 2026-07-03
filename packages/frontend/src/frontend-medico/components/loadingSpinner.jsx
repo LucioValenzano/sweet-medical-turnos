@@ -6,6 +6,9 @@ export default function LoadingSpinner({ small = false }) {
       className={`loading-spinner ${
         small ? "loading-spinner-small" : ""
       }`}
+      role="status"
+      aria-live="polite"
+      aria-label={small ? "Procesando" : "Cargando"}
     />
   );
 }

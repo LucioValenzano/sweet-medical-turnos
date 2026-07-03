@@ -43,7 +43,7 @@ export default function AltaMedico() {
         <h1>Alta de médico</h1>
 
         {altaOk ? (
-          <div className="admin-form admin-form-success">
+          <div className="admin-form admin-form-success" role="status">
             <p>Médico dado de alta.</p>
             <p>
               <strong>Nombre:</strong> {altaOk.medico}
@@ -54,20 +54,29 @@ export default function AltaMedico() {
             <p>
               <strong>Contraseña:</strong> {altaOk.password}
             </p>
-            <button type="button" onClick={() => setAltaOk(null)}>
+            <button
+              type="button"
+              onClick={() => setAltaOk(null)}
+              aria-label="Dar de alta otro médico"
+              title="Dar de alta otro médico"
+            >
               Dar de alta otro
             </button>
           </div>
         ) : (
           <form className="admin-form" onSubmit={handleSubmit}>
-            <input type="text" name="usuario" placeholder="Usuario" required />
-            <input type="password" name="password" placeholder="Contraseña" required minLength={6} />
-            <input type="text" name="matricula" placeholder="Matrícula" required />
-            <input type="text" name="nombre" placeholder="Nombre completo" required />
+            <label htmlFor="alta-medico-usuario" className="sr-only">Usuario</label>
+            <input id="alta-medico-usuario" type="text" name="usuario" placeholder="Usuario" required aria-label="Usuario" />
+            <label htmlFor="alta-medico-password" className="sr-only">Contraseña</label>
+            <input id="alta-medico-password" type="password" name="password" placeholder="Contraseña" required minLength={6} aria-label="Contraseña" />
+            <label htmlFor="alta-medico-matricula" className="sr-only">Matrícula</label>
+            <input id="alta-medico-matricula" type="text" name="matricula" placeholder="Matrícula" required aria-label="Matrícula" />
+            <label htmlFor="alta-medico-nombre" className="sr-only">Nombre completo</label>
+            <input id="alta-medico-nombre" type="text" name="nombre" placeholder="Nombre completo" required aria-label="Nombre completo" />
 
-            {error ? <p className="login-error">{error}</p> : null}
+            {error ? <p className="login-error" role="alert">{error}</p> : null}
 
-            <button type="submit" disabled={loading}>
+            <button type="submit" disabled={loading} aria-busy={loading} aria-label="Dar de alta médico">
               {loading ? "Guardando..." : "Dar de alta"}
             </button>
           </form>

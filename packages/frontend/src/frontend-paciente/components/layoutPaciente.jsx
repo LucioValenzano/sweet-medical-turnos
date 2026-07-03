@@ -97,7 +97,7 @@ export default function PacienteLayout({ children }) {
           />
         </div>
 
-        <main className="portal-content">{children}</main>
+        <main className="portal-content" aria-label="Contenido principal del paciente">{children}</main>
       </div>
     </Box>
   );

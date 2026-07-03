@@ -9,18 +9,22 @@ export default function AdminDataTable({
   editable = true,
   deletable = true,
   deleteLabel = "Eliminar",
+  tableLabel = "Tabla de datos administrativos",
 }) {
   const showActions = editable || deletable;
 
   return (
     <div className="admin-table-wrapper">
-      <table className="admin-table">
+      <table className="admin-table" aria-label={tableLabel}>
+        <caption className="sr-only">{tableLabel}</caption>
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column.key}>{column.label}</th>
+              <th key={column.key} scope="col">
+                {column.label}
+              </th>
             ))}
-            {showActions ? <th>Acciones</th> : null}
+            {showActions ? <th scope="col">Acciones</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -46,6 +50,7 @@ export default function AdminDataTable({
                         className="admin-table-edit-btn"
                         onClick={() => onEdit(row)}
                         aria-label="Editar registro"
+                        title="Editar registro"
                       >
                         <EditIcon fontSize="small" />
                         <span>Editar</span>
@@ -57,6 +62,7 @@ export default function AdminDataTable({
                         className="admin-table-delete-btn"
                         onClick={() => onDelete(row)}
                         aria-label="Eliminar registro"
+                        title="Eliminar registro"
                       >
                         <DeleteIcon fontSize="small" />
                         <span>{deleteLabel}</span>

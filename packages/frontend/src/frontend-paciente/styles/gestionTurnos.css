@@ -87,7 +87,6 @@
 .paciente-nav__link:hover,
 .paciente-nav__link:focus-visible {
   background: #f1f4f8;
-  outline: none;
 }
 
 .paciente-nav__link--active {
@@ -309,7 +308,7 @@
   border-radius: 6px;
   cursor: pointer;
   font-weight: 800;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 14px;
 }
 
@@ -323,7 +322,7 @@
 .turno-card__action:hover,
 .turno-card__action:focus-visible {
   background: #fff3f5;
-  outline: 3px solid rgba(200, 16, 46, 0.16);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -349,7 +348,7 @@
 }
 
 .button:focus-visible {
-  outline: 3px solid rgba(200, 16, 46, 0.22);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 

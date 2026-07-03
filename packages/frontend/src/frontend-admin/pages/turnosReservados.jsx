@@ -101,10 +101,15 @@ export default function TurnosReservados() {
           <p className="admin-page-subtitle">Vista conectada al backend.</p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {loading ? <p>Cargando turnos...</p> : null}
+        {error ? <p className="login-error" role="alert">{error}</p> : null}
+        {loading ? <p role="status">Cargando turnos...</p> : null}
 
-        <AdminDataTable columns={COLUMNS} rows={turnos} editable={false} />
+        <AdminDataTable
+          columns={COLUMNS}
+          rows={turnos}
+          editable={false}
+          tableLabel="Tabla de turnos reservados"
+        />
       </div>
     </Layout>
   );

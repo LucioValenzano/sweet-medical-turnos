@@ -18,9 +18,16 @@
 
 .filtros select {
   min-width: 220px;
+  min-height: 44px;
   padding: 0.7rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+}
+
+.filtros select:focus-visible,
+.medico-action:focus-visible,
+.medico-secondary-action:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .medico-server-error {
@@ -46,4 +53,3 @@
 .medico-action .MuiSvgIcon-root {
   font-size: 22px;
 }
-

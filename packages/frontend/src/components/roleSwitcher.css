@@ -56,7 +56,6 @@
 .role-card:focus-visible {
   border-color: var(--color-primary);
   box-shadow: 0 16px 34px rgba(165, 49, 49, 0.14);
-  outline: none;
   transform: translateY(-2px);
 }
 

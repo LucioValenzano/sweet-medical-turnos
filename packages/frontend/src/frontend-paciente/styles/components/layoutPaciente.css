@@ -40,6 +40,13 @@
   border: 0;
   background: rgba(15, 23, 42, 0.34);
 }
+
+.pac-layout-backdrop:focus-visible,
+.pac-topbar-menu-button:focus-visible,
+.pac-topbar-icon-button:focus-visible,
+.pac-sidebar-link:focus-visible {
+  box-shadow: var(--focus-ring);
+}
 .pac-content {
   min-height: calc(100vh - 60px);
   padding: 2rem;
@@ -87,6 +94,7 @@
   color: var(--color-white);
   border: none;
   border-radius: 8px;
+  min-height: 44px;
   padding: 6px 14px;
   font-size: 0.85rem;
   font-weight: 500;
@@ -183,6 +191,7 @@
   border-radius: 0;
   transition: all 0.2s ease;
   font-weight: 500;
+  min-height: 44px;
   margin-top: 0.7rem;
   background: none;
   border: none;

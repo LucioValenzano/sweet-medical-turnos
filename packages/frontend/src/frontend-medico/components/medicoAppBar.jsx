@@ -22,7 +22,7 @@ export default function MedicoAppBar({
       <RoleSwitcherDropdown />
       <IconButton
         size="large"
-        aria-label="Notificaciones"
+        aria-label={`${notificacionesSinLeer} notificaciones médicas sin leer`}
         className="portal-topbar-icon-button"
         onClick={() => navigate("/notificaciones")}
       >
@@ -34,6 +34,7 @@ export default function MedicoAppBar({
         size="large"
         edge="end"
         aria-label="Cuenta del usuario"
+        aria-haspopup="menu"
         onClick={onProfileClick}
         className="portal-topbar-icon-button"
       >
@@ -45,7 +46,7 @@ export default function MedicoAppBar({
   const mobileMenuItems = (
     <>
       <MenuItem onClick={() => navigate("/notificaciones")}>
-        <IconButton size="large" aria-label="Notificaciones" color="inherit">
+        <IconButton size="large" aria-label="Abrir notificaciones" color="inherit">
           <Badge badgeContent={notificacionesSinLeer || null} color="error">
             <NotificationsNoneOutlinedIcon />
           </Badge>
@@ -57,7 +58,7 @@ export default function MedicoAppBar({
           onProfileClick?.();
         }}
       >
-        <IconButton size="large" aria-label="Cuenta del usuario" color="inherit">
+        <IconButton size="large" aria-label="Abrir perfil" color="inherit">
           <AccountCircle />
         </IconButton>
         <p>Perfil</p>

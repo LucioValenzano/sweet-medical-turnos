@@ -7,6 +7,7 @@ export default function Notificaciones() {
     <Layout>
       <NotificationsBoard
         service={notificacionesService}
+        title="Notificaciones médicas"
         subtitle="Consulta y administra las notificaciones de tu perfil medico."
       />
     </Layout>

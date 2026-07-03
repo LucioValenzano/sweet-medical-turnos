@@ -11,6 +11,7 @@
   z-index: 3000;
   font-weight: 600;
   animation: slideDown 0.3s ease;
+  line-height: 1.45;
 }
 .alert-notification p {
   margin: 0;

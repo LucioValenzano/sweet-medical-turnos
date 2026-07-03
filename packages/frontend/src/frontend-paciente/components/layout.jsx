@@ -40,7 +40,7 @@ export default function Layout({ children }) {
           <Sidebar />
         </div>
 
-        <main className="content">{children}</main>
+        <main className="content" aria-label="Contenido principal del paciente">{children}</main>
       </div>
     </Box>
   );

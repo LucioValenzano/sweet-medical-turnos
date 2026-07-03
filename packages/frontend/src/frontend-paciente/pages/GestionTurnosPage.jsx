@@ -118,7 +118,7 @@ function GestionTurnosPage() {
           ) : error && turnos.length === 0 ? (
             <div className="error-panel">
               <p>{error}</p>
-              <button className="button button--primary" type="button" onClick={cargarTurnos}>
+              <button className="button button--primary" type="button" onClick={cargarTurnos} aria-label="Reintentar carga de turnos">
                 Reintentar
               </button>
             </div>

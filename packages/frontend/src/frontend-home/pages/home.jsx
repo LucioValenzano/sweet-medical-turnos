@@ -23,13 +23,23 @@ export default function Home() {
 
           <div className="home-actions">
             <NavLink to="/login">
-              <Button variant="contained" className="home-primary-button">
+              <Button
+                variant="contained"
+                className="home-primary-button"
+                aria-label="Ir a iniciar sesión"
+                title="Ir a iniciar sesión"
+              >
                 Iniciar sesión
               </Button>
             </NavLink>
 
             <NavLink to="/register">
-              <Button variant="outlined" className="home-secondary-button">
+              <Button
+                variant="outlined"
+                className="home-secondary-button"
+                aria-label="Ir al registro de paciente"
+                title="Ir al registro de paciente"
+              >
                 Registrarme
               </Button>
             </NavLink>

@@ -8,6 +8,7 @@ function FeedbackMessage({ type = "info", children }) {
       className={`feedback feedback--${type}`}
       role={type === "error" ? "alert" : "status"}
       aria-live={type === "error" ? "assertive" : "polite"}
+      aria-atomic="true"
     >
       {children}
     </div>

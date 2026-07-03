@@ -31,6 +31,7 @@ export default function CrudForm({
                   value={formData[input.name] || ""}
                   onChange={onChange}
                   disabled={isEditing && input.disabledOnEdit}
+                  aria-required={Boolean(input.required)}
                   aria-invalid={Boolean(errors[input.name])}
                   aria-describedby={errors[input.name] ? errorId : undefined}
                 >
@@ -51,6 +52,7 @@ export default function CrudForm({
                   onChange={onChange}
                   placeholder={input.label}
                   disabled={isEditing && input.disabledOnEdit}
+                  aria-required={Boolean(input.required)}
                   aria-invalid={Boolean(errors[input.name])}
                   aria-describedby={errors[input.name] ? errorId : undefined}
                 />
@@ -67,7 +69,7 @@ export default function CrudForm({
       </div>
 
       <div className="medico-form-actions">
-        <button type="submit" className="medico-form-submit">
+        <button type="submit" className="medico-form-submit" aria-label={isEditing ? "Guardar cambios" : "Guardar registro"}>
           {isEditing ? "Guardar cambios" : "Guardar"}
         </button>
 
@@ -75,6 +77,7 @@ export default function CrudForm({
           type="button"
           onClick={onCancel}
           className="medico-form-cancel"
+          aria-label="Cancelar edición"
         >
           Cancelar
         </button>

@@ -74,7 +74,7 @@ export default function Login() {
         </form>
 
         <p className="login-footer">
-          ¿No tenés cuenta? <Link to="/register">Registrate</Link>
+          ¿No tenés cuenta? <Link to="/register" aria-label="Ir al registro de paciente">Registrate</Link>
         </p>
       </div>
     </div>

@@ -41,6 +41,7 @@
 }
 
 .home-actions a {
+  display: inline-flex;
   text-decoration: none;
 }
 
@@ -51,6 +52,12 @@
 .home-secondary-button {
   border-color: var(--color-primary) !important;
   color: var(--color-primary) !important;
+}
+
+.home-primary-button:focus-visible,
+.home-secondary-button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .home-hero-card,

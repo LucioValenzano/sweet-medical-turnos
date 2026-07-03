@@ -12,6 +12,7 @@
   border: none;
   border-radius: var(--radius);
   cursor: pointer;
+  min-height: 44px;
   transition: 0.2s;
 }
 
@@ -35,6 +36,11 @@
 
 .medico-secondary-action:hover {
   background: var(--color-background);
+}
+
+.medico-action:focus-visible,
+.medico-secondary-action:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .card-container {

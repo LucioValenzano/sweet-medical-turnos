@@ -13,29 +13,29 @@ export default function Sidebar() {
         <h2>Portal Paciente</h2>
       </div>
 
-      <nav>
-        <NavLink className="sidebar-link" to="/paciente/perfil">
+      <nav aria-label="Navegación del paciente">
+        <NavLink className="sidebar-link" to="/paciente/perfil" aria-label="Ir a datos personales">
           <AccountBoxIcon className="sidebar-link-icon" />
           Datos personales
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/paciente/busqueda">
+        <NavLink className="sidebar-link" to="/paciente/busqueda" aria-label="Ir a buscar turnos">
           <SearchIcon className="sidebar-link-icon" />
           Buscar turnos
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/paciente/turnos">
+        <NavLink className="sidebar-link" to="/paciente/turnos" aria-label="Ir a mis turnos">
           <EventAvailableIcon className="sidebar-link-icon" />
           Mis turnos
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/paciente/registro-manual">
+        <NavLink className="sidebar-link" to="/paciente/registro-manual" aria-label="Ir a registro manual">
           <PersonAddAlt1Icon className="sidebar-link-icon" />
           Registro manual
         </NavLink>
 
         <div className="sidebar-divider">
-          <NavLink to="/roles" className="sidebar-link">
+          <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
             <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
             <span>Cambiar rol</span>
           </NavLink>
