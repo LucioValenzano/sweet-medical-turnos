@@ -8,7 +8,7 @@ import { sedesService } from "../services/sedesService";
 import "../styles/pages/medico.css";
 import "../styles/pages/turnos.css";
 import "../styles/pages/estados.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 export default function Turnos() {
   const [turnos, setTurnos] = useState([]);
@@ -16,7 +16,6 @@ export default function Turnos() {
   const [paginacion, setPaginacion] = useState(null);
   const [numeroPagina, setNumeroPagina] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState("");
   const [sedesOptions, setSedesOptions] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
@@ -46,7 +45,6 @@ export default function Turnos() {
   const cargarTurnos = useCallback(async () => {
     try {
       setLoading(true);
-      setServerError("");
 
       const data = await turnosService.obtener({
         numeroPagina,
@@ -57,7 +55,7 @@ export default function Turnos() {
       setTurnos(data.turnos);
       setPaginacion(data.paginacion);
     } catch (error) {
-      setServerError(error.message);
+      showAlert("error", error.message);
     } finally {
       setLoading(false);
     }
@@ -69,7 +67,7 @@ export default function Turnos() {
         const sedes = await sedesService.obtener();
         setSedesOptions(sedes);
       } catch (error) {
-        setServerError(error.message);
+        showAlert("error", error.message);
       }
     };
 
@@ -79,16 +77,6 @@ export default function Turnos() {
   useEffect(() => {
     cargarTurnos();
   }, [cargarTurnos]);
-
-  useEffect(() => {
-    if (!serverError) return;
-
-    const timer = setTimeout(() => {
-      setServerError("");
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [serverError]);
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
@@ -128,7 +116,6 @@ export default function Turnos() {
 
     try {
       setProcessingTurnoId(turnoSeleccionado.id);
-      setServerError("");
 
       await turnosService.cancelar(
         turnoSeleccionado.id,
@@ -146,7 +133,6 @@ export default function Turnos() {
       await cargarTurnos();
     } catch (error) {
       showAlert("error", error.message);
-      setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
     }
@@ -167,7 +153,6 @@ export default function Turnos() {
 
     try {
       setProcessingTurnoId(turno.id);
-      setServerError("");
 
       await turnosService.realizar(turno.id);
       showAlert(
@@ -177,7 +162,6 @@ export default function Turnos() {
       await cargarTurnos();
     } catch (error) {
       showAlert("error", error.message);
-      setServerError(error.message);
     } finally {
       setProcessingTurnoId(null);
     }
@@ -261,12 +245,6 @@ export default function Turnos() {
             Consultá, filtrá y gestioná los turnos médicos programados.
           </p>
 
-        {serverError && (
-          <div className="medico-server-error">
-            {serverError}
-          </div>
-        )}
-
         <TurnosFiltros
           filtros={filtros}
           sedesOptions={sedesOptions}
@@ -281,18 +259,19 @@ export default function Turnos() {
         ) : (
           <>
             <div className="medico-table-wrapper">
-              <table className="medico-table">
+              <table className="medico-table" aria-label="Tabla de turnos médicos">
+                <caption className="sr-only">Tabla de turnos médicos</caption>
                 <thead>
                   <tr>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Profesional</th>
-                    <th>Paciente</th>
-                    <th>Servicio</th>
-                    <th>Sede</th>
-                    <th>Costo paciente</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hora</th>
+                    <th scope="col">Profesional</th>
+                    <th scope="col">Paciente</th>
+                    <th scope="col">Servicio</th>
+                    <th scope="col">Sede</th>
+                    <th scope="col">Costo paciente</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
                   </tr>
                 </thead>
 
@@ -323,6 +302,8 @@ export default function Turnos() {
                               turno.estado === "CANCELADO" ||
                               turno.estado === "REALIZADO"
                             }
+                            aria-label={`Cancelar turno de ${turno.paciente}`}
+                            title={`Cancelar turno de ${turno.paciente}`}
                           >
                             {processingTurnoId === turno.id ? (
                               <LoadingSpinner small />
@@ -342,6 +323,8 @@ export default function Turnos() {
                                 turno.estado !== "CONFIRMADO"
                               )
                             }
+                            aria-label={`Marcar turno de ${turno.paciente} como realizado`}
+                            title={`Marcar turno de ${turno.paciente} como realizado`}
                           >
                             {processingTurnoId === turno.id ? (
                               <LoadingSpinner small />
@@ -359,12 +342,13 @@ export default function Turnos() {
 
             {paginacion && (
               <div className="turnos-paginacion">
-                <div className="turnos-paginacion-controles">
+                <div className="turnos-paginacion-controles" role="navigation" aria-label="Paginación de turnos">
                   <button
                     type="button"
                     className="medico-secondary-action"
                     onClick={irPaginaAnterior}
                     disabled={numeroPagina === 1}
+                    aria-label="Ir a la página anterior"
                   >
                     Anterior
                   </button>
@@ -390,6 +374,7 @@ export default function Turnos() {
                         }`}
                         onClick={() => irAPagina(pagina)}
                         aria-current={pagina === numeroPagina ? "page" : undefined}
+                        aria-label={`Ir a la página ${pagina}`}
                       >
                         {pagina}
                       </button>
@@ -401,6 +386,7 @@ export default function Turnos() {
                     className="medico-secondary-action"
                     onClick={irPaginaSiguiente}
                     disabled={numeroPagina === paginacion.totalPaginas}
+                    aria-label="Ir a la página siguiente"
                   >
                     Siguiente
                   </button>
@@ -424,7 +410,4 @@ export default function Turnos() {
     </Layout>
   );
 }
-
-
-
 

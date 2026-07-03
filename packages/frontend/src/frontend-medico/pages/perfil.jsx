@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 import { perfilService } from "../services/perfilService";
 import "../styles/pages/medico.css";
 import "../styles/pages/perfil.css";
@@ -25,7 +25,6 @@ export default function Perfil() {
   const [turnos, setTurnos] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState("");
 
   const [alert, setAlert] = useState({
     type: "",
@@ -90,8 +89,6 @@ export default function Perfil() {
 
   const cargarTurnos = useCallback(async () => {
     try {
-      setServerError("");
-
       const data = await turnosService.obtener({
         numeroPagina: 1,
         limitePorPagina: 10,
@@ -104,7 +101,6 @@ export default function Perfil() {
 
       setTurnos(data.turnos);
     } catch (error) {
-      setServerError(error.message);
       showAlert("error", error.message);
     }
   }, []);
@@ -117,13 +113,11 @@ export default function Perfil() {
     const cargarPerfil = async () => {
       try {
         setLoading(true);
-        setServerError("");
 
         const data = await perfilService.obtener();
 
         setMedico(data);
       } catch (error) {
-        setServerError(error.message);
         showAlert("error", error.message);
       } finally {
         setLoading(false);
@@ -132,16 +126,6 @@ export default function Perfil() {
 
     cargarPerfil();
   }, []);
-
-  useEffect(() => {
-    if (!serverError) return;
-
-    const timer = setTimeout(() => {
-      setServerError("");
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [serverError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -154,8 +138,6 @@ export default function Perfil() {
 
   const handleGuardar = async () => {
     try {
-      setServerError("");
-
       const data = await perfilService.actualizar(medico);
 
       setMedico(data);
@@ -164,7 +146,6 @@ export default function Perfil() {
 
       showAlert("success", "Perfil actualizado correctamente.");
     } catch (error) {
-      setServerError(error.message);
       showAlert("error", error.message);
     }
   };
@@ -211,16 +192,12 @@ export default function Perfil() {
             sx={{
               backgroundColor: "var(--color-primary)",
             }}
+            aria-label={editando ? "Guardar cambios del perfil" : "Editar perfil"}
+            title={editando ? "Guardar cambios del perfil" : "Editar perfil"}
           >
             {editando ? "Guardar Cambios" : "Editar Perfil"}
           </Button>
         </div>
-
-        {serverError && (
-          <div className="medico-server-error">
-            {serverError}
-          </div>
-        )}
 
         <div className="perfil-content">
           <section className="perfil-data-card">
@@ -241,15 +218,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Nombre</label>
+              <label htmlFor="perfil-nombre">Nombre</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-nombre"
                   type="text"
                   name="nombre"
                   value={medico.nombre}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Nombre del médico"
                 />
 
                 <PersonOutlineIcon className="perfil-input-icon" />
@@ -257,15 +236,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Matricula</label>
+              <label htmlFor="perfil-matricula">Matricula</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-matricula"
                   type="text"
                   name="matricula"
                   value={medico.matricula}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Matrícula del médico"
                 />
 
                 <BadgeOutlinedIcon className="perfil-input-icon" />
@@ -273,15 +254,17 @@ export default function Perfil() {
             </div>
 
             <div className="perfil-field">
-              <label>Usuario</label>
+              <label htmlFor="perfil-usuario">Usuario</label>
 
               <div className="perfil-input-wrapper">
                 <input
+                  id="perfil-usuario"
                   type="text"
                   name="usuario"
                   value={medico.usuario}
                   onChange={handleChange}
                   disabled={!editando}
+                  aria-label="Usuario del médico"
                 />
 
                 <AccountCircleOutlinedIcon className="perfil-input-icon" />
@@ -340,6 +323,8 @@ export default function Perfil() {
                 variant="outlined"
                 className="perfil-summary-button"
                 color="error"
+                aria-label="Ver mi agenda"
+                title="Ver mi agenda"
               >
                 Ver mi agenda
               </Button>

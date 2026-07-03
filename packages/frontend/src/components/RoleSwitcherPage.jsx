@@ -40,7 +40,7 @@ export default function RoleSwitcherPage() {
             const Icon = role.icon;
 
             return (
-              <Link className="role-card" key={role.title} to={role.to}>
+              <Link className="role-card" key={role.title} to={role.to} aria-label={`Ingresar a ${role.title}`}>
                 <span className="role-card-icon" aria-hidden="true">
                   <Icon />
                 </span>

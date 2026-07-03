@@ -1,1 +1,7 @@
 @import "../../frontend-medico/styles/components/sidebar.css";
+
+.portal-layout-backdrop:focus-visible,
+.portal-topbar-menu-button:focus-visible,
+.portal-topbar-icon-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}

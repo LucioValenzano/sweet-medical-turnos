@@ -28,6 +28,7 @@ export default function PortalAppBar({
 
   const mobileMenuId = "portal-account-menu-mobile";
   const hasMobileMenu = mobileMenuItems || onProfileClick;
+  const menuButtonControls = hasMobileMenu && isMobileMenuOpen ? mobileMenuId : undefined;
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -71,8 +72,9 @@ export default function PortalAppBar({
               <IconButton
                 size="large"
                 aria-label="Más opciones"
-                aria-controls={mobileMenuId}
+                aria-controls={menuButtonControls}
                 aria-haspopup="true"
+                aria-expanded={isMobileMenuOpen ? "true" : "false"}
                 onClick={handleMobileMenuOpen}
                 color="inherit"
                 className="portal-topbar-icon-button"
@@ -104,7 +106,7 @@ export default function PortalAppBar({
                 onProfileClick();
               }}
             >
-              <IconButton size="large" color="inherit">
+              <IconButton size="large" color="inherit" aria-label="Abrir perfil">
                 <AccountCircle />
               </IconButton>
               <p>Perfil</p>

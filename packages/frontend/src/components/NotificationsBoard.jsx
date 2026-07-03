@@ -3,7 +3,7 @@ import Button from "@mui/material/Button";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import AlertNotification from "../frontend-medico/components/alertNotification";
+import AlertNotification from "./alertNotification";
 import CrudDataTable from "../frontend-medico/components/crudDataTable";
 import LoadingSpinner from "../frontend-medico/components/loadingSpinner";
 import "../frontend-medico/styles/pages/medico.css";
@@ -122,6 +122,8 @@ export default function NotificationsBoard({
         size="small"
         startIcon={expanded ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
         onClick={() => abrirOCerrarMensaje(item)}
+        aria-label={expanded ? "Ocultar mensaje de la notificación" : "Ver mensaje de la notificación"}
+        title={expanded ? "Ocultar mensaje de la notificación" : "Ver mensaje de la notificación"}
       >
         {expanded ? "Ocultar mensaje" : "Ver mensaje"}
       </Button>
@@ -199,6 +201,7 @@ export default function NotificationsBoard({
               showActions={false}
               expandedRowKey={expandedNotificationId}
               expandedRowRender={renderMensajeExpandido}
+              tableLabel="Tabla de notificaciones"
             />
           )}
         </div>

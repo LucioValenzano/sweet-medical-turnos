@@ -3,7 +3,7 @@ import Button from "@mui/material/Button";
 import CrudForm from "./crudForm";
 import CrudDataTable from "./crudDataTable";
 import LoadingSpinner from "./loadingSpinner";
-import AlertNotification from "./alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 import "../styles/pages/medico.css";
 import "../styles/components/crudTable.css";
@@ -31,7 +31,6 @@ export default function CrudTable({
     const [editingIndex, setEditingIndex] = useState(null);
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
-    const [serverError, setServerError] = useState("");
 
     const [alert, setAlert] = useState({
         type: "",
@@ -62,7 +61,6 @@ export default function CrudTable({
 
             setItems(data);
         } catch (error) {
-            setServerError(error.message);
             showAlert("error", error.message);
         } finally {
             setLoading(false);
@@ -71,16 +69,6 @@ export default function CrudTable({
 
         cargarDatos();
     }, [service]);
-
-    useEffect(() => {
-        if (!serverError) return;
-
-        const timer = setTimeout(() => {
-        setServerError("");
-        }, 5000);
-
-        return () => clearTimeout(timer);
-    }, [serverError]);
 
     const resetForm = () => {
         setFormData({});
@@ -149,8 +137,6 @@ export default function CrudTable({
         if (!validateForm()) return;
 
         try {
-        setServerError("");
-
         if (service) {
             if (isEditing) {
             const itemId = items[editingIndex].id;
@@ -215,8 +201,6 @@ export default function CrudTable({
 
     const handleDelete = async (index) => {
         try {
-        setServerError("");
-
         if (service) {
             const itemId = items[index].id;
 
@@ -295,6 +279,8 @@ export default function CrudTable({
                         backgroundColor:
                             "var(--color-primary)",
                         }}
+                        aria-label={showForm ? "Cancelar formulario" : buttonText}
+                        title={showForm ? "Cancelar formulario" : buttonText}
                     >
                         {showForm ? "Cancelar" : buttonText}
                     </Button>
@@ -354,6 +340,7 @@ export default function CrudTable({
                 onDelete={handleDelete}
                 showActions={showActions}
                 mapa={mapa}
+                tableLabel={`Tabla de ${title.toLowerCase()}`}
                 />
             )}
             </div>

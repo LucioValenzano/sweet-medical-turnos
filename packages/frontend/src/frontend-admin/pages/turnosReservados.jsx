@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import AdminDataTable from "../components/adminDataTable";
 import { adminService } from "../services/adminService";
@@ -95,16 +96,21 @@ export default function TurnosReservados() {
 
   return (
     <Layout>
+      <AlertNotification type="error" message={error} />
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Turnos reservados</h1>
           <p className="admin-page-subtitle">Vista conectada al backend.</p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {loading ? <p>Cargando turnos...</p> : null}
+        {loading ? <p role="status">Cargando turnos...</p> : null}
 
-        <AdminDataTable columns={COLUMNS} rows={turnos} editable={false} />
+        <AdminDataTable
+          columns={COLUMNS}
+          rows={turnos}
+          editable={false}
+          tableLabel="Tabla de turnos reservados"
+        />
       </div>
     </Layout>
   );

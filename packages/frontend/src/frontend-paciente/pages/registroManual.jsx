@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import Loader from "../components/Loader";
 import { pacienteService } from "../services/pacienteService";
@@ -74,6 +75,10 @@ export default function RegistroManualPaciente() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error ? "error" : feedback ? "success" : "success"}
+        message={error || feedback}
+      />
       <div className="paciente-page">
         <header className="paciente-page-header">
           <div>
@@ -83,17 +88,6 @@ export default function RegistroManualPaciente() {
             </p>
           </div>
         </header>
-
-        {feedback ? (
-          <div className="paciente-feedback paciente-feedback--success" role="status">
-            {feedback}
-          </div>
-        ) : null}
-        {error ? (
-          <div className="paciente-feedback paciente-feedback--error" role="alert">
-            {error}
-          </div>
-        ) : null}
 
         <form className="paciente-card" onSubmit={handleSubmit}>
           {loading ? (
@@ -146,7 +140,7 @@ export default function RegistroManualPaciente() {
               </div>
 
               <div className="paciente-actions">
-                <button className="paciente-button paciente-button--primary" type="submit" disabled={saving}>
+                <button className="paciente-button paciente-button--primary" type="submit" disabled={saving} aria-busy={saving} aria-label="Registrar paciente">
                   {saving ? "Registrando..." : "Registrar paciente"}
                 </button>
               </div>

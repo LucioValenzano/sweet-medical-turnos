@@ -112,7 +112,7 @@ export default function Layout({ children }) {
           />
         </div>
 
-        <main className="portal-content">{children}</main>
+        <main className="portal-content" aria-label="Contenido principal médico">{children}</main>
       </div>
     </Box>
   );

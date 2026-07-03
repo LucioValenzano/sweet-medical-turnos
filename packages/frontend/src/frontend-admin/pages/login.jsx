@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AlertNotification from "../../components/alertNotification";
 import PortalLogo from "../../components/PortalLogo";
 import { authService } from "../../services/authService";
 import "../styles/login.css";
@@ -28,13 +29,20 @@ export default function Login() {
 
   return (
     <div className="login-page">
+      <AlertNotification type="error" message={error} />
       <div className="login-card">
+        <Link to="/" className="login-home-link">
+          ← Volver al inicio
+        </Link>
+
         <PortalLogo className="portal-auth-logo" />
         <h1>Iniciar sesión</h1>
         <p>Ingresá con tu usuario y contraseña</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <label htmlFor="login-usuario">Usuario</label>
           <input
+            id="login-usuario"
             type="text"
             placeholder="Usuario"
             value={usuario}
@@ -43,7 +51,9 @@ export default function Login() {
             autoComplete="username"
           />
 
+          <label htmlFor="login-password">Contraseña</label>
           <input
+            id="login-password"
             type="password"
             placeholder="Contraseña"
             value={password}
@@ -52,15 +62,13 @@ export default function Login() {
             autoComplete="current-password"
           />
 
-          {error && <p className="login-error">{error}</p>}
-
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading} aria-busy={loading}>
             {loading ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
 
         <p className="login-footer">
-          ¿No tenés cuenta? <Link to="/register">Registrate</Link>
+          ¿No tenés cuenta? <Link to="/register" aria-label="Ir al registro de paciente">Registrate</Link>
         </p>
       </div>
     </div>

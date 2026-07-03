@@ -22,6 +22,12 @@
   font-size: 16px;
 }
 
+.admin-form input:focus-visible,
+.admin-form select:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
 .admin-form select {
   width: 100%;
   padding: 0.9rem;
@@ -39,6 +45,7 @@
 
   border-radius: var(--radius);
 
+  min-height: 44px;
   padding: 0.9rem;
 
   cursor: pointer;

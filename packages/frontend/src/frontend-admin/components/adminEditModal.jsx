@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 
 export default function AdminEditModal({
   open,
@@ -83,6 +84,7 @@ export default function AdminEditModal({
 
   return (
     <div className="admin-modal-overlay" onClick={onClose} role="presentation">
+      <AlertNotification type="error" message={submitError} />
       <div
         className="admin-modal admin-modal-wide"
         onClick={(event) => event.stopPropagation()}
@@ -94,15 +96,17 @@ export default function AdminEditModal({
 
         <form className="admin-form admin-modal-form" onSubmit={handleSubmit}>
           {fields.map((field) => (
-            <label key={field.name} className="admin-field">
+            <label key={field.name} className="admin-field" htmlFor={`admin-field-${field.name}`}>
               <span>{field.label}</span>
               {field.hint ? <small className="admin-field-hint">{field.hint}</small> : null}
               {field.type === "select" ? (
                 <select
+                  id={`admin-field-${field.name}`}
                   name={field.name}
                   value={values[field.name] ?? ""}
                   onChange={handleChange}
                   required={field.required !== false}
+                  aria-required={field.required !== false}
                 >
                   <option value="">Seleccionar...</option>
                   {(field.options ?? []).map((option) => (
@@ -113,20 +117,24 @@ export default function AdminEditModal({
                 </select>
               ) : field.type === "textarea" ? (
                 <textarea
+                  id={`admin-field-${field.name}`}
                   name={field.name}
                   value={values[field.name] ?? ""}
                   onChange={handleChange}
                   required={field.required !== false}
+                  aria-required={field.required !== false}
                   placeholder={field.placeholder}
                   rows={field.rows ?? 5}
                 />
               ) : (
                 <input
+                  id={`admin-field-${field.name}`}
                   type={field.type || "text"}
                   name={field.name}
                   value={values[field.name] ?? ""}
                   onChange={handleChange}
                   required={field.required !== false && field.type !== "password"}
+                  aria-required={field.required !== false && field.type !== "password"}
                   placeholder={field.placeholder}
                   minLength={field.minLength}
                   pattern={field.pattern}
@@ -137,13 +145,19 @@ export default function AdminEditModal({
             </label>
           ))}
 
-          {submitError ? <p className="login-error">{submitError}</p> : null}
-
           <div className="admin-modal-actions">
-            <button type="button" className="admin-btn-secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="admin-btn-secondary"
+              onClick={onClose}
+              aria-label="Cancelar edición"
+              title="Cancelar edición"
+            >
               Cancelar
             </button>
-            <button type="submit">Guardar</button>
+            <button type="submit" aria-label="Guardar cambios" title="Guardar cambios">
+              Guardar
+            </button>
           </div>
         </form>
       </div>

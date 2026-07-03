@@ -21,30 +21,30 @@ export default function PacienteSidebar() {
       <div className="sidebar-header">
         <h2>Portal Paciente</h2>
       </div>
-      <nav>
-        <NavLink className="sidebar-link" to="/paciente/busqueda">
+      <nav aria-label="Navegación del paciente">
+        <NavLink className="sidebar-link" to="/paciente/busqueda" aria-label="Ir a buscar turnos">
           <SearchIcon />
           Buscar turnos
         </NavLink>
-        <NavLink className="sidebar-link" to="/paciente/mis-turnos">
+        <NavLink className="sidebar-link" to="/paciente/mis-turnos" aria-label="Ir a mis turnos">
           <CalendarMonthIcon />
           Mis turnos
         </NavLink>
-        <NavLink className="sidebar-link" to="/paciente/notificaciones">
+        <NavLink className="sidebar-link" to="/paciente/notificaciones" aria-label="Ir a notificaciones">
           <CircleNotificationsIcon />
           Notificaciones
         </NavLink>
-        <NavLink className="sidebar-link" to="/paciente/perfil">
+        <NavLink className="sidebar-link" to="/paciente/perfil" aria-label="Ir a mi perfil">
           <AccountBoxIcon />
           Mi perfil
         </NavLink>
         <div className="sidebar-divider">
-          <NavLink className="sidebar-link" to="/">
+          <NavLink className="sidebar-link" to="/" aria-label="Ir a ayuda">
             <HelpOutlineOutlinedIcon />
             Ayuda
           </NavLink>
         </div>
-        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout}>
+        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogoutIcon />
           Cerrar sesión
         </button>

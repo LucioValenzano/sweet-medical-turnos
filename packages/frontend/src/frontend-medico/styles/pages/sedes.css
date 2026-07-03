@@ -9,3 +9,7 @@
     max-width: 1200px;
     display: block;
 }
+
+.sedes-empty img {
+    height: auto;
+}

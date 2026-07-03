@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import { adminService } from "../services/adminService";
 import "../styles/gestion.css";
@@ -81,6 +82,10 @@ export default function GeneracionTurnos() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error ? "error" : mensaje ? "success" : "success"}
+        message={error || mensaje}
+      />
       <div className="admin-page">
         <header className="admin-page-header">
           <h1>Generación de turnos</h1>
@@ -90,17 +95,16 @@ export default function GeneracionTurnos() {
           </p>
         </header>
 
-        {error ? <p className="login-error">{error}</p> : null}
-        {mensaje ? <p className="admin-form-success">{mensaje}</p> : null}
-
         <div className="admin-panel">
           <form className="admin-form" onSubmit={generarParaMedico}>
             <label className="admin-field">
               <span>Médico</span>
               <select
+                id="generacion-turnos-medico"
                 value={medicoId}
                 onChange={(event) => setMedicoId(event.target.value)}
                 disabled={loading}
+                aria-label="Seleccionar médico"
               >
                 <option value="">Seleccionar médico...</option>
                 {medicos.map((medico) => (
@@ -114,29 +118,33 @@ export default function GeneracionTurnos() {
             <label className="admin-field">
               <span>Cantidad de días</span>
               <input
+                id="generacion-turnos-cantidad-dias"
                 type="number"
                 min="1"
                 max="365"
                 value={cantidadDias}
                 onChange={(event) => setCantidadDias(event.target.value)}
                 disabled={loading}
+                aria-label="Cantidad de días"
               />
             </label>
 
             <label className="admin-field">
               <span>Duración del turno (minutos)</span>
               <input
+                id="generacion-turnos-duracion"
                 type="number"
                 min="5"
                 max="240"
                 value={duracion}
                 onChange={(event) => setDuracion(event.target.value)}
                 disabled={loading}
+                aria-label="Duración del turno en minutos"
               />
             </label>
 
             <div className="admin-panel-actions">
-              <button type="submit" disabled={loading}>
+              <button type="submit" disabled={loading} aria-busy={loading} aria-label="Generar turnos para un médico">
                 {loading ? "Procesando..." : "Generar para médico"}
               </button>
               <button
@@ -144,6 +152,7 @@ export default function GeneracionTurnos() {
                 className="admin-btn-secondary"
                 onClick={generarParaTodos}
                 disabled={loading}
+                aria-label="Generar turnos para todos los médicos"
               >
                 Generar para todos
               </button>

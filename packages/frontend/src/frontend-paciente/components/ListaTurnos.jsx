@@ -26,7 +26,7 @@ function ListaTurnos({ estado, turnos, onCancelarTurno, turnoCancelandoId }) {
     <section className="turnos-section" aria-labelledby={`turnos-${estado}`}>
       <div className="turnos-section__header">
         <h2 id={`turnos-${estado}`}>{textos.title}</h2>
-        <span>{turnos.length}</span>
+        <span aria-label={`${turnos.length} turnos en ${textos.title.toLowerCase()}`}>{turnos.length}</span>
       </div>
 
       {turnos.length === 0 ? (
@@ -35,7 +35,7 @@ function ListaTurnos({ estado, turnos, onCancelarTurno, turnoCancelandoId }) {
           description={textos.emptyDescription}
         />
       ) : (
-        <div className="turnos-list">
+        <div className="turnos-list" aria-label={`Listado de ${textos.title.toLowerCase()}`}>
           {turnos.map((turno) => (
             <TurnoCard
               key={turno.id}

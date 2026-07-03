@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layout";
 import Loader from "../components/Loader";
 import { formatearFechaTurno } from "../utils/turnosFormatters";
@@ -77,6 +78,7 @@ export default function ReservarTurnos() {
 
   return (
     <Layout>
+      <AlertNotification type="success" message={feedback} />
       <div className="paciente-page">
         <header className="paciente-page-header">
           <div>
@@ -86,12 +88,6 @@ export default function ReservarTurnos() {
             </p>
           </div>
         </header>
-
-        {feedback ? (
-          <div className="paciente-feedback paciente-feedback--success" role="status">
-            {feedback}
-          </div>
-        ) : null}
 
         <div className="paciente-grid paciente-grid--two">
           <section className="paciente-card" aria-labelledby="buscar-turnos-title">
@@ -136,10 +132,10 @@ export default function ReservarTurnos() {
               </div>
 
               <div className="paciente-actions">
-                <button className="paciente-button paciente-button--secondary" type="button" onClick={() => setFiltros(filtrosIniciales)}>
+                <button className="paciente-button paciente-button--secondary" type="button" onClick={() => setFiltros(filtrosIniciales)} aria-label="Limpiar filtros">
                   Limpiar
                 </button>
-                <button className="paciente-button paciente-button--primary" type="submit">
+                <button className="paciente-button paciente-button--primary" type="submit" aria-label="Buscar turnos disponibles">
                   Buscar
                 </button>
               </div>
@@ -171,6 +167,7 @@ export default function ReservarTurnos() {
                           type="button"
                           onClick={() => agregarTurno(turno)}
                           disabled={yaSeleccionado}
+                          aria-label={yaSeleccionado ? `Turno de ${turno.profesional} ya preseleccionado` : `Preseleccionar turno de ${turno.profesional}`}
                         >
                           {yaSeleccionado ? "Preseleccionado" : "Preseleccionar"}
                         </button>
@@ -196,7 +193,7 @@ export default function ReservarTurnos() {
                     <strong>{turno.profesional}</strong>
                     <span>{formatearFechaTurno(turno.fecha)} - {turno.hora}</span>
                     <span>{formatearCosto(turno.costo)}</span>
-                    <button className="paciente-button paciente-button--secondary" type="button" onClick={() => quitarTurno(turno.id)}>
+                    <button className="paciente-button paciente-button--secondary" type="button" onClick={() => quitarTurno(turno.id)} aria-label={`Quitar turno de ${turno.profesional}`}>
                       Quitar
                     </button>
                   </div>

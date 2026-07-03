@@ -30,6 +30,10 @@
   border-radius: 0;
 }
 
+.medico-table tbody tr:focus-within {
+  background: var(--color-background);
+}
+
 .medico-table-actions {
   display: flex;
   gap: 0.8rem;
@@ -39,11 +43,17 @@
 .medico-edit-button,
 .medico-delete-button {
   border: none;
+  min-height: 44px;
   padding: 0.5rem 0.8rem;
   cursor: pointer;
   transition: 0.2s;
   font-size: 0.9rem;
   border-radius: 0;
+}
+
+.medico-edit-button:focus-visible,
+.medico-delete-button:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .medico-edit-button {

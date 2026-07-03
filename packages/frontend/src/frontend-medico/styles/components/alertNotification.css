@@ -17,6 +17,7 @@
   font-weight: 600;
 
   animation: slideDown 0.3s ease;
+  line-height: 1.45;
 }
 
 .alert-notification p {

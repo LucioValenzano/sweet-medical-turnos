@@ -72,7 +72,7 @@ export default function Layout({ children }) {
           />
         </div>
 
-        <main className="portal-content">{children}</main>
+        <main className="portal-content" aria-label="Contenido principal de administración">{children}</main>
       </div>
     </Box>
   );

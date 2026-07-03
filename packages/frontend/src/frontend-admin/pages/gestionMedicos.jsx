@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 
 import Layout from "../components/layout";
 
@@ -411,6 +412,7 @@ export default function GestionMedicos() {
   return (
 
     <Layout>
+      <AlertNotification type="error" message={error} />
 
       <div className="admin-page">
 
@@ -428,9 +430,7 @@ export default function GestionMedicos() {
 
 
 
-        {error ? <p className="login-error">{error}</p> : null}
-
-        {loading ? <p>Cargando médicos...</p> : null}
+        {loading ? <p role="status">Cargando médicos...</p> : null}
 
 
 
@@ -439,6 +439,7 @@ export default function GestionMedicos() {
           rows={medicos}
           onEdit={abrirEdicion}
           onDelete={handleDelete}
+          tableLabel="Tabla de cuentas de médicos"
         />
 
 
@@ -474,4 +475,3 @@ export default function GestionMedicos() {
   );
 
 }
-

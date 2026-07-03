@@ -6,10 +6,10 @@ function ConfirmacionCancelacion({ turno, onConfirmar, onCerrar, procesando }) {
   }
 
   return (
-    <div className="confirmacion" role="dialog" aria-modal="true" aria-labelledby="confirmacion-title">
+    <div className="confirmacion" role="dialog" aria-modal="true" aria-labelledby="confirmacion-title" aria-describedby="confirmacion-description">
       <div className="confirmacion__panel">
         <h2 id="confirmacion-title">Cancelar turno</h2>
-        <p>
+        <p id="confirmacion-description">
           Vas a cancelar el turno con <strong>{turno.profesional}</strong> el dia{" "}
           <strong>{formatearFechaTurno(turno.fecha)}</strong> a las{" "}
           <strong>{turno.hora}</strong>.
@@ -20,6 +20,7 @@ function ConfirmacionCancelacion({ turno, onConfirmar, onCerrar, procesando }) {
             type="button"
             onClick={onCerrar}
             disabled={procesando}
+            aria-label="Volver sin cancelar el turno"
           >
             Volver
           </button>
@@ -28,6 +29,8 @@ function ConfirmacionCancelacion({ turno, onConfirmar, onCerrar, procesando }) {
             type="button"
             onClick={onConfirmar}
             disabled={procesando}
+            aria-busy={procesando}
+            aria-label="Confirmar cancelación del turno"
           >
             {procesando ? "Cancelando..." : "Confirmar cancelacion"}
           </button>

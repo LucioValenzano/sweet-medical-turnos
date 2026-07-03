@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layoutPaciente";
 import Loader from "../components/Loader";
 import { pacienteService } from "../services/pacienteService";
@@ -94,14 +95,9 @@ export default function PerfilPaciente() {
   if (loading || !paciente) {
     return (
       <Layout>
+        <AlertNotification type="error" message={error} />
         <div className="paciente-page">
-          {error ? (
-            <div className="paciente-feedback paciente-feedback--error" role="alert">
-              {error}
-            </div>
-          ) : (
-            <Loader text="Cargando datos del paciente..." />
-          )}
+          {!error ? <Loader text="Cargando datos del paciente..." /> : null}
         </div>
       </Layout>
     );
@@ -109,6 +105,17 @@ export default function PerfilPaciente() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error || mostrarAvisoCobertura ? "error" : "success"}
+        message={
+          error
+            || (mostrarAvisoCobertura
+              ? (faltaCobertura
+                ? "Seleccioná tu obra social y plan para poder buscar y reservar turnos."
+                : "Guardá tu cobertura para continuar con la reserva de turnos.")
+              : feedback)
+        }
+      />
       <div className="paciente-page">
         <header className="paciente-page-header">
           <div>
@@ -118,25 +125,6 @@ export default function PerfilPaciente() {
             </p>
           </div>
         </header>
-
-        {mostrarAvisoCobertura ? (
-          <div className="paciente-feedback paciente-feedback--error" role="alert">
-            {faltaCobertura
-              ? "Seleccioná tu obra social y plan para poder buscar y reservar turnos."
-              : "Guardá tu cobertura para continuar con la reserva de turnos."}
-          </div>
-        ) : null}
-
-        {feedback ? (
-          <div className="paciente-feedback paciente-feedback--success" role="status">
-            {feedback}
-          </div>
-        ) : null}
-        {error ? (
-          <div className="paciente-feedback paciente-feedback--error" role="alert">
-            {error}
-          </div>
-        ) : null}
 
         <form className="paciente-card" onSubmit={handleSubmit}>
           <div className="paciente-grid paciente-grid--two">
@@ -216,6 +204,7 @@ export default function PerfilPaciente() {
               type="button"
               onClick={() => navigate("/paciente/busqueda")}
               disabled={faltaCobertura}
+              aria-label="Volver a buscar turnos"
             >
               Volver a buscar turnos
             </button>

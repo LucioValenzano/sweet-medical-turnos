@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import AlertNotification from "../../components/alertNotification";
 import ConfirmacionCancelacion from "../components/ConfirmacionCancelacion";
-import FeedbackMessage from "../components/FeedbackMessage";
 import ListaTurnos from "../components/ListaTurnos";
 import Loader from "../components/Loader";
 import Layout from "../components/layoutPaciente";
@@ -83,6 +83,10 @@ function GestionTurnosPage() {
 
   return (
     <Layout>
+      <AlertNotification
+        type={error ? "error" : feedback ? "success" : "success"}
+        message={error && turnos.length === 0 ? "" : error || feedback}
+      />
       <div className="paciente-page">
           <header className="page-header" id="mis-turnos">
             <p className="page-header__eyebrow">Turnos medicos</p>
@@ -110,15 +114,12 @@ function GestionTurnosPage() {
             </div>
           </div>
 
-          <FeedbackMessage type="success">{feedback}</FeedbackMessage>
-          <FeedbackMessage type="error">{error}</FeedbackMessage>
-
           {cargando ? (
             <Loader />
           ) : error && turnos.length === 0 ? (
             <div className="error-panel">
               <p>{error}</p>
-              <button className="button button--primary" type="button" onClick={cargarTurnos}>
+              <button className="button button--primary" type="button" onClick={cargarTurnos} aria-label="Reintentar carga de turnos">
                 Reintentar
               </button>
             </div>

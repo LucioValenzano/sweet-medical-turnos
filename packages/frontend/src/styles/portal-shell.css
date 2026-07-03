@@ -9,7 +9,11 @@
   height: 3.5rem;
   width: auto;
   display: block;
-  margin: 0 auto 1.25rem;
+  margin: 20px auto 1.25rem;
+}
+
+img {
+  max-width: 100%;
 }
 
 @media (max-width: 768px) {

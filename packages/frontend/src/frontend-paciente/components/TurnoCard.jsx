@@ -36,6 +36,7 @@ function TurnoCard({ turno, onCancelar, cancelando }) {
           onClick={() => onCancelar(turno.id)}
           disabled={cancelando}
           aria-label={`Cancelar turno con ${turno.profesional}`}
+          title={`Cancelar turno con ${turno.profesional}`}
         >
           {cancelando ? "Cancelando..." : "Cancelar turno"}
         </button>

@@ -8,7 +8,7 @@ function EstadoTurnoBadge({ estado }) {
   const label = estadoLabels[estado] || "Sin estado";
 
   return (
-    <span className={`estado-badge estado-badge--${estado}`}>
+    <span className={`estado-badge estado-badge--${estado}`} aria-label={`Estado del turno: ${label}`}>
       {label}
     </span>
   );

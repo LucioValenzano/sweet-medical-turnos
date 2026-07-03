@@ -106,6 +106,12 @@
   cursor: pointer;
 }
 
+.portal-layout-backdrop:focus-visible,
+.portal-topbar-menu-button:focus-visible,
+.portal-topbar-icon-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 .portal-content {
   min-height: calc(100vh - var(--portal-topbar-height));
 

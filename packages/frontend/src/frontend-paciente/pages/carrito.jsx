@@ -6,7 +6,7 @@ import { useCarrito } from "../components/carritoContext";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
 import PacienteLayout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 function formatearMonto(monto) {
   if (monto === null || monto === undefined) {
@@ -25,8 +25,6 @@ export default function Carrito() {
   const { items, quitar, vaciar, totalAPagar, totalAhorro } = useCarrito();
 
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
-  const [exito, setExito] = useState(false);
   const [alerta, setAlerta] = useState(null);
 
   const mostrarAlerta = (type, message) => {
@@ -41,7 +39,6 @@ export default function Carrito() {
 
   const handleConfirmar = async () => {
     setCargando(true);
-    setError("");
     try {
       await Promise.all(
         items.map((turno) =>
@@ -53,36 +50,11 @@ export default function Carrito() {
         state: { alerta: { type: "success", message: "Turnos reservados correctamente." } },
       });
     } catch (e) {
-      setError(e.message || "Error al confirmar los turnos.");
       mostrarAlerta("error", e.message || "Error al confirmar los turnos.");
     } finally {
       setCargando(false);
     }
   };
-
-  if (exito) {
-    return (
-      <PacienteLayout>
-        <div className="pac-page">
-          <div className="pac-empty">
-            <span className="pac-empty-icon">✅</span>
-            <strong>¡Turnos reservados correctamente!</strong>
-            <br />
-            <br />
-            <button
-              className="pac-btn-primary"
-              onClick={() => {
-                setExito(false);
-                navigate("/paciente/mis-turnos");
-              }}
-            >
-              Ver mis turnos
-            </button>
-          </div>
-        </div>
-      </PacienteLayout>
-    );
-  }
 
   return (
     <PacienteLayout>
@@ -93,8 +65,6 @@ export default function Carrito() {
           Revisá los turnos que querés reservar
         </p>
 
-        {error && <div className="pac-server-error">{error}</div>}
-
         {items.length === 0 ? (
           <div className="pac-empty">
             <span className="pac-empty-icon">🛒</span>
@@ -103,7 +73,9 @@ export default function Carrito() {
             <br />
             <button
               className="pac-btn-primary"
+              type="button"
               onClick={() => navigate("/paciente/busqueda")}
+              aria-label="Buscar turnos"
             >
               <SearchIcon fontSize="small" />
               Buscar turnos
@@ -135,7 +107,9 @@ export default function Carrito() {
                   </div>
                   <button
                     className="pac-btn-quitar"
+                    type="button"
                     onClick={() => handleQuitar(turno.id)}
+                    aria-label={`Quitar turno de ${turno.medico}`}
                   >
                     <DeleteOutlineIcon fontSize="small" />
                     Quitar
@@ -161,14 +135,19 @@ export default function Carrito() {
               <div className="pac-resumen-actions">
                 <button
                   className="pac-btn-secondary"
+                  type="button"
                   onClick={() => navigate("/paciente/busqueda")}
+                  aria-label="Seguir buscando turnos"
                 >
                   Seguir buscando
                 </button>
                 <button
                   className="pac-btn-primary"
+                  type="button"
                   onClick={handleConfirmar}
                   disabled={cargando}
+                  aria-busy={cargando}
+                  aria-label="Confirmar turnos seleccionados"
                 >
                   {cargando ? "Confirmando..." : "Confirmar turnos"}
                 </button>

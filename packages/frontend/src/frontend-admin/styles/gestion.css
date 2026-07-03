@@ -45,6 +45,10 @@
   background: #fafbfc;
 }
 
+.admin-table tbody tr:focus-within {
+  background: #fafbfc;
+}
+
 .admin-table-empty {
   text-align: center;
   color: var(--color-text-light);
@@ -59,6 +63,7 @@
   background: var(--color-white);
   color: var(--color-primary);
   border-radius: 8px;
+  min-height: 44px;
   padding: 0.4rem 0.75rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -67,6 +72,13 @@
 .admin-table-edit-btn:hover {
   background: #fff5f5;
   border-color: var(--color-primary);
+}
+
+.admin-table-edit-btn:focus-visible,
+.admin-table-delete-btn:focus-visible,
+.admin-modal-actions button:focus-visible,
+.admin-panel-actions button:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .admin-table-actions {
@@ -83,6 +95,7 @@
   background: #fff;
   color: #b91c1c;
   border-radius: 8px;
+  min-height: 44px;
   padding: 0.4rem 0.75rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -159,6 +172,11 @@
   resize: vertical;
 }
 
+.admin-field textarea:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
 .admin-field-hint {
   color: var(--color-text-light);
   font-size: 0.78rem;
@@ -195,6 +213,7 @@
 
 .admin-modal-actions button {
   min-width: 110px;
+  min-height: 44px;
 }
 
 .admin-btn-secondary {

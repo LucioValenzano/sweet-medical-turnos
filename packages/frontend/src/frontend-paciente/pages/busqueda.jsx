@@ -10,7 +10,7 @@ import { authService } from "../../services/authService";
 import { useCarrito } from "../components/carritoContext";
 import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
-import AlertNotification from "../components/alertNotification";
+import AlertNotification from "../../components/alertNotification";
 
 const ITEMS_POR_PAGINA = 10;
 
@@ -39,7 +39,6 @@ export default function BusquedaTurnos() {
   const [paginacion, setPaginacion] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
   const [buscado, setBuscado] = useState(false);
   const [alerta, setAlerta] = useState(null);
   const [faltaCobertura, setFaltaCobertura] = useState(false);
@@ -119,7 +118,7 @@ export default function BusquedaTurnos() {
 
   const buscar = useCallback(async (pagina = 1, opciones = {}) => {
     if (faltaCobertura) {
-      setError("Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
+      mostrarAlerta("error", "Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
       return;
     }
 
@@ -127,12 +126,11 @@ export default function BusquedaTurnos() {
     const servicio = lista.find((item) => item.nombre === servicioNombre) ?? null;
 
     if (!servicio) {
-      setError("Selecciona una especialidad o practica antes de buscar.");
+      mostrarAlerta("error", "Selecciona una especialidad o practica antes de buscar.");
       return;
     }
 
     setCargando(true);
-    setError("");
     setBuscado(true);
 
     try {
@@ -151,7 +149,6 @@ export default function BusquedaTurnos() {
       setPaginacion(resultado.paginacion);
       setPaginaActual(pagina);
     } catch (e) {
-      setError(e.message || "Error al buscar turnos.");
       mostrarAlerta("error", e.message || "Error al buscar turnos.");
       setTurnos([]);
       setPaginacion(null);
@@ -201,7 +198,6 @@ export default function BusquedaTurnos() {
     setTurnos([]);
     setPaginacion(null);
     setBuscado(false);
-    setError("");
   };
 
   const opcionesServicio = tipoServicio === "especialidad" ? especialidades : practicas;
@@ -217,17 +213,17 @@ export default function BusquedaTurnos() {
         </p>
 
         {faltaCobertura ? (
-          <div className="paciente-feedback paciente-feedback--error" role="alert">
-            Para buscar turnos primero tenés que elegir tu obra social y plan en{" "}
-            <Link to="/paciente/perfil">Datos personales</Link>.
-          </div>
+          <p className="pac-page-subtitle">
+            Completá tu cobertura en <Link to="/paciente/perfil">Datos personales</Link> para habilitar la búsqueda.
+          </p>
         ) : null}
 
         <form className="pac-search-panel" onSubmit={handleBuscar}>
           <div className="pac-filtros-row" style={{ gridTemplateColumns: "auto 1fr" }}>
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Buscar por</label>
+              <label className="pac-filt-label" htmlFor="busqueda-tipo-servicio">Buscar por</label>
               <select
+                id="busqueda-tipo-servicio"
                 className="pac-filt-input"
                 value={tipoServicio}
                 onChange={(e) => {
@@ -236,6 +232,7 @@ export default function BusquedaTurnos() {
                   setTurnos([]);
                   setBuscado(false);
                 }}
+                aria-label="Buscar por tipo de servicio"
               >
                 <option value="especialidad">Especialidad</option>
                 <option value="practica">Practica</option>
@@ -243,11 +240,12 @@ export default function BusquedaTurnos() {
             </div>
 
             <div className="pac-filt-field">
-              <label className="pac-filt-label">
+              <label className="pac-filt-label" htmlFor="busqueda-servicio">
                 {tipoServicio === "especialidad" ? "Especialidad" : "Practica"}
                 <span style={{ color: "#a53131" }}> *</span>
               </label>
               <select
+                id="busqueda-servicio"
                 className="pac-filt-input"
                 value={servicioNombre}
                 onChange={(e) => {
@@ -255,6 +253,7 @@ export default function BusquedaTurnos() {
                   setTurnos([]);
                   setBuscado(false);
                 }}
+                aria-label={tipoServicio === "especialidad" ? "Seleccionar especialidad" : "Seleccionar práctica"}
               >
                 <option value="">Selecciona una {tipoServicio}</option>
                 {opcionesServicio.map((servicio) => (
@@ -268,8 +267,9 @@ export default function BusquedaTurnos() {
 
           <div className="pac-filtros-row">
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Medico</label>
+              <label className="pac-filt-label" htmlFor="busqueda-medico">Medico</label>
               <input
+                id="busqueda-medico"
                 className="pac-filt-input"
                 type="text"
                 placeholder="Nombre del medico..."
@@ -279,8 +279,9 @@ export default function BusquedaTurnos() {
               />
             </div>
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Sede</label>
+              <label className="pac-filt-label" htmlFor="busqueda-sede">Sede</label>
               <select
+                id="busqueda-sede"
                 className="pac-filt-input"
                 value={sede}
                 onChange={(e) => setSede(e.target.value)}
@@ -295,9 +296,10 @@ export default function BusquedaTurnos() {
               </select>
             </div>
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Desde</label>
+              <label className="pac-filt-label" htmlFor="busqueda-fecha-desde">Desde</label>
               <div className="pac-date-input-wrap">
                 <input
+                  id="busqueda-fecha-desde"
                   ref={fechaDesdeRef}
                   className="pac-filt-input pac-filt-input-date"
                   type="date"
@@ -311,15 +313,17 @@ export default function BusquedaTurnos() {
                   onClick={() => abrirCalendario(fechaDesdeRef)}
                   disabled={!servicioNombre}
                   aria-label="Abrir calendario desde"
+                  title="Abrir calendario desde"
                 >
                   <CalendarMonthOutlinedIcon fontSize="small" />
                 </button>
               </div>
             </div>
             <div className="pac-filt-field">
-              <label className="pac-filt-label">Hasta</label>
+              <label className="pac-filt-label" htmlFor="busqueda-fecha-hasta">Hasta</label>
               <div className="pac-date-input-wrap">
                 <input
+                  id="busqueda-fecha-hasta"
                   ref={fechaHastaRef}
                   className="pac-filt-input pac-filt-input-date"
                   type="date"
@@ -334,6 +338,7 @@ export default function BusquedaTurnos() {
                   onClick={() => abrirCalendario(fechaHastaRef)}
                   disabled={!servicioNombre}
                   aria-label="Abrir calendario hasta"
+                  title="Abrir calendario hasta"
                 >
                   <CalendarMonthOutlinedIcon fontSize="small" />
                 </button>
@@ -346,11 +351,12 @@ export default function BusquedaTurnos() {
               type="submit"
               className="pac-btn-primary"
               disabled={!servicioNombre || cargando}
+              aria-label="Buscar turnos"
             >
               <SearchIcon fontSize="small" />
               Buscar
             </button>
-            <button type="button" className="pac-btn-secondary" onClick={limpiar}>
+            <button type="button" className="pac-btn-secondary" onClick={limpiar} aria-label="Limpiar filtros de búsqueda">
               Limpiar
             </button>
           </div>
@@ -362,8 +368,6 @@ export default function BusquedaTurnos() {
           )}
         </form>
 
-        {error && <div className="pac-server-error">{error}</div>}
-
         {buscado && !cargando && (
           <div className="pac-results-bar">
             <span className="pac-results-count">
@@ -374,6 +378,7 @@ export default function BusquedaTurnos() {
             <div className="pac-ordenar">
               <span>Ordenar por</span>
               <select
+                aria-label="Ordenar resultados"
                 value={`${ordenarPor}-${direccion}`}
                 onChange={(e) => handleOrdenar(e.target.value)}
               >
@@ -457,6 +462,7 @@ export default function BusquedaTurnos() {
                 )}
                 <button
                   className={`pac-btn-presel ${enCarrito ? "en" : ""}`}
+                  type="button"
                   onClick={() => {
                     if (enCarrito) {
                       quitar(turno.id);
@@ -466,6 +472,7 @@ export default function BusquedaTurnos() {
                       mostrarAlerta("success", "Turno agregado a la preselección.");
                     }
                   }}
+                  aria-label={enCarrito ? `Quitar turno de ${turno.medico} de la preselección` : `Preseleccionar turno de ${turno.medico}`}
                 >
                   {enCarrito ? "Quitar" : "Preseleccionar"}
                 </button>
@@ -478,8 +485,10 @@ export default function BusquedaTurnos() {
           <div className="pac-paginacion">
             <button
               className="pac-pag-btn"
+              type="button"
               onClick={() => buscar(paginaActual - 1)}
               disabled={paginaActual === 1}
+              aria-label="Página anterior"
             >
               &lt;
             </button>
@@ -487,15 +496,19 @@ export default function BusquedaTurnos() {
               <button
                 key={n}
                 className={`pac-pag-btn ${paginaActual === n ? "active" : ""}`}
+                type="button"
                 onClick={() => buscar(n)}
+                aria-label={`Ir a la página ${n}`}
               >
                 {n}
               </button>
             ))}
             <button
               className="pac-pag-btn"
+              type="button"
               onClick={() => buscar(paginaActual + 1)}
               disabled={paginaActual === totalPaginas}
+              aria-label="Página siguiente"
             >
               &gt;
             </button>

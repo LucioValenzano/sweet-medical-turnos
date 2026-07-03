@@ -26,50 +26,50 @@ export default function Sidebar() {
         <h2>Portal Médico</h2>
       </div>
 
-      <nav>
-        <NavLink className="sidebar-link" to="/perfil">
+      <nav aria-label="Navegación del portal médico">
+        <NavLink className="sidebar-link" to="/perfil" aria-label="Ir a mi perfil">
           <AccountBoxIcon className="sidebar-link-icon" />
           Mi Perfil
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/especialidades">
+        <NavLink className="sidebar-link" to="/especialidades" aria-label="Ir a especialidades">
           <EditDocumentIcon className="sidebar-link-icon" />
           Especialidades
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/practicas">
+        <NavLink className="sidebar-link" to="/practicas" aria-label="Ir a prácticas">
           <MedicationIcon className="sidebar-link-icon" />
           Prácticas
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/disponibilidades">
+        <NavLink className="sidebar-link" to="/disponibilidades" aria-label="Ir a disponibilidades">
           <CalendarMonthIcon className="sidebar-link-icon" />
           Disponibilidades
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/sedes">
+        <NavLink className="sidebar-link" to="/sedes" aria-label="Ir a sedes">
           <DomainIcon className="sidebar-link-icon" />
           Sedes
         </NavLink>
 
-        <NavLink className="sidebar-link" to="/turnos">
+        <NavLink className="sidebar-link" to="/turnos" aria-label="Ir a turnos">
           <MedicalServicesIcon className="sidebar-link-icon" />
 
           Turnos
         </NavLink>
 
-        <NavLink to="/notificaciones" className="sidebar-link">
+        <NavLink to="/notificaciones" className="sidebar-link" aria-label="Ir a notificaciones">
           <CircleNotificationsIcon className="sidebar-link-icon" />
           <span>Notificaciones</span>
         </NavLink>
 
         <div className="sidebar-divider">
-        <NavLink to="/roles" className="sidebar-link">
+        <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
           <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
           <span>Cambiar rol</span>
         </NavLink>
         </div>
-        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout}>
+        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogoutIcon className="sidebar-link-icon" />
           <span>Cerrar sesión</span>
         </button>

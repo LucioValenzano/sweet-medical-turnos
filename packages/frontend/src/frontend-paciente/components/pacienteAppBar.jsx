@@ -45,6 +45,7 @@ export default function PacienteAppBar({
         className="pac-carrito-btn"
         onClick={() => navigate("/paciente/carrito")}
         aria-label="Ver preseleccion de turnos"
+        title="Ver preselección de turnos"
       >
         <ShoppingCartOutlinedIcon sx={{ fontSize: "1.1rem" }} />
         <span className="pac-carrito-label">Preseleccion</span>
@@ -67,6 +68,7 @@ export default function PacienteAppBar({
         edge="end"
         aria-label="Cuenta del usuario"
         aria-haspopup="true"
+        aria-expanded={isMenuOpen ? "true" : "false"}
         onClick={handleProfileMenuOpen}
         className="portal-topbar-icon-button"
       >
@@ -81,6 +83,7 @@ export default function PacienteAppBar({
         size="large"
         onClick={() => navigate("/paciente/carrito")}
         aria-label="Ver preseleccion"
+        title="Ver preselección"
         className="portal-topbar-icon-button"
       >
         <Badge badgeContent={cantidad || null} color="error">
@@ -93,7 +96,7 @@ export default function PacienteAppBar({
   const mobileMenuItems = (
     <>
       <MenuItem onClick={() => navigate("/paciente/carrito")}>
-        <IconButton size="large" color="inherit">
+        <IconButton size="large" color="inherit" aria-label="Abrir preselección">
           <Badge badgeContent={cantidad || null} color="error">
             <ShoppingCartOutlinedIcon />
           </Badge>
@@ -101,7 +104,7 @@ export default function PacienteAppBar({
         <p>Preseleccion</p>
       </MenuItem>
       <MenuItem onClick={() => navigate("/paciente/notificaciones")}>
-        <IconButton size="large" color="inherit">
+        <IconButton size="large" color="inherit" aria-label="Abrir notificaciones">
           <Badge badgeContent={notificacionesSinLeer || null} color="error">
             <NotificationsNoneOutlinedIcon />
           </Badge>
@@ -109,7 +112,7 @@ export default function PacienteAppBar({
         <p>Notificaciones</p>
       </MenuItem>
       <MenuItem onClick={handleProfileClick}>
-        <IconButton size="large" color="inherit">
+        <IconButton size="large" color="inherit" aria-label="Abrir perfil">
           <AccountCircle />
         </IconButton>
         <p>Perfil</p>
