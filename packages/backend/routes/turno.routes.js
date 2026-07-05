@@ -29,6 +29,7 @@ router.get("/disponibles", turnoController.buscarDisponibles);
 router.get("/historial", requirePaciente, turnoController.historialPaciente);
 router.patch("/:turnoId/reservar", requirePaciente, turnoController.reservar);
 router.patch("/:turnoId/cancelar", requirePacienteOMedico, turnoController.cancelar);
+router.patch("/:turnoId/confirmar", requireMedico, turnoController.confirmar);
 router.patch("/:turnoId/realizar", requireMedico, turnoController.realizar);
 router.post("/generar-disponibles", ...requireSuperadmin, turnoController.generarDisponibles);
 router.post("/generar-nuevos-disponibles", ...requireSuperadmin, turnoController.regenerarPorCambioDisponibilidad);

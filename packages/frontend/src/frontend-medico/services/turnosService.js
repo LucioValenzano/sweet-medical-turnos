@@ -62,6 +62,17 @@ export const turnosService = {
         });
     },
 
+    confirmar: async (turnoId) => {
+        const medicoId = authService.requireMedicoId();
+
+        return await apiRequest(`/turnos/${turnoId}/confirmar`, {
+        method: "PATCH",
+        body: JSON.stringify({
+            medicoId,
+        }),
+        });
+    },
+
     realizar: async (turnoId) => {
         const medicoId = authService.requireMedicoId();
 

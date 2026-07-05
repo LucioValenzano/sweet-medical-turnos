@@ -16,6 +16,11 @@
   color: var(--color-blue);
 }
 
+.estado.confirmado {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
 .estado.cancelado {
   background: var(--color-fondo-estado-cancelado);
   color: var(--color-red);

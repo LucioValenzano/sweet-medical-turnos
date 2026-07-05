@@ -304,6 +304,40 @@ export class TurnoService {
         return this.#serializar(turnoActualizado);
     }
 
+    async confirmarTurno(turnoId, medicoId) {
+        this.#validarTurnoId(turnoId);
+        this.#validarMedicoId(medicoId);
+
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+
+        if (String(turnoPersistido.medico?.id) !== String(medicoId)) {
+            throw new BadRequestError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+        }
+
+        const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+
+        const motivo = "Turno confirmado por el médico";
+        const notification = turno.actualizarEstado(
+            EstadoTurno.CONFIRMADO,
+            medico,
+            motivo,
+        );
+
+        if (notification) {
+            await this.#guardarNotificacionSiCorresponde(notification);
+        }
+
+        const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) =>
+                this.#serializarCambioEstado(cambio),
+            ),
+        });
+
+        return this.#serializar(turnoActualizado);
+    }
+
     async #guardarNotificacionSiCorresponde(notification) {
         if (!notification?.destinatario) {
             return;

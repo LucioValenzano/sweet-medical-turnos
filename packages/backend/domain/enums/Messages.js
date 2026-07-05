@@ -10,11 +10,12 @@ export const Errores = ({
   TURNO: {
     NO_DISPONIBLE: "El turno no está disponible", 
     NO_CANCELABLE: "No se puede cancelar un turno no reservado o no confirmado",
+    NO_CONFIRMABLE: "Solo se puede confirmar un turno reservado.",
     MISMO_ESTADO: "El turno ya se encuentra en el estado solicitado",
     NO_MODIFICABLE: "No se puede modificar un turno que ya fue realizado",
     ANTICIPACION_INSUFICIENTE: "Solo se puede cancelar un turno con al menos 1 hora de anticipacion.",
     YA_PASADO: "No se puede reservar un turno cuya fecha y hora ya pasaron.",
-    NO_REALIZABLE: "Solo se puede marcar como realizado un turno reservado o confirmado.",
+    NO_REALIZABLE: "Solo se puede marcar como realizado un turno confirmado.",
     MEDICO_NO_AUTORIZADO: "El turno no pertenece al médico indicado.",
     PACIENTE_NO_AUTORIZADO: "Solo el paciente que reservó el turno puede cancelarlo.",
     CANCELACION_ACTOR_INVALIDO: "Debe indicar exclusivamente pacienteId o medicoId.",
