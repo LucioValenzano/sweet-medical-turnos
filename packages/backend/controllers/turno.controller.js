@@ -469,7 +469,7 @@ export class TurnoController {
 
     generarDisponibles = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias = 30, duracion = 30 } = req.body ?? {}
+            const { medicoId, cantidadDias = 30, duracion } = req.body ?? {}
 
             const resultado = this.turnoService.generarTurnosDisponiblesAsync(
                 medicoId,
@@ -485,7 +485,7 @@ export class TurnoController {
 
     regenerarPorCambioDisponibilidad = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias = 30, duracion = 30 } = req.body ?? {}
+            const { medicoId, cantidadDias = 30, duracion } = req.body ?? {}
         
             const resultado = this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(
                 medicoId,

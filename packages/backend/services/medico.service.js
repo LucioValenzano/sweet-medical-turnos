@@ -119,6 +119,10 @@ export class MedicoService {
       datosActualizados,
     );
 
+    if (Object.hasOwn(payload, "especialidades") || Object.hasOwn(payload, "practicas")) {
+      await this.#regenerarTurnosPorCambioDeServicios(id);
+    }
+
     return medicoActualizado;
   }
 
@@ -163,10 +167,14 @@ export class MedicoService {
 
     const especialidad = this.#crearEspecialidad(datos);
 
-    return await this.medicoRepository.agregarEspecialidad(
+    const medicoActualizado = await this.medicoRepository.agregarEspecialidad(
       medicoId,
       especialidad,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   async actualizarEspecialidad(medicoId, especialidadId, datos) {
@@ -181,11 +189,9 @@ export class MedicoService {
     }
 
     const datosActualizados = {
-      duracionTurnoEnMins: this.#obtenerValor(
-        datos,
-        "duracionTurnoEnMins",
-        especialidadExistente.duracionTurnoEnMins,
-      ),
+      duracionTurnoEnMins: Object.hasOwn(datos, "duracionTurnoEnMins")
+        ? this.#normalizarDuracionServicio(datos.duracionTurnoEnMins)
+        : especialidadExistente.duracionTurnoEnMins,
       costoConsulta: this.#obtenerValor(
         datos,
         "costoConsulta",
@@ -193,11 +199,15 @@ export class MedicoService {
       ),
     };
 
-    return await this.medicoRepository.actualizarEspecialidad(
+    const medicoActualizado = await this.medicoRepository.actualizarEspecialidad(
       medicoId,
       especialidadId,
       datosActualizados,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   async eliminarEspecialidad(medicoId, especialidadId) {
@@ -211,10 +221,14 @@ export class MedicoService {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
 
-    return await this.medicoRepository.eliminarEspecialidad(
+    const medicoActualizado = await this.medicoRepository.eliminarEspecialidad(
       medicoId,
       especialidadId,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   // practicas
@@ -237,10 +251,14 @@ export class MedicoService {
 
     const practica = this.#crearPractica(datos);
 
-    return await this.medicoRepository.agregarPractica(
+    const medicoActualizado = await this.medicoRepository.agregarPractica(
       medicoId,
       practica,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   async actualizarPractica(medicoId, practicaId, datos) {
@@ -255,11 +273,9 @@ export class MedicoService {
     }
 
     const datosActualizados = {
-      duracionTurnoEnMins: this.#obtenerValor(
-        datos,
-        "duracionTurnoEnMins",
-        practicaExistente.duracionTurnoEnMins,
-      ),
+      duracionTurnoEnMins: Object.hasOwn(datos, "duracionTurnoEnMins")
+        ? this.#normalizarDuracionServicio(datos.duracionTurnoEnMins)
+        : practicaExistente.duracionTurnoEnMins,
       costo: this.#obtenerValor(
         datos,
         "costo",
@@ -267,11 +283,15 @@ export class MedicoService {
       ),
     };
 
-    return await this.medicoRepository.actualizarPractica(
+    const medicoActualizado = await this.medicoRepository.actualizarPractica(
       medicoId,
       practicaId,
       datosActualizados,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   async eliminarPractica(medicoId, practicaId) {
@@ -285,10 +305,14 @@ export class MedicoService {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
 
-    return await this.medicoRepository.eliminarPractica(
+    const medicoActualizado = await this.medicoRepository.eliminarPractica(
       medicoId,
       practicaId,
     );
+
+    await this.#regenerarTurnosPorCambioDeServicios(medicoId);
+
+    return medicoActualizado;
   }
 
   #crearEntidadMedico(payload) {
@@ -324,7 +348,7 @@ export class MedicoService {
   #crearEspecialidad(data) {
     return new Especialidad(
       data.nombre,
-      data.duracionTurnoEnMins,
+      this.#normalizarDuracionServicio(data.duracionTurnoEnMins),
       data.costoConsulta,
     );
   }
@@ -333,7 +357,7 @@ export class MedicoService {
     return new Practica(
       data.codigo,
       data.nombre,
-      data.duracionTurnoEnMins,
+      this.#normalizarDuracionServicio(data.duracionTurnoEnMins),
       data.costo,
     );
   }
@@ -351,6 +375,16 @@ export class MedicoService {
     }
 
     return valorActual;
+  }
+
+  #normalizarDuracionServicio(valor) {
+    const duracion = Number(valor);
+    return Number.isInteger(duracion) && duracion > 0 ? duracion : 30;
+  }
+
+  async #regenerarTurnosPorCambioDeServicios(medicoId) {
+    const { turnoService } = await import("./turno.service.js");
+    turnoService.regenerarTurnosPorCambioDisponibilidadAsync(medicoId);
   }
 
   #coincideCampo(medico, campo, valorEsperado) {
