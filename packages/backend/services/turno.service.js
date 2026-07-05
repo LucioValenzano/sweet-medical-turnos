@@ -519,6 +519,10 @@ export class TurnoService {
             return especialidadTurno === nombreBuscado ? turno : null;
         }
 
+        if (!this.#tieneMedicoValido(turno)) {
+            return null;
+        }
+
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
         const especialidadMedico = medico.especialidades.find(
             (especialidad) => String(especialidad?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
@@ -544,6 +548,10 @@ export class TurnoService {
             return practicaTurno === nombreBuscado ? turno : null;
         }
 
+        if (!this.#tieneMedicoValido(turno)) {
+            return null;
+        }
+
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
         const practicaMedico = medico.practicas.find(
             (practica) => String(practica?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
@@ -559,6 +567,11 @@ export class TurnoService {
             especialidad: null,
             costo: Number(practicaMedico.costo),
         };
+    }
+
+    #tieneMedicoValido(turno) {
+        const medicoId = String(turno?.medico?.id ?? "").trim();
+        return medicoId !== "" && mongoose.isValidObjectId(medicoId);
     }
 
     async #obtenerMedicoCacheado(medicoId, medicosCache) {
