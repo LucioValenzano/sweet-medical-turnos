@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Sidebar from "./sidebar";
@@ -8,6 +8,7 @@ import { notificacionesService } from "../services/notificacionesService";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
+  const sidebarPanelRef = useRef(null);
   const [username, setUsername] = useState("");
   const [notificacionesSinLeer, setNotificacionesSinLeer] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
@@ -26,6 +27,18 @@ export default function Layout({ children }) {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen || typeof window === "undefined" || window.innerWidth > 768) {
+      return;
+    }
+
+    const primerElemento = sidebarPanelRef.current?.querySelector(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+
+    primerElemento?.focus();
+  }, [sidebarOpen]);
 
   useEffect(() => {
     let active = true;
@@ -96,7 +109,10 @@ export default function Layout({ children }) {
       />
 
       <div className="portal-layout">
-        <div className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
+        <div
+          ref={sidebarPanelRef}
+          className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}
+        >
           <Sidebar />
         </div>
 

@@ -8,12 +8,12 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import MedicationIcon from '@mui/icons-material/Medication';
 import AccountBoxIcon from '@mui/icons-material/AccountBox';
 import EditDocumentIcon from '@mui/icons-material/EditDocument';
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import React from 'react';
 
 export default function Sidebar() {
   const navigate = useNavigate();
+  const navTitleId = "medico-sidebar-title";
 
   function handleLogout() {
     authService.logout();
@@ -23,50 +23,73 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h2>Portal Médico</h2>
+        <h2 id={navTitleId}>Portal Médico</h2>
       </div>
 
-      <nav aria-label="Navegación del portal médico">
-        <NavLink className="sidebar-link" to="/perfil" aria-label="Ir a mi perfil">
-          <AccountBoxIcon className="sidebar-link-icon" />
-          Mi Perfil
-        </NavLink>
+      <nav aria-labelledby={navTitleId}>
+        <ul className="sidebar-nav-list">
+          <li>
+            <NavLink className="sidebar-link" to="/perfil" aria-label="Ir a mi perfil">
+              <AccountBoxIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Mi Perfil</span>
+            </NavLink>
+          </li>
 
-        <NavLink className="sidebar-link" to="/especialidades" aria-label="Ir a especialidades">
-          <EditDocumentIcon className="sidebar-link-icon" />
-          Especialidades
-        </NavLink>
+          <li>
+            <NavLink className="sidebar-link" to="/especialidades" aria-label="Ir a especialidades">
+              <EditDocumentIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Especialidades</span>
+            </NavLink>
+          </li>
 
-        <NavLink className="sidebar-link" to="/practicas" aria-label="Ir a prácticas">
-          <MedicationIcon className="sidebar-link-icon" />
-          Prácticas
-        </NavLink>
+          <li>
+            <NavLink className="sidebar-link" to="/practicas" aria-label="Ir a prácticas">
+              <MedicationIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Prácticas</span>
+            </NavLink>
+          </li>
 
-        <NavLink className="sidebar-link" to="/disponibilidades" aria-label="Ir a disponibilidades">
-          <CalendarMonthIcon className="sidebar-link-icon" />
-          Disponibilidades
-        </NavLink>
+          <li>
+            <NavLink className="sidebar-link" to="/disponibilidades" aria-label="Ir a disponibilidades">
+              <CalendarMonthIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Disponibilidades</span>
+            </NavLink>
+          </li>
 
-        <NavLink className="sidebar-link" to="/sedes" aria-label="Ir a sedes">
-          <DomainIcon className="sidebar-link-icon" />
-          Sedes
-        </NavLink>
+          <li>
+            <NavLink className="sidebar-link" to="/sedes" aria-label="Ir a sedes">
+              <DomainIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Sedes</span>
+            </NavLink>
+          </li>
 
-        <NavLink className="sidebar-link" to="/turnos" aria-label="Ir a turnos">
-          <MedicalServicesIcon className="sidebar-link-icon" />
+          <li>
+            <NavLink className="sidebar-link" to="/turnos" aria-label="Ir a turnos">
+              <MedicalServicesIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Turnos</span>
+            </NavLink>
+          </li>
 
-          Turnos
-        </NavLink>
+          <li>
+            <NavLink to="/notificaciones" className="sidebar-link" aria-label="Ir a notificaciones">
+              <CircleNotificationsIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Notificaciones</span>
+            </NavLink>
+          </li>
 
-        <NavLink to="/notificaciones" className="sidebar-link" aria-label="Ir a notificaciones">
-          <CircleNotificationsIcon className="sidebar-link-icon" />
-          <span>Notificaciones</span>
-        </NavLink>
-
-        <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
-          <LogoutIcon className="sidebar-link-icon" />
-          <span>Cerrar sesión</span>
-        </button>
+          <li className="sidebar-link-group">
+            <button
+              type="button"
+              className="sidebar-link sidebar-link-button"
+              onClick={handleLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+            >
+              <LogoutIcon className="sidebar-link-icon" aria-hidden="true" focusable="false" />
+              <span>Cerrar sesión</span>
+            </button>
+          </li>
+        </ul>
       </nav>
     </aside>
   );

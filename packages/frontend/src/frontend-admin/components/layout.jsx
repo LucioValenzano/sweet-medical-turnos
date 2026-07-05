@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -11,6 +11,7 @@ import "../styles/layout.css";
 
 export default function Layout({ children }) {
   const navigate = useNavigate();
+  const sidebarPanelRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     if (typeof window === "undefined") {
       return true;
@@ -29,6 +30,18 @@ export default function Layout({ children }) {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen || typeof window === "undefined" || window.innerWidth > 768) {
+      return;
+    }
+
+    const primerElemento = sidebarPanelRef.current?.querySelector(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+
+    primerElemento?.focus();
+  }, [sidebarOpen]);
 
   const desktopActions = (
     <>
@@ -56,7 +69,10 @@ export default function Layout({ children }) {
       />
 
       <div className="portal-layout">
-        <div className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}>
+        <div
+          ref={sidebarPanelRef}
+          className={`portal-sidebar-panel ${sidebarOpen ? "is-open" : ""}`}
+        >
           <Sidebar />
         </div>
 
