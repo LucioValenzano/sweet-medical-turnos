@@ -47,6 +47,13 @@ export class Turno {
         }
 
         if (
+            nuevoEstado === EstadoTurno.CONFIRMADO &&
+            this.estado !== EstadoTurno.RESERVADO
+        ) {
+            throw new BadRequestError(Errores.TURNO.NO_CONFIRMABLE);
+        }
+
+        if (
             nuevoEstado === EstadoTurno.CANCELADO &&
             ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO, EstadoTurno.DISPONIBLE].includes(this.estado)
         ) {
@@ -55,7 +62,7 @@ export class Turno {
 
         if (
             nuevoEstado === EstadoTurno.REALIZADO &&
-            ![EstadoTurno.RESERVADO, EstadoTurno.CONFIRMADO].includes(this.estado)
+            this.estado !== EstadoTurno.CONFIRMADO
         ) {
             throw new BadRequestError(Errores.TURNO.NO_REALIZABLE);
         }

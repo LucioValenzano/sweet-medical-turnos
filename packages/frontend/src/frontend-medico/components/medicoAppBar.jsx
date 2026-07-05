@@ -30,6 +30,12 @@ export default function MedicoAppBar({
           <NotificationsNoneOutlinedIcon />
         </Badge>
       </IconButton>
+    </>
+  );
+
+  const profileActions = (
+    <>
+      {username ? <span className="portal-topbar-username">{username}</span> : null}
       <IconButton
         size="large"
         edge="end"
@@ -73,6 +79,7 @@ export default function MedicoAppBar({
       onMenuClick={onMenuClick}
       onProfileClick={onProfileClick}
       desktopActions={desktopActions}
+      profileActions={profileActions}
       mobileMenuItems={mobileMenuItems}
     />
   );

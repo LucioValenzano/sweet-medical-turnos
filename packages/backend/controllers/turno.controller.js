@@ -439,9 +439,37 @@ export class TurnoController {
         }
     };
 
+    confirmar = async (req, res, next) => {
+        try {
+            const { turnoId } = req.params
+            let { medicoId } = req.body ?? {}
+
+            if (
+                req.user?.roles?.includes(RolUsuario.MEDICO) &&
+                !req.user.roles.includes(RolUsuario.SUPERADMIN)
+            ) {
+                if (!req.user.medicoId) {
+                    throw new ForbiddenError(Errores.AUTH.PERFIL_NO_ENCONTRADO);
+                }
+
+                if (medicoId && String(medicoId) !== String(req.user.medicoId)) {
+                    throw new ForbiddenError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+                }
+
+                medicoId = req.user.medicoId;
+            }
+
+            const resultado = await this.turnoService.confirmarTurno(turnoId, medicoId)
+
+            return res.status(200).json(resultado)
+        } catch (error) {
+            return next(error)
+        }
+    };
+
     generarDisponibles = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias = 30, duracion = 30 } = req.body ?? {}
+            const { medicoId, cantidadDias = 30, duracion } = req.body ?? {}
 
             const resultado = this.turnoService.generarTurnosDisponiblesAsync(
                 medicoId,
@@ -457,7 +485,7 @@ export class TurnoController {
 
     regenerarPorCambioDisponibilidad = (req, res, next) => {
         try {
-            const { medicoId, cantidadDias = 30, duracion = 30 } = req.body ?? {}
+            const { medicoId, cantidadDias = 30, duracion } = req.body ?? {}
         
             const resultado = this.turnoService.regenerarTurnosPorCambioDisponibilidadAsync(
                 medicoId,

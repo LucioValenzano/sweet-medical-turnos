@@ -34,12 +34,6 @@ export default function Sidebar() {
           Registro manual
         </NavLink>
 
-        <div className="sidebar-divider">
-          <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
-            <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
-            <span>Cambiar rol</span>
-          </NavLink>
-        </div>
       </nav>
     </aside>
   );

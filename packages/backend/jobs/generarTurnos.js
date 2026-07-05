@@ -39,7 +39,7 @@ async function generarTurnos() {
     const medicoId = String(medico._id ?? medico.id);
 
     try {
-      const turnos = await turnoService.generarTurnosDisponibles(medicoId, 30, 30);
+      const turnos = await turnoService.generarTurnosDisponibles(medicoId, 30);
 
       console.log(
         `Turnos generados para ${medico.nombre} (${medicoId}): ${turnos.length}`

@@ -8,7 +8,7 @@ export default function GeneracionTurnos() {
   const [medicos, setMedicos] = useState([]);
   const [medicoId, setMedicoId] = useState("");
   const [cantidadDias, setCantidadDias] = useState(30);
-  const [duracion, setDuracion] = useState(30);
+  const [duracion, setDuracion] = useState("");
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
@@ -35,7 +35,7 @@ export default function GeneracionTurnos() {
       const resultado = await adminService.generarTurnosDisponibles({
         medicoId,
         cantidadDias: Number(cantidadDias),
-        duracion: Number(duracion),
+        duracion: duracion === "" ? undefined : Number(duracion),
       });
       setMensaje(resultado.message || "Generación iniciada para el médico seleccionado.");
     } catch (submitError) {
@@ -68,7 +68,7 @@ export default function GeneracionTurnos() {
           adminService.generarTurnosDisponibles({
             medicoId: medico._id ?? medico.id,
             cantidadDias: Number(cantidadDias),
-            duracion: Number(duracion),
+            duracion: duracion === "" ? undefined : Number(duracion),
           }),
         ),
       );
@@ -140,6 +140,7 @@ export default function GeneracionTurnos() {
                 onChange={(event) => setDuracion(event.target.value)}
                 disabled={loading}
                 aria-label="Duración del turno en minutos"
+                placeholder="Automática según médico"
               />
             </label>
 

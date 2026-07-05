@@ -3,7 +3,6 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import MenuItem from "@mui/material/MenuItem";
-import Menu from "@mui/material/Menu";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
@@ -11,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 import { useCarrito } from "../components/carritoContext";
 import PortalAppBar from "../../components/PortalAppBar";
 import RoleSwitcherDropdown from "../../components/RoleSwitcherDropdown";
-import { authService } from "../../services/authService";
 
 export default function PacienteAppBar({
   username = "",
@@ -22,18 +20,7 @@ export default function PacienteAppBar({
 }) {
   const navigate = useNavigate();
   const { cantidad } = useCarrito();
-  const [anchorEl, setAnchorEl] = React.useState(null);
-  const isMenuOpen = Boolean(anchorEl);
-
-  const handleProfileMenuOpen = (event) => setAnchorEl(event.currentTarget);
-  const handleMenuClose = () => setAnchorEl(null);
-  const handleLogout = () => {
-    handleMenuClose();
-    authService.logout();
-    navigate("/login", { replace: true });
-  };
   const handleProfileClick = () => {
-    handleMenuClose();
     onProfileClick?.();
   };
 
@@ -63,13 +50,17 @@ export default function PacienteAppBar({
         </Badge>
       </IconButton>
 
+    </>
+  );
+
+  const profileActions = (
+    <>
+      {username ? <span className="portal-topbar-username">{username}</span> : null}
       <IconButton
         size="large"
         edge="end"
         aria-label="Cuenta del usuario"
-        aria-haspopup="true"
-        aria-expanded={isMenuOpen ? "true" : "false"}
-        onClick={handleProfileMenuOpen}
+        onClick={handleProfileClick}
         className="portal-topbar-icon-button"
       >
         <AccountCircle />
@@ -126,22 +117,12 @@ export default function PacienteAppBar({
         username={username}
         menuOpen={menuOpen}
         onMenuClick={onMenuClick}
+        onProfileClick={handleProfileClick}
         desktopActions={desktopActions}
+        profileActions={profileActions}
         mobileActions={mobileActions}
         mobileMenuItems={mobileMenuItems}
       />
-
-      <Menu
-        anchorEl={anchorEl}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        keepMounted
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        open={isMenuOpen}
-        onClose={handleMenuClose}
-      >
-        <MenuItem onClick={handleProfileClick}>Mi perfil</MenuItem>
-        <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
-      </Menu>
     </>
   );
 }

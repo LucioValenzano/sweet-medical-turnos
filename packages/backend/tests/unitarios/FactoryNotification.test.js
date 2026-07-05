@@ -32,6 +32,15 @@ describe("FactoryNotification - Unitarios", () => {
         expect(notification.destinatario.id).toBe("drlopez");
     });
 
+    test("CONFIRMADO notifica al paciente del turno", () => {
+        const turno = { ...turnoBase, estado: EstadoTurno.CONFIRMADO };
+        const notification = FactoryNotification.crearSegunEstadoTurno(turno);
+
+        expect(notification).not.toBeNull();
+        expect(notification.mensaje).toBe(Messages.TURNO.CONFIRMADO);
+        expect(notification.destinatario.id).toBe("user-paciente");
+    });
+
     test("CANCELADO notifica al medico cuando cancela el paciente", () => {
         const paciente = turnoBase.paciente;
         const turno = {

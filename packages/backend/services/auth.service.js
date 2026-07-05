@@ -31,7 +31,7 @@ export class AuthService {
 
   async login(payload = {}) {
     const nombreUsuario = this.#normalizarNombreUsuario(payload.nombreUsuario ?? payload.usuario);
-    const password = this.#normalizarPassword(payload.password);
+    const password = this.#normalizarPasswordLogin(payload.password);
 
     const usuario = await this.usuarioRepository.findByNombreUsuario(nombreUsuario);
     if (!usuario) {
@@ -292,6 +292,14 @@ export class AuthService {
 
   #normalizarPassword(valor) {
     if (typeof valor !== "string" || valor.length < 6) {
+      throw new BadRequestError(Errores.AUTH.PASSWORD_REQUERIDA);
+    }
+
+    return valor;
+  }
+
+  #normalizarPasswordLogin(valor) {
+    if (typeof valor !== "string" || valor.length === 0) {
       throw new BadRequestError(Errores.AUTH.PASSWORD_REQUERIDA);
     }
 

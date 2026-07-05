@@ -167,6 +167,29 @@ export default function Turnos() {
     }
   };
 
+  const handleConfirmarTurno = async (turno) => {
+    const confirmar = window.confirm(
+      "¿Confirmar el turno?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+      setProcessingTurnoId(turno.id);
+
+      await turnosService.confirmar(turno.id);
+      showAlert(
+        "success",
+        "Turno confirmado correctamente."
+      );
+      await cargarTurnos();
+    } catch (error) {
+      showAlert("error", error.message);
+    } finally {
+      setProcessingTurnoId(null);
+    }
+  };
+
   const irPaginaAnterior = () => {
     if (numeroPagina > 1) {
       setNumeroPagina(numeroPagina - 1);
@@ -315,7 +338,11 @@ export default function Turnos() {
                           <button
                             type="button"
                             className="medico-edit-button"
-                            onClick={() => handleRealizarTurno(turno)}
+                            onClick={() =>
+                              turno.estado === "RESERVADO"
+                                ? handleConfirmarTurno(turno)
+                                : handleRealizarTurno(turno)
+                            }
                             disabled={
                               processingTurnoId === turno.id ||
                               (
@@ -323,13 +350,21 @@ export default function Turnos() {
                                 turno.estado !== "CONFIRMADO"
                               )
                             }
-                            aria-label={`Marcar turno de ${turno.paciente} como realizado`}
-                            title={`Marcar turno de ${turno.paciente} como realizado`}
+                            aria-label={
+                              turno.estado === "RESERVADO"
+                                ? `Confirmar turno de ${turno.paciente}`
+                                : `Marcar turno de ${turno.paciente} como realizado`
+                            }
+                            title={
+                              turno.estado === "RESERVADO"
+                                ? `Confirmar turno de ${turno.paciente}`
+                                : `Marcar turno de ${turno.paciente} como realizado`
+                            }
                           >
                             {processingTurnoId === turno.id ? (
                               <LoadingSpinner small />
                             ) : (
-                              "Realizar"
+                              turno.estado === "RESERVADO" ? "Confirmar" : "Realizar"
                             )}
                           </button>
                         </div>
@@ -410,4 +445,3 @@ export default function Turnos() {
     </Layout>
   );
 }
-

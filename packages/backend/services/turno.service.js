@@ -306,6 +306,40 @@ export class TurnoService {
         return this.#serializar(turnoActualizado);
     }
 
+    async confirmarTurno(turnoId, medicoId) {
+        this.#validarTurnoId(turnoId);
+        this.#validarMedicoId(medicoId);
+
+        const turnoPersistido = await this.#obtenerTurnoPersistidoPorId(turnoId);
+
+        if (String(turnoPersistido.medico?.id) !== String(medicoId)) {
+            throw new BadRequestError(Errores.TURNO.MEDICO_NO_AUTORIZADO);
+        }
+
+        const medico = await this.medicoService.obtenerEntidadMedicoPorId(medicoId);
+        const turno = this.#reconstruirTurno(turnoPersistido);
+
+        const motivo = "Turno confirmado por el médico";
+        const notification = turno.actualizarEstado(
+            EstadoTurno.CONFIRMADO,
+            medico,
+            motivo,
+        );
+
+        if (notification) {
+            await this.#guardarNotificacionSiCorresponde(notification);
+        }
+
+        const turnoActualizado = await this.turnoRepository.actualizar(turnoId, {
+            estado: turno.estado,
+            historialEstados: turno.historialEstados.map((cambio) =>
+                this.#serializarCambioEstado(cambio),
+            ),
+        });
+
+        return this.#serializar(turnoActualizado);
+    }
+
     async #guardarNotificacionSiCorresponde(notification) {
         if (!notification?.destinatario) {
             return;
@@ -348,7 +382,7 @@ export class TurnoService {
         return this.#serializar(turnoActualizado);
     }
 
-    generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion = 30) {
+    generarTurnosDisponiblesAsync(medicoId, cantidadDias = 30, duracion) {
         setImmediate(async () => {
             try {
                 await this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
@@ -369,8 +403,10 @@ export class TurnoService {
         const medico = await medicoService.obtenerEntidadMedicoPorId(medicoId);
         // TODO: Validar dias y duracion
         const dias = Number(cantidadDias) > 0 ? Number(cantidadDias) : 30;
-        const duracionMinutos = Number(duracion) > 0 ? Number(duracion) : 30;
+        const duracionMinutos = this.#resolverDuracionGeneracion(medico, duracion);
 
+        await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
+        this.agenda.refrescarTurnosSegunDisponibilidad(medico);
         await this.#sincronizarAgendaConPersistencia(medicoId, medico);
 
         const turnos = this.agenda.generarTurnosPara(medico, dias, duracionMinutos);
@@ -393,7 +429,7 @@ export class TurnoService {
         }
     }
 
-    regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion = 30) {
+    regenerarTurnosPorCambioDisponibilidadAsync(medicoId, cantidadDias = 30, duracion) {
         setImmediate(async () => {
             try {
                 await this.regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion);
@@ -423,12 +459,26 @@ export class TurnoService {
     }
 
     async regenerarTurnosPorCambioDisponibilidad(medicoId, cantidadDias, duracion) {
-        const medico = await medicoService.obtenerEntidadMedicoPorId(medicoId);
-
-        await this.turnoRepository.eliminarDisponiblesFuturosPorMedico(medicoId);
-        this.agenda.refrescarTurnosSegunDisponibilidad(medico);
-
         return this.generarTurnosDisponibles(medicoId, cantidadDias, duracion);
+    }
+
+    #resolverDuracionGeneracion(medico, duracionManual) {
+        const duracionNumerica = Number(duracionManual);
+
+        if (Number.isInteger(duracionNumerica) && duracionNumerica > 0) {
+            return duracionNumerica;
+        }
+
+        const duracionesServicios = [
+            ...(medico.especialidades ?? []).map((especialidad) => Number(especialidad?.duracionTurnoEnMins)),
+            ...(medico.practicas ?? []).map((practica) => Number(practica?.duracionTurnoEnMins)),
+        ].filter((duracion) => Number.isInteger(duracion) && duracion > 0);
+
+        if (duracionesServicios.length === 0) {
+            return 30;
+        }
+
+        return Math.min(...duracionesServicios);
     }
 
     async #sincronizarAgendaConPersistencia(medicoId, medico) {
@@ -487,6 +537,10 @@ export class TurnoService {
             return especialidadTurno === nombreBuscado ? turno : null;
         }
 
+        if (!this.#tieneMedicoValido(turno)) {
+            return null;
+        }
+
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
 
         if (!medico) {
@@ -517,6 +571,10 @@ export class TurnoService {
             return practicaTurno === nombreBuscado ? turno : null;
         }
 
+        if (!this.#tieneMedicoValido(turno)) {
+            return null;
+        }
+
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
 
         if (!medico) {
@@ -537,6 +595,11 @@ export class TurnoService {
             especialidad: null,
             costo: Number(practicaMedico.costo),
         };
+    }
+
+    #tieneMedicoValido(turno) {
+        const medicoId = String(turno?.medico?.id ?? "").trim();
+        return medicoId !== "" && mongoose.isValidObjectId(medicoId);
     }
 
     async #obtenerMedicoCacheado(medicoId, medicosCache) {

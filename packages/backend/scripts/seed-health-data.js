@@ -24,7 +24,7 @@ const demoObrasSociales = [
   },
   {
     _id: ids.obraSocialSwiss,
-    nombre: "Swiss Medical DEMO",
+    nombre: "Sweet Medical DEMO",
     planes: [ids.planSwiss20],
   },
 ];

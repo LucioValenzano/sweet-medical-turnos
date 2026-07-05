@@ -1,1 +1,3 @@
-export { apiRequest } from "../../services/api";
+import { apiRequest } from "../../services/api.js";
+
+export { apiRequest };

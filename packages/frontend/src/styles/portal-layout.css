@@ -41,10 +41,22 @@
   font-weight: 500;
 }
 
+.portal-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .portal-topbar-actions {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.portal-topbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .portal-topbar-icon-button {
