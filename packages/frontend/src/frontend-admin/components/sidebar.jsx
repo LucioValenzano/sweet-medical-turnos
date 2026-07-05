@@ -61,17 +61,10 @@ export default function Sidebar() {
           Alta médico
         </NavLink>
 
-        <div className="sidebar-divider">
-          <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
-            <HelpOutlineOutlinedIcon />
-            Cambiar rol
-          </NavLink>
-
           <button type="button" className="sidebar-link" onClick={cerrarSesion} aria-label="Cerrar sesión" title="Cerrar sesión">
             <LogoutIcon />
             Cerrar sesión
           </button>
-        </div>
       </nav>
     </aside>
   );

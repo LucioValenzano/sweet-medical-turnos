@@ -63,12 +63,6 @@ export default function Sidebar() {
           <span>Notificaciones</span>
         </NavLink>
 
-        <div className="sidebar-divider">
-        <NavLink to="/roles" className="sidebar-link" aria-label="Cambiar rol">
-          <HelpOutlineOutlinedIcon className="sidebar-link-icon" />
-          <span>Cambiar rol</span>
-        </NavLink>
-        </div>
         <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogoutIcon className="sidebar-link-icon" />
           <span>Cerrar sesión</span>

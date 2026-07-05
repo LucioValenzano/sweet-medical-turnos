@@ -31,27 +31,6 @@
   );
 }
 
-
-.sidebar-divider {
-  position: relative;
-  margin-top: 4rem;
-  padding-bottom: 0;
-}
-
-.sidebar-divider::before {
-  content: "";
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-          to right,
-          transparent,
-          rgba(255,255,255,0.25),
-          transparent
-  );
-}
 .sidebar h2 {
   margin: 0;
   text-align: center;

@@ -38,12 +38,6 @@ export default function PacienteSidebar() {
           <AccountBoxIcon />
           Mi perfil
         </NavLink>
-        <div className="sidebar-divider">
-          <NavLink className="sidebar-link" to="/" aria-label="Ir a ayuda">
-            <HelpOutlineOutlinedIcon />
-            Ayuda
-          </NavLink>
-        </div>
         <button type="button" className="sidebar-link sidebar-link-button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogoutIcon />
           Cerrar sesión
