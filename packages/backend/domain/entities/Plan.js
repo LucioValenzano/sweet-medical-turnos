@@ -32,23 +32,30 @@ export class Plan {
     }
 
     obtenerCobertura(esp_o_prac){
-        const cobertura = 
-            this.coberturasEspecialidad.find((c) => c.especialidad.id === esp_o_prac.id) || 
-            this.coberturasPractica.find((c) => c.practica.id === esp_o_prac.id);
-      
+        const cobertura =
+            this.coberturasEspecialidad.find((c) =>
+                c.especialidad.id === esp_o_prac.id ||
+                c.especialidad.nombre === esp_o_prac.nombre,
+            ) ||
+            this.coberturasPractica.find((c) =>
+                c.practica.id === esp_o_prac.id ||
+                c.practica.codigo === esp_o_prac.codigo ||
+                c.practica.nombre === esp_o_prac.nombre,
+            );
+
         return cobertura ? cobertura.nivel : null;
     }
 
     calcularMontoPaciente(turno) {
         const cobertura = this.obtenerCobertura(turno.especialidad || turno.practica);
-        
+
         if (cobertura === "TOTAL") {
             return 0;
         }
         if (cobertura === "PARCIAL") {
             return turno.costo * 0.5;
-        }  
+        }
         return turno.costo;
-    
+
     }
 }

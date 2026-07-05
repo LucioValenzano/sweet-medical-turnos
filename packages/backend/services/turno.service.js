@@ -237,6 +237,7 @@ export class TurnoService {
 
     #serializarEspecialidadTurno(especialidad) {
         return {
+            id: String(especialidad.id ?? especialidad._id ?? ""),
             nombre: especialidad.nombre,
             duracionTurnoEnMins: especialidad.duracionTurnoEnMins,
             costoConsulta: especialidad.costoConsulta,
@@ -245,6 +246,7 @@ export class TurnoService {
 
     #serializarPracticaTurno(practica) {
         return {
+            id: String(practica.id ?? practica._id ?? ""),
             codigo: practica.codigo,
             nombre: practica.nombre,
             duracionTurnoEnMins: practica.duracionTurnoEnMins,
@@ -486,6 +488,11 @@ export class TurnoService {
         }
 
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
+
+        if (!medico) {
+            return null;
+        }
+
         const especialidadMedico = medico.especialidades.find(
             (especialidad) => String(especialidad?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
         );
@@ -511,6 +518,11 @@ export class TurnoService {
         }
 
         const medico = await this.#obtenerMedicoCacheado(turno.medico?.id, medicosCache);
+
+        if (!medico) {
+            return null;
+        }
+
         const practicaMedico = medico.practicas.find(
             (practica) => String(practica?.nombre ?? "").trim().toLowerCase() === nombreBuscado,
         );
@@ -530,8 +542,8 @@ export class TurnoService {
     async #obtenerMedicoCacheado(medicoId, medicosCache) {
         const key = String(medicoId ?? "").trim();
 
-        if (!key) {
-            throw new BadRequestError(Errores.TIPO.ID_INVALIDO);
+        if (!key || !mongoose.isValidObjectId(key)) {
+            return null;
         }
 
         if (!medicosCache.has(key)) {
@@ -804,3 +816,4 @@ export class TurnoService {
 }
 
 export const turnoService = new TurnoService();
+

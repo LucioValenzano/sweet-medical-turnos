@@ -5,6 +5,8 @@ import { PlanRepository } from "../repository/plan.repository.js";
 import { obraSocialService } from "./obraSocial.service.js";
 import { ObraSocialRepository } from "../repository/obraSocial.repository.js";
 import { PacienteRepository } from "../repository/paciente.repository.js";
+import CoberturaEspecialidad from "../domain/entities/CoberturaEspecialidad.js";
+import CoberturaPractica from "../domain/entities/CoberturaPractica.js";
 
 export class PlanService {
     constructor({
@@ -48,9 +50,10 @@ export class PlanService {
         const nombre = this.normalizarNombre(payload.nombre, "nombre");
         const obraSocial = await this.obraSocialService.obtenerEntidadPorId(payload.obraSocialId);
         const plan = new Plan(nombre, String(obraSocial._id));
+        this.#aplicarCoberturas(plan, payload);
 
         try {
-            const planGuardado = await this.planRepository.save(plan);
+            const planGuardado = await this.planRepository.save(this.serializar(plan));
             await this.obraSocialRepository.agregarPlan(obraSocial._id, planGuardado._id);
             const planPersistido = await this.planRepository.obtenerPorId(planGuardado._id);
             return this.serializar(planPersistido);
@@ -75,12 +78,20 @@ export class PlanService {
             ? String(payload.obraSocialId)
             : String(planExistente.obraSocialId);
 
+        this.#aplicarCoberturas(planExistente, payload);
+
         await this.obraSocialService.obtenerEntidadPorId(obraSocialId);
 
         try {
             const actualizado = await this.planRepository.actualizar(id, {
                 nombre,
                 obraSocial: obraSocialId,
+                coberturasEspecialidad: planExistente.coberturasEspecialidad.map((cobertura) =>
+                    this.#serializarCoberturaEspecialidad(cobertura),
+                ),
+                coberturasPractica: planExistente.coberturasPractica.map((cobertura) =>
+                    this.#serializarCoberturaPractica(cobertura),
+                ),
             });
 
             return this.serializar(actualizado);
@@ -120,9 +131,15 @@ export class PlanService {
 
     serializar(plan) {
         return {
-            id: String(plan._id),
+            id: String(plan._id ?? plan.id ?? ""),
             nombre: plan.nombre,
-            obraSocialId: String(plan.obraSocial?._id ?? plan.obraSocial),
+            obraSocialId: String(plan.obraSocial?._id ?? plan.obraSocial ?? plan.obraSocialId),
+            coberturasEspecialidad: (plan.coberturasEspecialidad ?? []).map((cobertura) =>
+                this.#serializarCoberturaEspecialidad(cobertura),
+            ),
+            coberturasPractica: (plan.coberturasPractica ?? []).map((cobertura) =>
+                this.#serializarCoberturaPractica(cobertura),
+            ),
         };
     }
 
@@ -134,8 +151,101 @@ export class PlanService {
 
         plan.id = String(planPersistido._id);
         plan._id = planPersistido._id;
+        this.#aplicarCoberturas(plan, planPersistido);
 
         return plan;
+    }
+
+    #aplicarCoberturas(plan, payload = {}) {
+        if (payload.coberturasEspecialidad !== undefined) {
+            plan.coberturasEspecialidad = (payload.coberturasEspecialidad ?? []).map((cobertura) =>
+                this.#reconstruirCoberturaEspecialidad(cobertura),
+            );
+        }
+
+        if (payload.coberturasPractica !== undefined) {
+            plan.coberturasPractica = (payload.coberturasPractica ?? []).map((cobertura) =>
+                this.#reconstruirCoberturaPractica(cobertura),
+            );
+        }
+    }
+
+    #reconstruirCoberturaEspecialidad(coberturaPersistida = {}) {
+        const especialidadId = this.#normalizarIdCobertura(
+            coberturaPersistida.especialidad?.id ?? coberturaPersistida.especialidad?._id,
+            "coberturasEspecialidad.especialidad.id",
+        );
+        const nombre = this.normalizarNombre(
+            coberturaPersistida.especialidad?.nombre,
+            "coberturasEspecialidad.especialidad.nombre",
+        );
+        const nivel = this.#normalizarNivelCobertura(coberturaPersistida.nivel);
+
+        return new CoberturaEspecialidad(
+            { id: especialidadId, nombre },
+            nivel,
+        );
+    }
+
+    #reconstruirCoberturaPractica(coberturaPersistida = {}) {
+        const practicaId = this.#normalizarIdCobertura(
+            coberturaPersistida.practica?.id ?? coberturaPersistida.practica?._id,
+            "coberturasPractica.practica.id",
+        );
+        const codigo = this.normalizarNombre(
+            coberturaPersistida.practica?.codigo,
+            "coberturasPractica.practica.codigo",
+        );
+        const nombre = this.normalizarNombre(
+            coberturaPersistida.practica?.nombre,
+            "coberturasPractica.practica.nombre",
+        );
+        const nivel = this.#normalizarNivelCobertura(coberturaPersistida.nivel);
+
+        return new CoberturaPractica(
+            { id: practicaId, codigo, nombre },
+            nivel,
+        );
+    }
+
+    #serializarCoberturaEspecialidad(cobertura) {
+        return {
+            especialidad: {
+                id: String(cobertura.especialidad.id),
+                nombre: cobertura.especialidad.nombre,
+            },
+            nivel: cobertura.nivel,
+        };
+    }
+
+    #serializarCoberturaPractica(cobertura) {
+        return {
+            practica: {
+                id: String(cobertura.practica.id),
+                codigo: cobertura.practica.codigo,
+                nombre: cobertura.practica.nombre,
+            },
+            nivel: cobertura.nivel,
+        };
+    }
+
+    #normalizarIdCobertura(valor, campo) {
+        if (valor === undefined || valor === null || String(valor).trim() === "") {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO(campo));
+        }
+
+        return String(valor).trim();
+    }
+
+    #normalizarNivelCobertura(valor) {
+        const nivel = typeof valor === "string" ? valor.trim().toUpperCase() : "";
+        const nivelesValidos = ["TOTAL", "PARCIAL", "NO_CUBIERTA"];
+
+        if (!nivelesValidos.includes(nivel)) {
+            throw new BadRequestError(Errores.TIPO.STRING_INVALIDO("nivel"));
+        }
+
+        return nivel;
     }
 }
 

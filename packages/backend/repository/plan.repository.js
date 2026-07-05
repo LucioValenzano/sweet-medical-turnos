@@ -17,6 +17,8 @@ export class PlanRepository {
         const planCreado = new this.model({
             nombre: plan.nombre,
             obraSocial: plan.obraSocialId,
+            coberturasEspecialidad: plan.coberturasEspecialidad ?? [],
+            coberturasPractica: plan.coberturasPractica ?? [],
         });
 
         return await planCreado.save();

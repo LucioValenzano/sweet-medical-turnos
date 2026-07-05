@@ -2,13 +2,14 @@
 import request from "supertest";
 import { describe, expect, jest, test, beforeEach, afterEach } from "@jest/globals";
 import { buildMedicoTestApp } from "./utils/buildApp.js";
+import authService from "../../services/auth.service.js";
 
 describe("Medicos API - Integración", () => {
     let app;
     let medicoRepository;   
 
     const medicoMock = {
-        _id: "medico-123",
+        _id: "507f1f77bcf86cd799439020",
         usuario: "jperez",
         matricula: "MP12345",
         nombre: "Juan Pérez",
@@ -35,6 +36,8 @@ describe("Medicos API - Integración", () => {
 
     beforeEach(() => {
         jest.spyOn(console, "error").mockImplementation(() => {});
+        jest.spyOn(authService, "sincronizarNombreUsuarioPerfil").mockResolvedValue(undefined);
+        jest.spyOn(authService, "eliminarUsuarioPorPerfil").mockResolvedValue(undefined);
 
         medicoRepository = {
             findAll: jest.fn(),
@@ -81,16 +84,16 @@ describe("Medicos API - Integración", () => {
     test("debe retornar 200 con el médico si existe", async () => {
       medicoRepository.findById.mockResolvedValue(medicoMock);
 
-      const response = await request(app).get("/v1/medicos/medico-123");
+      const response = await request(app).get("/v1/medicos/507f1f77bcf86cd799439020");
 
       expect(response.status).toBe(200);
-      expect(response.body._id).toBe("medico-123");
+      expect(response.body._id).toBe("507f1f77bcf86cd799439020");
     });
 
     test("debe retornar 404 si el médico no existe", async () => {
       medicoRepository.findById.mockResolvedValue(null);
 
-      const response = await request(app).get("/v1/medicos/id-inexistente");
+      const response = await request(app).get("/v1/medicos/507f1f77bcf86cd799439021");
 
       expect(response.status).toBe(404);
       expect(response.body.status).toBe("fail");
@@ -110,7 +113,7 @@ describe("Medicos API - Integración", () => {
       });
 
       expect(response.status).toBe(201);
-      expect(response.body._id).toBe("medico-123");
+      expect(response.body._id).toBe("507f1f77bcf86cd799439020");
     });
 
     test("debe retornar 400 si faltan campos obligatorios", async () => {
@@ -132,7 +135,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.update.mockResolvedValue(medicoActualizado);
 
       const response = await request(app)
-        .put("/v1/medicos/medico-123")
+        .put("/v1/medicos/507f1f77bcf86cd799439020")
         .send({ nombre: "Juan Actualizado" });
 
       expect(response.status).toBe(200);
@@ -143,7 +146,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .put("/v1/medicos/id-inexistente")
+        .put("/v1/medicos/507f1f77bcf86cd799439021")
         .send({ nombre: "Juan Actualizado" });
 
       expect(response.status).toBe(404);
@@ -160,7 +163,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.agregarEspecialidad.mockResolvedValue(medicoConEspecialidad);
 
       const response = await request(app)
-        .post("/v1/medicos/medico-123/especialidades")
+        .post("/v1/medicos/507f1f77bcf86cd799439020/especialidades")
         .send({ nombre: "Cardiología", duracionTurnoEnMins: 30, costoConsulta: 5000 });
 
       expect(response.status).toBe(201);
@@ -171,7 +174,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .post("/v1/medicos/id-inexistente/especialidades")
+        .post("/v1/medicos/507f1f77bcf86cd799439021/especialidades")
         .send({ nombre: "Cardiología", duracionTurnoEnMins: 30, costoConsulta: 5000 });
 
       expect(response.status).toBe(404);
@@ -185,7 +188,7 @@ describe("Medicos API - Integración", () => {
       });
 
       const response = await request(app)
-        .post("/v1/medicos/medico-123/especialidades")
+        .post("/v1/medicos/507f1f77bcf86cd799439020/especialidades")
         .send({ nombre: "Cardiología", duracionTurnoEnMins: 30, costoConsulta: 5000 });
 
       expect(response.status).toBe(400);
@@ -203,7 +206,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.actualizarEspecialidad.mockResolvedValue(medicoActualizado);
 
       const response = await request(app)
-        .put("/v1/medicos/medico-123/especialidades/esp-123")
+        .put("/v1/medicos/507f1f77bcf86cd799439020/especialidades/esp-123")
         .send({ costoConsulta: 7000 });
 
       expect(response.status).toBe(200);
@@ -214,7 +217,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .put("/v1/medicos/id-inexistente/especialidades/esp-123")
+        .put("/v1/medicos/507f1f77bcf86cd799439021/especialidades/esp-123")
         .send({ costoConsulta: 7000 });
 
       expect(response.status).toBe(404);
@@ -225,7 +228,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .put("/v1/medicos/medico-123/especialidades/esp-inexistente")
+        .put("/v1/medicos/507f1f77bcf86cd799439020/especialidades/esp-inexistente")
         .send({ costoConsulta: 7000 });
 
       expect(response.status).toBe(404);
@@ -241,7 +244,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.eliminarEspecialidad.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .delete("/v1/medicos/medico-123/especialidades/esp-123");
+        .delete("/v1/medicos/507f1f77bcf86cd799439020/especialidades/esp-123");
 
       expect(response.status).toBe(200);
       expect(response.body.especialidades).toHaveLength(0);
@@ -251,7 +254,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .delete("/v1/medicos/id-inexistente/especialidades/esp-123");
+        .delete("/v1/medicos/507f1f77bcf86cd799439021/especialidades/esp-123");
 
       expect(response.status).toBe(404);
       expect(response.body.status).toBe("fail");
@@ -261,7 +264,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .delete("/v1/medicos/medico-123/especialidades/esp-inexistente");
+        .delete("/v1/medicos/507f1f77bcf86cd799439020/especialidades/esp-inexistente");
 
       expect(response.status).toBe(404);
       expect(response.body.status).toBe("fail");
@@ -277,7 +280,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.agregarPractica.mockResolvedValue(medicoConPractica);
 
       const response = await request(app)
-        .post("/v1/medicos/medico-123/practicas")
+        .post("/v1/medicos/507f1f77bcf86cd799439020/practicas")
         .send({ codigo: "ECG", nombre: "Electrocardiograma", duracionTurnoEnMins: 20, costo: 3000 });
 
       expect(response.status).toBe(201);
@@ -288,7 +291,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .post("/v1/medicos/id-inexistente/practicas")
+        .post("/v1/medicos/507f1f77bcf86cd799439021/practicas")
         .send({ codigo: "ECG", nombre: "Electrocardiograma", duracionTurnoEnMins: 20, costo: 3000 });
 
       expect(response.status).toBe(404);
@@ -302,7 +305,7 @@ describe("Medicos API - Integración", () => {
       });
 
       const response = await request(app)
-        .post("/v1/medicos/medico-123/practicas")
+        .post("/v1/medicos/507f1f77bcf86cd799439020/practicas")
         .send({ codigo: "ECG", nombre: "Electrocardiograma", duracionTurnoEnMins: 20, costo: 3000 });
 
       expect(response.status).toBe(400);
@@ -320,7 +323,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.actualizarPractica.mockResolvedValue(medicoActualizado);
 
       const response = await request(app)
-        .put("/v1/medicos/medico-123/practicas/prac-123")
+        .put("/v1/medicos/507f1f77bcf86cd799439020/practicas/prac-123")
         .send({ costo: 4000 });
 
       expect(response.status).toBe(200);
@@ -331,7 +334,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .put("/v1/medicos/id-inexistente/practicas/prac-123")
+        .put("/v1/medicos/507f1f77bcf86cd799439021/practicas/prac-123")
         .send({ costo: 4000 });
 
       expect(response.status).toBe(404);
@@ -342,7 +345,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .put("/v1/medicos/medico-123/practicas/prac-inexistente")
+        .put("/v1/medicos/507f1f77bcf86cd799439020/practicas/prac-inexistente")
         .send({ costo: 4000 });
 
       expect(response.status).toBe(404);
@@ -358,7 +361,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.eliminarPractica.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .delete("/v1/medicos/medico-123/practicas/prac-123");
+        .delete("/v1/medicos/507f1f77bcf86cd799439020/practicas/prac-123");
 
       expect(response.status).toBe(200);
       expect(response.body.practicas).toHaveLength(0);
@@ -368,7 +371,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(null);
 
       const response = await request(app)
-        .delete("/v1/medicos/id-inexistente/practicas/prac-123");
+        .delete("/v1/medicos/507f1f77bcf86cd799439021/practicas/prac-123");
 
       expect(response.status).toBe(404);
       expect(response.body.status).toBe("fail");
@@ -378,7 +381,7 @@ describe("Medicos API - Integración", () => {
       medicoRepository.findById.mockResolvedValue(medicoMock);
 
       const response = await request(app)
-        .delete("/v1/medicos/medico-123/practicas/prac-inexistente");
+        .delete("/v1/medicos/507f1f77bcf86cd799439020/practicas/prac-inexistente");
 
       expect(response.status).toBe(404);
       expect(response.body.status).toBe("fail");

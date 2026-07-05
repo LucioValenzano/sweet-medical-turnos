@@ -72,8 +72,8 @@ describe("TurnoService - Unitarios", () => {
                 nombre: "Dr. Test",
                 usuario: "dr.test",
                 matricula: "MN1",
-                especialidades: [{ nombre: "Cardiologia", duracionTurnoEnMins: 30, costoConsulta: 8000 }],
-                practicas: [{ nombre: "ECG", codigo: "ECG-01", duracionTurnoEnMins: 20, costo: 4500 }],
+                especialidades: [{ id: "esp-1", nombre: "Cardiologia", duracionTurnoEnMins: 30, costoConsulta: 8000 }],
+                practicas: [{ id: "prac-1", nombre: "ECG", codigo: "ECG-01", duracionTurnoEnMins: 20, costo: 4500 }],
             }),
         };
 
@@ -246,6 +246,70 @@ describe("TurnoService - Unitarios", () => {
             expect(resultado.turnos).toHaveLength(1);
             expect(resultado.turnos[0].especialidad).toBe("Cardiologia");
             expect(resultado.turnos[0].costo).toBe(8000);
+        });
+
+        test("debe calcular cobertura sobre un turno generico resuelto desde la especialidad del medico", async () => {
+            service.planService.obtenerPorId.mockResolvedValue({
+                obtenerCobertura: jest.fn().mockReturnValue("TOTAL"),
+                calcularMontoPaciente: jest.fn().mockReturnValue(0),
+            });
+
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                {
+                    _id: TURNO_ID,
+                    medico: { id: MEDICO_ID, nombre: "Dr. Test", matricula: "MN1" },
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                    sede: { nombre: "Sede Central" },
+                    estado: EstadoTurno.DISPONIBLE,
+                    especialidad: null,
+                    practica: null,
+                    costo: null,
+                },
+            ]);
+
+            const resultado = await service.buscarDisponibles({
+                numeroPagina: 1,
+                limitePorPagina: 10,
+                filtros: { planId, obraSocialId, especialidad: "cardiologia" },
+            });
+
+            expect(resultado.turnos[0].cobertura).toBe("TOTAL");
+            expect(resultado.turnos[0].costoPaciente).toBe(0);
+            expect(service.planService.obtenerPorId).toHaveBeenCalledWith(planId);
+        });
+
+        test("ignora turnos con medico.id invalido al filtrar por especialidad", async () => {
+            turnoRepository.obtenerDisponibles.mockResolvedValue([
+                {
+                    _id: TURNO_ID,
+                    medico: { id: "medico-demo-1", nombre: "Demo Invalido", matricula: "MNX" },
+                    fechaHora: new Date(Date.now() + 2 * 60 * 60 * 1000),
+                    sede: { nombre: "Sede Central" },
+                    estado: EstadoTurno.DISPONIBLE,
+                    especialidad: null,
+                    practica: null,
+                    costo: null,
+                },
+                {
+                    _id: "507f1f77bcf86cd799439098",
+                    medico: { id: MEDICO_ID, nombre: "Dr. Test", matricula: "MN1" },
+                    fechaHora: new Date(Date.now() + 3 * 60 * 60 * 1000),
+                    sede: { nombre: "Sede Central" },
+                    estado: EstadoTurno.DISPONIBLE,
+                    especialidad: null,
+                    practica: null,
+                    costo: null,
+                },
+            ]);
+
+            const resultado = await service.buscarDisponibles({
+                numeroPagina: 1,
+                limitePorPagina: 10,
+                filtros: { planId, obraSocialId, especialidad: "cardiologia" },
+            });
+
+            expect(resultado.turnos).toHaveLength(1);
+            expect(resultado.turnos[0].profesional).toBe("Dr. Test");
         });
     });
 

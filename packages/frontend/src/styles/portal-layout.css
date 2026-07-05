@@ -34,7 +34,7 @@
 }
 
 .portal-topbar-username {
-  margin-right: 8px;
+  margin-right: 18px;
   display: inline;
   white-space: nowrap;
   color: #5f6774;
@@ -44,7 +44,7 @@
 .portal-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
 }
 
 .portal-topbar-icon-button {
