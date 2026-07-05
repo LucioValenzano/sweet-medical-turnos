@@ -17,6 +17,7 @@ export default function PortalAppBar({
   onMenuClick,
   onProfileClick,
   desktopActions = null,
+  profileActions = null,
   mobileActions = null,
   mobileMenuItems = null,
 }) {
@@ -51,19 +52,25 @@ export default function PortalAppBar({
 
           <Box sx={{ flexGrow: 1 }} />
 
-          {username ? (
-            <Typography
-              variant="body2"
-              component="span"
-              className="portal-topbar-username hide-mobile"
-            >
-              {username}
-            </Typography>
-          ) : null}
+          <Box className="portal-topbar-right">
+            {!profileActions && username ? (
+              <Typography
+                variant="body2"
+                component="span"
+                className="portal-topbar-username hide-mobile"
+              >
+                {username}
+              </Typography>
+            ) : null}
 
-          {desktopActions ? (
-            <Box className="portal-topbar-actions">{desktopActions}</Box>
-          ) : null}
+            {desktopActions ? (
+              <Box className="portal-topbar-actions">{desktopActions}</Box>
+            ) : null}
+
+            {profileActions ? (
+              <Box className="portal-topbar-profile hide-mobile">{profileActions}</Box>
+            ) : null}
+          </Box>
 
           {mobileActions}
 
