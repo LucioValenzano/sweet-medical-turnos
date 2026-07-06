@@ -4,6 +4,7 @@ import { BadRequestError, ConflictError, NotFoundError } from "../errors/AppErro
 import { ObraSocialRepository } from "../repository/obraSocial.repository.js";
 import { PlanRepository } from "../repository/plan.repository.js";
 import { PacienteRepository } from "../repository/paciente.repository.js";
+import { SIN_COBERTURA_NOMBRE } from "../domain/constants/SinCobertura.js";
 
 export class ObraSocialService {
     constructor({
@@ -42,8 +43,27 @@ export class ObraSocialService {
     }
 
     async listarObrasSociales() {
+        await this.obtenerCoberturaSinCobertura();
         const obrasSociales = await this.obraSocialRepository.obtenerTodas();
         return obrasSociales.map((obraSocial) => this.serializar(obraSocial));
+    }
+
+    async obtenerCoberturaSinCobertura() {
+        const obraSocial = await this.obraSocialRepository.asegurarPorNombre(SIN_COBERTURA_NOMBRE);
+        const planDefault = await this.planRepository.asegurarPorNombreYObraSocial(
+            SIN_COBERTURA_NOMBRE,
+            obraSocial._id,
+        );
+        const plan = await this.planRepository.actualizar(planDefault._id, {
+            nombre: SIN_COBERTURA_NOMBRE,
+            obraSocial: obraSocial._id,
+            coberturasEspecialidad: [],
+            coberturasPractica: [],
+        });
+
+        await this.obraSocialRepository.agregarPlan(obraSocial._id, plan._id);
+
+        return { obraSocial, plan };
     }
 
     async actualizarObraSocial(id, payload = {}) {

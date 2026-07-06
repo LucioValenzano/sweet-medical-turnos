@@ -15,6 +15,10 @@ class PacienteService {
     this.pacienteRepository = pacienteRepository;
   }
 
+  async #obtenerCoberturaDefault() {
+    return await this.obraSocialService.obtenerCoberturaSinCobertura();
+  }
+
   async crearPaciente(payload) {
     const { usuario, dni, nombre, obraSocial, plan } = await this.#resolverPayloadPaciente(payload);
     let paciente;
@@ -36,16 +40,20 @@ class PacienteService {
   }
 
   async obtenerPacientePorId(id) {
-    const paciente = await this.pacienteRepository.obtenerPorId(id);
+    let paciente = await this.pacienteRepository.obtenerPorId(id);
     if (!paciente) {
       throw new NotFoundError(Errores.ELEMENTO.NO_ENCONTRADO);
     }
+    paciente = await this.#asegurarCoberturaPaciente(paciente);
     return this.#serializar(paciente);
   }
 
   async buscarPacientes(filtros = {}) {
     const pacientesPersistidos = await this.pacienteRepository.obtenerTodos();
-    const pacientes = pacientesPersistidos.map((p) => this.#serializar(p));
+    const pacientesConCobertura = await Promise.all(
+      pacientesPersistidos.map((p) => this.#asegurarCoberturaPaciente(p)),
+    );
+    const pacientes = pacientesConCobertura.map((p) => this.#serializar(p));
     const filtrosActivos = Object.entries(filtros).filter(
       ([, valor]) => valor !== undefined && valor !== null && valor !== "",
     );
@@ -68,9 +76,9 @@ class PacienteService {
     const usuario = this.#obtenerValor(payload, "usuario", existente.usuario);
     const dni = this.#normalizarDni(this.#obtenerValor(payload, "dni", existente.dni));
     const nombre = this.#obtenerValor(payload, "nombre", existente.nombre);
-    const { obraSocialId, planId } = this.#resolverCoberturaActualizacion(payload, existente);
-    const obraSocial = obraSocialId ? await this.#resolverObraSocial(obraSocialId) : null;
-    const plan = planId ? await this.#resolverPlan(planId, String(obraSocial._id)) : null;
+    const { obraSocialId, planId } = await this.#resolverCoberturaActualizacion(payload, existente);
+    const obraSocial = await this.#resolverObraSocial(obraSocialId);
+    const plan = await this.#resolverPlan(planId, String(obraSocial._id));
 
     let actualizado;
 
@@ -79,8 +87,8 @@ class PacienteService {
         usuario,
         dni,
         nombre,
-        obraSocial: obraSocial?._id ?? null,
-        plan: plan?._id ?? null,
+        obraSocial: obraSocial._id,
+        plan: plan._id,
       });
     } catch (error) {
       this.#manejarErrorPersistencia(error);
@@ -191,6 +199,8 @@ class PacienteService {
     if (tieneObraSocial && tienePlan) {
       obraSocial = await this.#resolverObraSocial(obraSocialId);
       plan = await this.#resolverPlan(planId, String(obraSocial._id));
+    } else {
+      ({ obraSocial, plan } = await this.#obtenerCoberturaDefault());
     }
 
     return {
@@ -202,7 +212,7 @@ class PacienteService {
     };
   }
 
-  #resolverCoberturaActualizacion(payload, existente) {
+  async #resolverCoberturaActualizacion(payload, existente) {
     const obraSocialIdActual = existente.obraSocial?._id ? String(existente.obraSocial._id) : "";
     const planIdActual = existente.plan?._id ? String(existente.plan._id) : "";
 
@@ -220,11 +230,35 @@ class PacienteService {
     const tieneObraSocial = Boolean(obraSocialId);
     const tienePlan = Boolean(planId);
 
+    if (!tieneObraSocial && !tienePlan) {
+      return this.#resolverCoberturaDefaultIds();
+    }
+
     if (tieneObraSocial !== tienePlan) {
       throw new BadRequestError("Debe indicar obra social y plan juntos");
     }
 
     return { obraSocialId, planId };
+  }
+
+  async #resolverCoberturaDefaultIds() {
+    const { obraSocial, plan } = await this.#obtenerCoberturaDefault();
+    return {
+      obraSocialId: String(obraSocial._id),
+      planId: String(plan._id),
+    };
+  }
+
+  async #asegurarCoberturaPaciente(paciente) {
+    if (paciente.obraSocial && paciente.plan) {
+      return paciente;
+    }
+
+    const { obraSocial, plan } = await this.#obtenerCoberturaDefault();
+    return await this.pacienteRepository.actualizar(paciente._id, {
+      obraSocial: obraSocial._id,
+      plan: plan._id,
+    });
   }
 
   #normalizarDni(dni) {

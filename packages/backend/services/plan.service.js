@@ -67,6 +67,7 @@ export class PlanService {
     }
 
     async listarPlanes() {
+        await this.obraSocialService.obtenerCoberturaSinCobertura();
         const planes = await this.planRepository.obtenerTodos();
         return planes.map((plan) => this.serializar(plan));
     }

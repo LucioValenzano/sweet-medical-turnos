@@ -1,0 +1,2 @@
+export const SIN_COBERTURA_NOMBRE = "SIN COBERTURA";
+

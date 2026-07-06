@@ -1,10 +1,35 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AlertNotification from "../../components/alertNotification";
 import Layout from "../components/layoutPaciente";
 import Loader from "../components/Loader";
 import { pacienteService } from "../services/pacienteService";
 import "../styles/pages/paciente.css";
+
+const SIN_COBERTURA_NOMBRE = "SIN COBERTURA";
+
+function resolverCoberturaPaciente(perfil, cobertura) {
+  const obraSocialActual = perfil.obraSocial?.id ?? "";
+  const planActual = perfil.plan?.id ?? "";
+
+  if (obraSocialActual && planActual) {
+    return { obraSocialId: obraSocialActual, planId: planActual };
+  }
+
+  const obraSocialSinCobertura = cobertura.obrasSociales.find(
+    (obraSocial) => obraSocial.nombre?.toUpperCase() === SIN_COBERTURA_NOMBRE,
+  );
+  const planSinCobertura = cobertura.planes.find(
+    (plan) =>
+      plan.nombre?.toUpperCase() === SIN_COBERTURA_NOMBRE
+      && plan.obraSocialId === obraSocialSinCobertura?.id,
+  );
+
+  return {
+    obraSocialId: obraSocialSinCobertura?.id ?? cobertura.obrasSociales[0]?.id ?? "",
+    planId: planSinCobertura?.id ?? cobertura.planes[0]?.id ?? "",
+  };
+}
 
 export default function PerfilPaciente() {
   const navigate = useNavigate();
@@ -28,10 +53,11 @@ export default function PerfilPaciente() {
           pacienteService.obtenerCobertura(),
         ]);
 
+        const coberturaPaciente = resolverCoberturaPaciente(perfil, cobertura);
+
         setPaciente({
           ...perfil,
-          obraSocialId: perfil.obraSocial?.id ?? "",
-          planId: perfil.plan?.id ?? "",
+          ...coberturaPaciente,
         });
         setObrasSociales(cobertura.obrasSociales);
         setPlanes(cobertura.planes);
@@ -50,19 +76,25 @@ export default function PerfilPaciente() {
     [paciente?.obraSocialId, planes],
   );
 
-  const faltaCobertura = !paciente?.obraSocialId || !paciente?.planId;
-  const mostrarAvisoCobertura = faltaCobertura || location.state?.configurarCobertura;
+  const mostrarAvisoCobertura = Boolean(location.state?.configurarCobertura);
 
   function handleChange(event) {
     const { name, value } = event.target;
     const nextValue = name === "dni" ? value.replace(/\D/g, "") : value;
     setFeedback("");
     setError("");
-    setPaciente((actual) => ({
-      ...actual,
-      [name]: nextValue,
-      ...(name === "obraSocialId" ? { planId: "" } : {}),
-    }));
+    setPaciente((actual) => {
+      const siguiente = {
+        ...actual,
+        [name]: nextValue,
+      };
+
+      if (name === "obraSocialId") {
+        siguiente.planId = planes.find((plan) => plan.obraSocialId === nextValue)?.id ?? "";
+      }
+
+      return siguiente;
+    });
   }
 
   async function handleSubmit(event) {
@@ -106,13 +138,11 @@ export default function PerfilPaciente() {
   return (
     <Layout>
       <AlertNotification
-        type={error || mostrarAvisoCobertura ? "error" : "success"}
+        type={error ? "error" : "success"}
         message={
           error
             || (mostrarAvisoCobertura
-              ? (faltaCobertura
-                ? "Seleccioná tu obra social y plan para poder buscar y reservar turnos."
-                : "Guardá tu cobertura para continuar con la reserva de turnos.")
+              ? "Podés mantener SIN COBERTURA y reservar abonando el costo completo, o elegir una cobertura con beneficios."
               : feedback)
         }
       />
@@ -167,7 +197,6 @@ export default function PerfilPaciente() {
                 onChange={handleChange}
                 required
               >
-                <option value="">Seleccionar</option>
                 {obrasSociales.map((obraSocial) => (
                   <option key={obraSocial.id} value={obraSocial.id}>
                     {obraSocial.nombre}
@@ -185,7 +214,6 @@ export default function PerfilPaciente() {
                 onChange={handleChange}
                 required
               >
-                <option value="">Seleccionar</option>
                 {planesDisponibles.map((plan) => (
                   <option key={plan.id} value={plan.id}>
                     {plan.nombre}
@@ -203,7 +231,6 @@ export default function PerfilPaciente() {
               className="paciente-button"
               type="button"
               onClick={() => navigate("/paciente/busqueda")}
-              disabled={faltaCobertura}
               aria-label="Volver a buscar turnos"
             >
               Volver a buscar turnos

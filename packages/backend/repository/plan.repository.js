@@ -9,6 +9,25 @@ export class PlanRepository {
         return await this.model.findById(id).populate("obraSocial");
     }
 
+    async obtenerPorNombreYObraSocial(nombre, obraSocialId) {
+        return await this.model.findOne({ nombre, obraSocial: obraSocialId }).populate("obraSocial");
+    }
+
+    async asegurarPorNombreYObraSocial(nombre, obraSocialId) {
+        return await this.model.findOneAndUpdate(
+            { nombre, obraSocial: obraSocialId },
+            {
+                $setOnInsert: {
+                    nombre,
+                    obraSocial: obraSocialId,
+                    coberturasEspecialidad: [],
+                    coberturasPractica: [],
+                },
+            },
+            { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
+        ).populate("obraSocial");
+    }
+
     async obtenerTodos() {
         return await this.model.find().populate("obraSocial");
     }

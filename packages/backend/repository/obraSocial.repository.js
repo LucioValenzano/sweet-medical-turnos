@@ -9,6 +9,18 @@ export class ObraSocialRepository {
         return await this.model.findById(id).populate("planes");
     }
 
+    async obtenerPorNombre(nombre) {
+        return await this.model.findOne({ nombre }).populate("planes");
+    }
+
+    async asegurarPorNombre(nombre) {
+        return await this.model.findOneAndUpdate(
+            { nombre },
+            { $setOnInsert: { nombre } },
+            { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
+        ).populate("planes");
+    }
+
     async obtenerTodas() {
         return await this.model.find().populate("planes");
     }

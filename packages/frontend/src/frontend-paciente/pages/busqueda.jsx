@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Link } from "react-router-dom";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import SearchIcon from "@mui/icons-material/SearchOutlined";
 import { apiRequest } from "../services/api";
 import LocationIcon from "@mui/icons-material/LocationOnOutlined";
 import { turnosDisponiblesService } from "../services/turnosDisponiblesService";
 import { pacienteService } from "../services/pacienteService";
-import { authService } from "../../services/authService";
 import { useCarrito } from "../components/carritoContext";
 import Layout from "../components/layoutPaciente";
 import "../styles/pages/paciente.css";
@@ -41,11 +39,6 @@ export default function BusquedaTurnos() {
   const [cargando, setCargando] = useState(false);
   const [buscado, setBuscado] = useState(false);
   const [alerta, setAlerta] = useState(null);
-  const [faltaCobertura, setFaltaCobertura] = useState(false);
-
-  const actualizarEstadoCobertura = useCallback(() => {
-    setFaltaCobertura(!authService.getObraSocialId() || !authService.getPlanId());
-  }, []);
 
   const mostrarAlerta = (type, message) => {
     setAlerta({ type, message });
@@ -58,15 +51,11 @@ export default function BusquedaTurnos() {
         await pacienteService.obtener();
       } catch {
         // Se informará al intentar buscar turnos.
-      } finally {
-        actualizarEstadoCobertura();
       }
     }
 
     cargarCoberturaPaciente();
-    window.addEventListener("perfil-paciente-actualizado", actualizarEstadoCobertura);
-    return () => window.removeEventListener("perfil-paciente-actualizado", actualizarEstadoCobertura);
-  }, [actualizarEstadoCobertura]);
+  }, []);
 
   useEffect(() => {
     apiRequest("/medicos")
@@ -117,11 +106,6 @@ export default function BusquedaTurnos() {
   }, []);
 
   const buscar = useCallback(async (pagina = 1, opciones = {}) => {
-    if (faltaCobertura) {
-      mostrarAlerta("error", "Configurá tu obra social y plan en Datos personales antes de buscar turnos.");
-      return;
-    }
-
     const lista = tipoServicio === "especialidad" ? especialidades : practicas;
     const servicio = lista.find((item) => item.nombre === servicioNombre) ?? null;
 
@@ -155,7 +139,7 @@ export default function BusquedaTurnos() {
     } finally {
       setCargando(false);
     }
-  }, [faltaCobertura, tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
+  }, [tipoServicio, especialidades, practicas, servicioNombre, medicoNombre, sede, fechaDesde, fechaHasta, ordenarPor, direccion]);
 
   const handleBuscar = (e) => {
     e.preventDefault();
@@ -211,12 +195,6 @@ export default function BusquedaTurnos() {
         <p className="pac-page-subtitle">
           Selecciona una especialidad o practica para ver turnos disponibles
         </p>
-
-        {faltaCobertura ? (
-          <p className="pac-page-subtitle">
-            Completá tu cobertura en <Link to="/paciente/perfil">Datos personales</Link> para habilitar la búsqueda.
-          </p>
-        ) : null}
 
         <form className="pac-search-panel" onSubmit={handleBuscar}>
           <div className="pac-filtros-row" style={{ gridTemplateColumns: "auto 1fr" }}>

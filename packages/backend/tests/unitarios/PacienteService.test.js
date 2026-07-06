@@ -9,6 +9,14 @@ describe("PacienteService - Unitarios", () => {
 
   beforeEach(() => {
     obraSocialService = {
+      obtenerCoberturaSinCobertura: async () => ({
+        obraSocial: { _id: "obra-sin-cobertura", nombre: "SIN COBERTURA", planes: [] },
+        plan: {
+          _id: "plan-sin-cobertura",
+          nombre: "SIN COBERTURA",
+          obraSocial: { _id: "obra-sin-cobertura" },
+        },
+      }),
       obtenerEntidadPorId: async (id) => {
         if (Number(id) === 1) {
           return { _id: "obra-1", nombre: "OSDE", planes: [] };
@@ -51,10 +59,19 @@ describe("PacienteService - Unitarios", () => {
           dni: paciente.dni,
           nombre: paciente.nombre,
           obraSocial: paciente.obraSocial
-            ? { _id: "obra-1", nombre: "OSDE" }
+            ? {
+                _id: paciente.obraSocial,
+                nombre: paciente.obraSocial === "obra-sin-cobertura" ? "SIN COBERTURA" : "OSDE",
+              }
             : null,
           plan: paciente.plan
-            ? { _id: "plan-10", nombre: "210", obraSocial: { _id: "obra-1" } }
+            ? {
+                _id: paciente.plan,
+                nombre: paciente.plan === "plan-sin-cobertura" ? "SIN COBERTURA" : "210",
+                obraSocial: {
+                  _id: paciente.obraSocial === "obra-sin-cobertura" ? "obra-sin-cobertura" : "obra-1",
+                },
+              }
             : null,
         };
       },
@@ -79,7 +96,7 @@ describe("PacienteService - Unitarios", () => {
     expect(paciente.plan).toEqual({ id: "plan-10", nombre: "210", obraSocialId: "obra-1" });
   });
 
-  test("crea paciente sin cobertura cuando no se envían obra social ni plan", async () => {
+  test("crea paciente con SIN COBERTURA cuando no se envían obra social ni plan", async () => {
     const paciente = await service.crearPaciente({
       usuario: "lucas123",
       dni: "40123456",
@@ -87,8 +104,12 @@ describe("PacienteService - Unitarios", () => {
     });
 
     expect(paciente.usuario).toBe("lucas123");
-    expect(paciente.obraSocial).toBeNull();
-    expect(paciente.plan).toBeNull();
+    expect(paciente.obraSocial).toEqual({ id: "obra-sin-cobertura", nombre: "SIN COBERTURA" });
+    expect(paciente.plan).toEqual({
+      id: "plan-sin-cobertura",
+      nombre: "SIN COBERTURA",
+      obraSocialId: "obra-sin-cobertura",
+    });
   });
 
   test("lanza error si faltan datos obligatorios", async () => {
