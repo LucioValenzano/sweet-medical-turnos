@@ -3,6 +3,7 @@ import Layout from "../components/layout";
 import LoadingSpinner from "../components/loadingSpinner";
 import TurnosFiltros from "../components/turnosFiltros";
 import MotivoModal from "../components/motivoModal";
+import ConfirmActionModal from "../components/confirmActionModal";
 import { turnosService } from "../services/turnosService";
 import { sedesService } from "../services/sedesService";
 import "../styles/pages/medico.css";
@@ -19,6 +20,7 @@ export default function Turnos() {
   const [sedesOptions, setSedesOptions] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [turnoSeleccionado, setTurnoSeleccionado] = useState(null);
+  const [accionPendiente, setAccionPendiente] = useState(null);
   const [motivoCancelacion, setMotivoCancelacion] = useState("");
   const [alert, setAlert] = useState({
     type: "",
@@ -144,20 +146,44 @@ export default function Turnos() {
     setMotivoCancelacion("");
   };
 
-  const handleRealizarTurno = async (turno) => {
-    const confirmar = window.confirm(
-      "¿Confirmás que querés marcar este turno como realizado?"
-    );
+  const cerrarAccionPendiente = () => {
+    if (processingTurnoId) {
+      return;
+    }
 
-    if (!confirmar) return;
+    setAccionPendiente(null);
+  };
+
+  const handleRealizarTurno = (turno) => {
+    setAccionPendiente({ tipo: "realizar", turno });
+  };
+
+  const handleConfirmarTurno = (turno) => {
+    setAccionPendiente({ tipo: "confirmar", turno });
+  };
+
+  const ejecutarAccionPendiente = async () => {
+    if (!accionPendiente?.turno) {
+      return;
+    }
+
+    const { tipo, turno } = accionPendiente;
 
     try {
       setProcessingTurnoId(turno.id);
 
-      await turnosService.realizar(turno.id);
+      if (tipo === "confirmar") {
+        await turnosService.confirmar(turno.id);
+      } else {
+        await turnosService.realizar(turno.id);
+      }
+
+      setAccionPendiente(null);
       showAlert(
         "success",
-        "Turno marcado como realizado."
+        tipo === "confirmar"
+          ? "Turno confirmado correctamente."
+          : "Turno marcado como realizado."
       );
       await cargarTurnos();
     } catch (error) {
@@ -167,28 +193,19 @@ export default function Turnos() {
     }
   };
 
-  const handleConfirmarTurno = async (turno) => {
-    const confirmar = window.confirm(
-      "¿Confirmar el turno?"
-    );
-
-    if (!confirmar) return;
-
-    try {
-      setProcessingTurnoId(turno.id);
-
-      await turnosService.confirmar(turno.id);
-      showAlert(
-        "success",
-        "Turno confirmado correctamente."
-      );
-      await cargarTurnos();
-    } catch (error) {
-      showAlert("error", error.message);
-    } finally {
-      setProcessingTurnoId(null);
-    }
-  };
+  const accionModalConfig = accionPendiente?.tipo === "confirmar"
+    ? {
+        title: "Confirmar turno",
+        message: "El paciente recibirá la confirmación del turno y el estado pasará a confirmado.",
+        confirmLabel: "Confirmar turno",
+        variant: "success",
+      }
+    : {
+        title: "Marcar como realizado",
+        message: "Esta acción registra que el turno fue atendido y actualiza su estado.",
+        confirmLabel: "Marcar realizado",
+        variant: "primary",
+      };
 
   const irPaginaAnterior = () => {
     if (numeroPagina > 1) {
@@ -440,6 +457,17 @@ export default function Turnos() {
             onCancel={cerrarModal}
           />
         )}
+        <ConfirmActionModal
+          open={Boolean(accionPendiente)}
+          title={accionModalConfig.title}
+          message={accionModalConfig.message}
+          confirmLabel={accionModalConfig.confirmLabel}
+          variant={accionModalConfig.variant}
+          turno={accionPendiente?.turno}
+          loading={Boolean(processingTurnoId)}
+          onConfirm={ejecutarAccionPendiente}
+          onCancel={cerrarAccionPendiente}
+        />
       </div>
       </div>
     </Layout>
